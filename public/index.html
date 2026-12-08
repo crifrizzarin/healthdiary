@@ -2355,6 +2355,7 @@ const CLOUD={
   syncing:false,
   lastSync:0,
   err:"",
+  initErr:"",
   app:null,
   auth:null,
   db:null,
@@ -2375,14 +2376,20 @@ function isProfileOnboardingPending(){
 function hasUnlockedSession(){
   const remembered=isRemembered();
   const sessionOk=sessionStorage.getItem(AUTH_SESSION_KEY)==="1";
-  if(CLOUD.configured){
-    if(!CLOUD.ready||!CLOUD.authChecked)return false;
-    if(!CLOUD.user)return false;
-    if(!remembered&&!sessionOk)return false;
-    if(isProfileOnboardingPending())return false;
-    return true;
-  }
   const loc=S.profile.localAccount;
+  if(CLOUD.configured){
+    if(CLOUD.ready&&CLOUD.authChecked&&CLOUD.user){
+      if(!remembered&&!sessionOk)return false;
+      if(isProfileOnboardingPending())return false;
+      return true;
+    }
+    if(remembered&&loc&&loc.email&&loc.loggedIn){
+      if(isProfileOnboardingPending())return false;
+      return true;
+    }
+    if(!CLOUD.ready||!CLOUD.authChecked)return false;
+    return false;
+  }
   if(!loc||!loc.email||!loc.loggedIn)return false;
   if(!remembered&&!sessionOk)return false;
   if(isProfileOnboardingPending())return false;
@@ -2649,10 +2656,11 @@ function renderAuthGate(){
     gate.querySelector("#agRemember").onchange=e=>{
       draftEmail=gate.querySelector("#agEmail")?.value||draftEmail;
       remember=e.target.checked;
+      localStorage.setItem(AUTH_REMEMBER_KEY,remember?"1":"0");
       draw();
     };
     gate.querySelector("#agCloudCfg").onclick=()=>openCloudSetupModal();
-    gate.querySelector("#agSubmit").onclick=async()=>{
+    const submitAuth=async()=>{
       const email=gate.querySelector("#agEmail").value.trim().toLowerCase();
       const pass=gate.querySelector("#agPass").value;
       const errBox=gate.querySelector("#agErr");
@@ -2687,8 +2695,12 @@ function renderAuthGate(){
         else sessionStorage.removeItem("diario_onboarding_pending_v1");
 
         if(CLOUD.ready&&CLOUD.auth&&CLOUD.mods){
-          const{signInWithEmailAndPassword,createUserWithEmailAndPassword,setPersistence,browserLocalPersistence,browserSessionPersistence}=CLOUD.mods;
-          await setPersistence(CLOUD.auth,remember?browserLocalPersistence:browserSessionPersistence);
+          const{signInWithEmailAndPassword,createUserWithEmailAndPassword,setPersistence,indexedDBLocalPersistence,browserLocalPersistence,browserSessionPersistence}=CLOUD.mods;
+          try{
+            await setPersistence(CLOUD.auth,remember?(indexedDBLocalPersistence||browserLocalPersistence):browserSessionPersistence);
+          }catch(pErr){
+            try{await setPersistence(CLOUD.auth,remember?browserLocalPersistence:browserSessionPersistence);}catch(_){}
+          }
           if(isReg){
             await createUserWithEmailAndPassword(CLOUD.auth,email,pass);
           }else{
@@ -2724,6 +2736,10 @@ function renderAuthGate(){
         btn.textContent=isReg?"Continua al profilo →":"Accedi";
       }
     };
+    gate.querySelector("#agSubmit").onclick=submitAuth;
+    gate.querySelectorAll("#agEmail,#agPass").forEach(inp=>{
+      inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submitAuth();}};
+    });
   };
 
   draw();
@@ -2800,6 +2816,12 @@ function subscribeCloudUser(user){
   if(CLOUD.unsub){try{CLOUD.unsub();}catch(e){}CLOUD.unsub=null;}
   CLOUD.user=user||null;
   CLOUD.authChecked=true;
+  if(user&&user.email&&isRemembered()){
+    if(!S.profile.localAccount||!S.profile.localAccount.loggedIn||S.profile.localAccount.email!==user.email){
+      S.profile.localAccount={email:user.email,pass:"",loggedIn:true};
+      try{localStorage.setItem(STORE_KEY,JSON.stringify({days:S.days,profile:S.profile}));}catch(e){}
+    }
+  }
   renderAuthGate();
   if(!user||!CLOUD.db||!CLOUD.mods){
     if(S.tab==="profilo")render();
@@ -2816,13 +2838,15 @@ function subscribeCloudUser(user){
     const data=snap.data()||{};
     const remoteTs=num(data.updatedAt);
     const localTs=num(localStorage.getItem("diario_cloud_ts_"+user.uid));
-    if(data.payload&&remoteTs>localTs+500){
+    const hasLocalData=Object.keys(S.days).length>0||!!S.profile.name||S.profile.age>0;
+    if(data.payload&&(remoteTs>localTs+500||(!localTs&&!hasLocalData))){
       try{
         const parsed=JSON.parse(data.payload);
         CLOUD.applyingRemote=true;
         const oldCode=S.profile.broCode;
         const keepCfg=S.profile.cloudCfg;
-        if(parsed.profile)S.profile=cleanProfile({...parsed.profile,cloudCfg:keepCfg});
+        const keepAcc=S.profile.localAccount;
+        if(parsed.profile)S.profile=cleanProfile({...parsed.profile,cloudCfg:keepCfg,localAccount:keepAcc||parsed.profile.localAccount});
         if(parsed.days)S.days=readDays(parsed.days);
         migrateWorkouts();
         localStorage.setItem(STORE_KEY,JSON.stringify({days:S.days,profile:S.profile}));
@@ -2832,6 +2856,7 @@ function subscribeCloudUser(user){
         applyTheme();
         registerMyBroCode();
         if(S.profile.broCode!==oldCode){stopListener();NET.lastId="";startNetwork();}
+        renderAuthGate();
         render();
         showStatus();
       }catch(e){}
@@ -2862,18 +2887,24 @@ async function initCloud(){
     CLOUD.configured=true;
     renderAuthGate();
     try{
-      const appMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
-      const appCheckMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js");
-      const authMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
-      const fsMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-      const aiMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-ai.js");
+      const[appMod,appCheckMod,authMod,fsMod,aiMod]=await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-ai.js")
+      ]);
       const existing=appMod.getApps().find(a=>a.name==="diario-cloud");
       const app=existing||appMod.initializeApp(cfg,"diario-cloud");
       if(!CLOUD.appCheck){
-        CLOUD.appCheck=appCheckMod.initializeAppCheck(app,{
-          provider:new appCheckMod.ReCaptchaEnterpriseProvider("6LfTgUIuAAAAAG8yLxk_GI5VRdyQxEUtaeXRWZ8w"),
-          isTokenAutoRefreshEnabled:true
-        });
+        try{
+          CLOUD.appCheck=appCheckMod.initializeAppCheck(app,{
+            provider:new appCheckMod.ReCaptchaEnterpriseProvider("6LfTgUIuAAAAAG8yLxk_GI5VRdyQxEUtaeXRWZ8w"),
+            isTokenAutoRefreshEnabled:true
+          });
+        }catch(acErr){
+          console.warn("AppCheck init warning:",acErr);
+        }
       }
       CLOUD.app=app;
       CLOUD.auth=authMod.getAuth(app);
@@ -2882,10 +2913,15 @@ async function initCloud(){
       CLOUD.mods={...appCheckMod,...authMod,...fsMod,...aiMod};
       CLOUD.ready=true;
       CLOUD.err="";
+      CLOUD.initErr="";
       if(typeof __initial_auth_token!=="undefined"&&__initial_auth_token&&!CLOUD.auth.currentUser){
         try{await authMod.signInWithCustomToken(CLOUD.auth,__initial_auth_token);}catch(e){}
       }
-      if(!isRemembered()&&sessionStorage.getItem(AUTH_SESSION_KEY)!=="1"){
+      const remember=isRemembered();
+      try{
+        await authMod.setPersistence(CLOUD.auth,remember?(authMod.indexedDBLocalPersistence||authMod.browserLocalPersistence):authMod.browserSessionPersistence);
+      }catch(e){}
+      if(!remember&&sessionStorage.getItem(AUTH_SESSION_KEY)!=="1"){
         try{await authMod.signOut(CLOUD.auth);}catch(e){}
       }
       authMod.onAuthStateChanged(CLOUD.auth,u=>{
@@ -2896,7 +2932,8 @@ async function initCloud(){
     }catch(e){
       CLOUD.ready=false;
       CLOUD.authChecked=true;
-      CLOUD.err="Configurazione Cloud non valida: controlla i dati incollati.";
+      CLOUD.initErr=e&&e.message?e.message:String(e);
+      CLOUD.err="Errore inizializzazione Firebase: "+CLOUD.initErr;
       renderAuthGate();
       if(S.tab==="profilo")render();
       return false;
@@ -3092,6 +3129,7 @@ function closeSheet(){
   const sh=$("#sheet");if(sh)sh.hidden=true;
 }
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();});
 function confirmSheet(title,text,okLabel,onOk){
   openSheet(`<div class="stack">
     <h3>${esc(title)}</h3><p class="sm muted">${esc(text)}</p>
@@ -3266,9 +3304,9 @@ function openAddFood(defaultMeal="Pranzo"){
           if(!imgPart.data)throw new Error("Immagine vuota o non leggibile.");
           await initCloud();
           if(!CLOUD.ready||!CLOUD.ai||!CLOUD.mods){
-            throw new Error("Servizio Firebase AI non inizializzato.");
+            throw new Error(CLOUD.initErr||"Modulo Firebase AI non caricato. Controlla la connessione internet e ricarica la pagina.");
           }
-          const{getGenerativeModel,Schema,Type}=CLOUD.mods;
+          const{getGenerativeModel,Schema}=CLOUD.mods;
           const promptText="Analizza questa foto ed elenca tutti gli alimenti o snack presenti (anche se ce n'è uno solo, come un nocciolino, un frutto o una merendina), stimando grammatura e valori nutrizionali totali della porzione visibile in italiano. Rispondi SOLO con un array JSON valido di oggetti con chiavi: name (stringa), g (numero grammi), kcal (numero), p (numero proteine g), c (numero carboidrati g), f (numero grassi g). Nessun testo extra o markdown.";
           const schema=Schema.array({
             items:Schema.object({
@@ -3286,7 +3324,7 @@ function openAddFood(defaultMeal="Pranzo"){
 
           let txt="[]";
           let lastAiErr=null;
-          for(const modelName of ["gemini-2.5-flash","gemini-2.5-flash-lite"]){
+          for(const modelName of ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"]){
             try{
               const model=getGenerativeModel(CLOUD.ai,{
                 model:modelName,
