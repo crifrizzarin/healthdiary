@@ -122,7 +122,6 @@ h2{font-size:20px;font-weight:700}
 h3{font-size:17px;font-weight:700}
 p{margin:0}
 
-/* Controlli e pulsanti */
 button,input,select,textarea{font:inherit;color:inherit}
 button{
   cursor:pointer;
@@ -183,7 +182,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .pw-eye:active:not(:disabled){transform:translateY(-50%) scale(.95)}
 .pw-eye svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Layout helpers */
 .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
 .between{justify-content:space-between}
@@ -192,7 +190,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 
-/* Cards */
 .panel{
   background:var(--surface);
   border:1px solid var(--line);
@@ -240,7 +237,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .num{font-variant-numeric:tabular-nums}
 .note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 13px;font-size:13px;font-weight:500}
 
-/* Top bar */
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand-badge{
@@ -281,7 +277,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .video-box video,.video-box iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 .video-box.vertical iframe{aspect-ratio:9/16;max-height:420px;margin:0 auto}
 
-/* Barra settimanale */
 .week-card{
   background:var(--surface);border:1px solid var(--line);border-radius:18px;
   padding:8px;box-shadow:var(--shadow-sm);margin-bottom:14px;
@@ -308,7 +303,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .dots i.skip{background:var(--bad)}
 .week button[aria-pressed=true] .dots i{background:currentColor}
 
-/* Hero calorie ring & macros */
 .hero-top{display:flex;align-items:center;gap:18px}
 .ring-box{position:relative;width:116px;height:116px;flex:none}
 .ring-box svg{width:116px;height:116px;transform:rotate(-90deg)}
@@ -327,7 +321,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .macro{display:grid;grid-template-columns:92px minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:13px;font-weight:600}
 .macro .num{text-align:right;font-size:12px;color:var(--muted)}
 
-/* Items & rows */
 .item{
   display:flex;gap:10px;align-items:center;width:100%;text-align:left;
   border:0;border-top:1px solid var(--line);border-radius:0;
@@ -343,7 +336,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
   border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;
 }
 
-/* Integratori */
 .supp-row{
   display:flex;align-items:center;gap:12px;padding:11px 12px;
   border:1.5px solid var(--line);border-radius:14px;background:var(--sunk);
@@ -351,7 +343,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 }
 .supp-row.checked{background:var(--soft);border-color:var(--accent)}
 
-/* Stato allenamento & recupero */
 .seg{display:flex;gap:4px;background:var(--sunk);border-radius:13px;padding:4px}
 .seg button{flex:1;border:0;background:transparent;min-height:36px;padding:5px 8px;font-size:13px;border-radius:10px;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:var(--shadow-sm)}
@@ -362,7 +353,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 }
 .feel-btn[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 
-/* Allenamento sets */
 .sets{display:flex;flex-direction:column;gap:5px}
 .set-row{display:grid;grid-template-columns:28px minmax(0,1.05fr) minmax(0,.95fr) minmax(0,.95fr) 38px 34px;gap:4px;align-items:center;padding:3px 2px;border-radius:10px;transition:background-color .15s ease}
 .sets.solo .set-row{grid-template-columns:30px minmax(0,1.1fr) minmax(0,.95fr) minmax(0,.95fr) 40px}
@@ -383,7 +373,6 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .netstat.bad{color:var(--warn)}
 .tip{background:var(--soft);color:var(--ink);border-left:3px solid var(--accent);border-radius:10px;padding:9px 11px;font-size:13px}
 
-/* Bottom navigation */
 nav{
   position:fixed;left:0;right:0;bottom:0;
   background:var(--surface);
@@ -401,7 +390,6 @@ nav button{
 nav button[aria-current=page]{color:var(--accent);background:var(--soft)}
 nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 
-/* Bottom sheet */
 #sheet{
   position:fixed;inset:0;background:var(--scrim);z-index:80;
   display:flex;align-items:flex-end;justify-content:center;
@@ -415,7 +403,6 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;st
 }
 .sheet-handle{width:40px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
 
-/* Schermata di blocco Account iniziale */
 #authGate{
   position:fixed;inset:0;z-index:60;
   background-color:var(--bg);
@@ -428,14 +415,12 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;st
   display:flex;flex-direction:column;gap:16px;
 }
 
-/* Foto AI box */
 .photo-box{
   border:2px dashed var(--accent);background:var(--soft);border-radius:16px;
   padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:9px;
 }
 .photo-prev{width:100%;max-height:210px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 
-/* GymBro & Sincronizzazione Live */
 .bro-chip{
   display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;
   background:var(--sunk);border:1.5px solid var(--line);font-size:13px;font-weight:600;
@@ -454,7 +439,6 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;st
 }
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
 
-/* Toast & Timer recupero */
 #toast,#rest{
   position:fixed;left:50%;transform:translateX(-50%);z-index:40;
   background:var(--ink);color:var(--bg);
@@ -472,7 +456,6 @@ body.resting #toast{bottom:calc(138px + env(safe-area-inset-bottom,0px))}
 #toast button,#rest button{background:transparent;color:var(--bg);border-color:currentColor;min-height:30px;padding:2px 10px;font-size:13px;border-radius:9px}
 #rest b{font:700 24px var(--head);font-variant-numeric:tabular-nums}
 
-/* Grafici e tabelle */
 .chart{position:relative;min-height:170px}
 .chart svg{display:block;width:100%;touch-action:pan-y}
 .chart text{fill:var(--muted);font:11px var(--body)}
@@ -524,7 +507,6 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
 <script>
 "use strict";
 
-/* ---------- DATABASE ALIMENTI E BEVANDE (valori per 100 g | porzione) ---------- */
 const FOODS = `Pasta di semola (cruda)|353|12|72|1.4|2.7|80
 Pasta integrale (cruda)|348|13|66|2.5|8|80
 Pasta all'uovo (cruda)|372|14|68|4.2|2.5|80
@@ -1139,7 +1121,6 @@ Caffè ginseng (tazzina zuccherata)|75|1.2|13|2|0|50
 Matcha latte (con latte PS)|55|3.2|6.5|1.6|0.5|200
 Cioccolata calda|115|3.5|16|4|1.2|150`.split("\n").map(l=>{const a=l.split("|");return{name:a[0],kcal:+a[1],p:+a[2],c:+a[3],f:+a[4],fi:+a[5],g:+a[6]}});
 
-/* ---------- DATABASE ESERCIZI ---------- */
 const EXERCISES = `Panca piana bilanciere|Petto|w
 Panca inclinata manubri|Petto|w
 Chest press|Petto|w
@@ -1208,7 +1189,6 @@ const PLANS=[
 const MEALS=["Colazione","Pranzo","Cena","Spuntini"];
 const FEELS=[[1,"Stanco"],[2,"Normale"],[3,"Carico"],[4,"Al top"]];
 
-/* ---------- UTILITÀ ---------- */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const num=v=>{if(v===""||v==null)return 0;const n=Number(String(v).replace(",","."));return isFinite(n)&&n>0?n:0};
@@ -1247,7 +1227,6 @@ function bindPasswordToggles(root){
   });
 }
 
-/* ---------- STATO E SALVATAGGIO LOCALSTORAGE ---------- */
 const STORE_KEY="diario_salute_v1";
 const S={days:{},profile:{},sel:null,tab:"oggi",range:90,exSel:null,ready:false,openHist:new Set()};
 let saveTimer=null,saveFailed=false;
@@ -1255,7 +1234,6 @@ const cur=()=>S.sel||today();
 
 function cleanItem(m){m=obj(m);return{id:String(m.id||uid()),meal:MEALS.includes(m.meal)?m.meal:"Spuntini",name:String(m.name||"Alimento"),g:num(m.g),kcal:num(m.kcal),p:num(m.p),c:num(m.c),f:num(m.f),fi:num(m.fi)}}
 
-/* ---------- CODICI GYMBRO ---------- */
 const BRO_SALT="DS26GYM";
 function codeChecksum(base){
   let h=5381;
@@ -1574,7 +1552,6 @@ function exInfo(name){
   return found||{name:String(name||"Esercizio"),muscle:"Altro",type:"w"};
 }
 
-/* ---------- STORICO E RECORD ---------- */
 const hasValue=s=>s.w>0||s.r>0||s.t>0;
 const setVisible=s=>!s.hide&&(!s.del||s.done||s.unlinked);
 const exVisible=e=>!e.hide&&(!e.del||e.sets.some(s=>s.done));
@@ -1698,7 +1675,6 @@ function closeActiveWorkout(reason){
   stopRest();
 }
 
-/* ---------- ALLENAMENTO ASSIEME: TRASPORTO ---------- */
 const RELAY="https://ntfy.sh/";
 const SYNC_KEY="diario_sync_v2";
 const INVITE_TTL=6*3600e3;
@@ -2212,7 +2188,6 @@ setInterval(()=>{
   if(activeEntry()?.w.share){ensurePeer();connectPeers();}
 },5000);
 
-/* ---------- CLEANERS & STATE HELPERS ---------- */
 function cleanSet(s){
   s=obj(s);
   return{
@@ -2370,7 +2345,6 @@ function cleanProfile(p){
   };
 }
 
-/* ---------- ACCOUNT & SINCRONIZZAZIONE CLOUD (FIREBASE AUTH + FIRESTORE) ---------- */
 const AUTH_REMEMBER_KEY="diario_auth_remember_v1";
 const AUTH_SESSION_KEY="diario_auth_session_v1";
 const CLOUD={
@@ -2873,7 +2847,7 @@ function subscribeCloudUser(user){
 
 let cloudInitPromise=null;
 async function initCloud(){
-  if(CLOUD.ready&&CLOUD.app)return true;
+  if(CLOUD.ready&&CLOUD.app&&CLOUD.ai)return true;
   if(cloudInitPromise)return cloudInitPromise;
   cloudInitPromise=(async()=>{
     const cfg=resolveCloudConfig();
@@ -2890,12 +2864,14 @@ async function initCloud(){
       const appMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
       const authMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
       const fsMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+      const aiMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-ai.js");
       const existing=appMod.getApps().find(a=>a.name==="diario-cloud");
       const app=existing||appMod.initializeApp(cfg,"diario-cloud");
       CLOUD.app=app;
       CLOUD.auth=authMod.getAuth(app);
       CLOUD.db=fsMod.getFirestore(app);
-      CLOUD.mods={...authMod,...fsMod};
+      CLOUD.ai=aiMod.getAI(app);
+      CLOUD.mods={...authMod,...fsMod,...aiMod};
       CLOUD.ready=true;
       CLOUD.err="";
       if(typeof __initial_auth_token!=="undefined"&&__initial_auth_token&&!CLOUD.auth.currentUser){
@@ -2950,7 +2926,7 @@ function openCloudAuthModal(mode="login"){
       const errBox=bd.querySelector("#caErr");
       errBox.hidden=true;
       if(!email||!email.includes("@")){errBox.textContent="Inserisci un indirizzo email valido.";errBox.hidden=false;return;}
-      if(!pass||pass.length<6){errBox.textContent="La password deve avere almeno 6 caratteri.";errBox.hidden=false;return;}
+      if(!pass||pass.length<6){errBox.textContent="La password deve contenere almeno 6 caratteri.";errBox.hidden=false;return;}
       if(!CLOUD.ready||!CLOUD.auth||!CLOUD.mods){errBox.textContent="Configura prima il collegamento Cloud nella scheda Profilo.";errBox.hidden=false;return;}
       const btn=bd.querySelector("#caSubmit");
       btn.disabled=true;btn.textContent="Attendere…";
@@ -2975,7 +2951,8 @@ function openCloudAuthModal(mode="login"){
         else if(e&&e.message)msg=e.message;
         errBox.textContent=msg;
         errBox.hidden=false;
-        btn.disabled=false;btn.textContent=isReg?"Crea Account e Sincronizza":"Accedi ora";
+        btn.disabled=false;
+        btn.textContent=isReg?"Crea Account e Sincronizza":"Accedi ora";
       }
     };
   }
@@ -2986,7 +2963,7 @@ function openCloudSetupModal(){
   const existing=S.profile.cloudCfg||localStorage.getItem("diario_cloud_cfg_v1")||"";
   openSheet(`<div class="stack">
     <div class="row between"><h3>Collega Database Cloud</h3><button type="button" class="small ghost" id="csClose">Chiudi</button></div>
-    <p class="xs muted">Incolla qui la configurazione <b>firebaseConfig</b> del tuo progetto gratuito Firebase per attivare Account Email/Password e salvataggio Cloud sul tuo sito Netlify.</p>
+    <p class="xs muted">Incolla qui la configurazione <b>firebaseConfig</b> del tuo progetto gratuito Firebase per attivare Account Email/Password e salvataggio Cloud.</p>
     <label class="field">Configurazione Firebase (JSON o oggetto JS)
       <textarea id="csInput" style="min-height:110px;font-family:monospace;font-size:12px" placeholder='{"apiKey":"AIza...","authDomain":"tuo-progetto.firebaseapp.com","projectId":"tuo-progetto"}'>${esc(existing)}</textarea>
     </label>
@@ -3089,7 +3066,6 @@ function handleInviteLink(){
   }catch(e){}
 }
 
-/* ---------- BOTTOM SHEET MODAL ---------- */
 let sheetOnClose=null;
 function openSheet(html,bind,onClose){
   if(sheetOnClose){try{sheetOnClose();}catch(e){}sheetOnClose=null;}
@@ -3116,7 +3092,6 @@ function confirmSheet(title,text,okLabel,onOk){
   });
 }
 
-/* ---------- MODALE AGGIUNGI CIBO ---------- */
 const foodRow=f=>`<button type="button" class="item" data-pick="${esc(f.name)}">
   <span class="grow"><b>${esc(f.name)}</b><br><span class="xs muted">Porzione std ${f.g}g · P ${f.p}g · C ${f.c}g · G ${f.f}g</span></span>
   <span class="kcal">${f.kcal} <small class="xs muted">kcal</small></span>
@@ -3278,53 +3253,42 @@ function openAddFood(defaultMeal="Pranzo"){
         try{
           const imgPart=await prepareFoodImage(file);
           if(!imgPart.data)throw new Error("Immagine vuota o non leggibile.");
-          const promptText="Analizza questa foto ed elenca tutti gli alimenti o snack presenti (anche se ce n'è uno solo, come un nocciolino, un frutto o una merendina), stimando grammatura e valori nutrizionali totali della porzione visibile in italiano. Rispondi SOLO con un array JSON valido di oggetti con chiavi: name (stringa), g (numero grammi), kcal (numero), p (numero proteine g), c (numero carboidrati g), f (numero grassi g). Nessun testo extra o markdown.";
-          const cfg=resolveCloudConfig();
-          if(!cfg||!cfg.apiKey||!cfg.projectId){
-            throw new Error("Configurazione Firebase mancante.");
+          await initCloud();
+          if(!CLOUD.ready||!CLOUD.ai||!CLOUD.mods){
+            throw new Error("Servizio Firebase AI non inizializzato.");
           }
-          const payload={
-            contents:[{
-              role:"user",
-              parts:[
-                {text:promptText},
-                {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
-              ]
-            }],
-            generationConfig:{
-              responseMimeType:"application/json",
-              responseSchema:{
-                type:"ARRAY",
-                items:{
-                  type:"OBJECT",
-                  properties:{
-                    name:{type:"STRING"},
-                    g:{type:"NUMBER"},
-                    kcal:{type:"NUMBER"},
-                    p:{type:"NUMBER"},
-                    c:{type:"NUMBER"},
-                    f:{type:"NUMBER"}
-                  },
-                  required:["name","g","kcal","p","c","f"]
-                }
-              }
-            }
-          };
+          const{getGenerativeModel,Schema,Type}=CLOUD.mods;
+          const promptText="Analizza questa foto ed elenca tutti gli alimenti o snack presenti (anche se ce n'è uno solo, come un nocciolino, un frutto o una merendina), stimando grammatura e valori nutrizionali totali della porzione visibile in italiano. Rispondi SOLO con un array JSON valido di oggetti con chiavi: name (stringa), g (numero grammi), kcal (numero), p (numero proteine g), c (numero carboidrati g), f (numero grassi g). Nessun testo extra o markdown.";
+          const schema=Schema.array({
+            items:Schema.object({
+              properties:{
+                name:Schema.string(),
+                g:Schema.number(),
+                kcal:Schema.number(),
+                p:Schema.number(),
+                c:Schema.number(),
+                f:Schema.number()
+              },
+              required:["name","g","kcal","p","c","f"]
+            })
+          });
+
           let txt="[]";
           let lastAiErr=null;
           for(const modelName of ["gemini-2.5-flash","gemini-2.5-flash-lite"]){
             try{
-              const url=`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/us-central1/publishers/google/models/${modelName}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-              const res=await fetch(url,{
-                method:"POST",
-                headers:{"Content-Type":"application/json"},
-                body:JSON.stringify(payload)
+              const model=getGenerativeModel(CLOUD.ai,{
+                model:modelName,
+                generationConfig:{
+                  responseMimeType:"application/json",
+                  responseSchema:schema
+                }
               });
-              const data=await res.json().catch(()=>({}));
-              if(!res.ok){
-                throw new Error(data?.error?.message||`Errore server (${res.status})`);
-              }
-              txt=data?.candidates?.[0]?.content?.parts?.[0]?.text||"[]";
+              const result=await model.generateContent([
+                promptText,
+                {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
+              ]);
+              txt=result?.response?.text?.()||"[]";
               lastAiErr=null;
               break;
             }catch(mErr){
@@ -3386,7 +3350,6 @@ function openAddFood(defaultMeal="Pranzo"){
   openSheet("",draw,cleanupPreview);
 }
 
-/* ---------- MODALE IDRATAZIONE PERSONALIZZATA ---------- */
 function openCustomWater(){
   openSheet(`
     <div class="stack">
@@ -3461,7 +3424,6 @@ function openRenameGymBro(code){
   });
 }
 
-/* ---------- MODALE AGGIUNGI GYMBRO CON VERIFICA REALE ---------- */
 function openAddGymBro(onAdded){
   openSheet(`
     <div class="stack">
@@ -3522,7 +3484,6 @@ function openAddGymBro(onAdded){
   });
 }
 
-/* ---------- SCHERMATA PRE-ALLENAMENTO ("TI STAI ALLENANDO CON QUALCUNO?") ---------- */
 function promptStartWorkout(plan,preselected){
   const selected=new Set(preselected||[]);
   function draw(bd){
@@ -3581,7 +3542,6 @@ function promptStartWorkout(plan,preselected){
   openSheet("",draw);
 }
 
-/* ---------- ROUTINE GIORNALIERE / SETTIMANALI / MENSILI ---------- */
 const DOW_NAMES=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
 function routinePeriodBounds(r,dateStr){
   if(r.freq==="weekly"){
@@ -3661,7 +3621,6 @@ function routineScheduleLabel(r){
   return`1 volta al mese (dal ${r.dom||1}° del mese) · dalle ${r.time}`;
 }
 
-/* ---------- ARCHIVIO VIDEO LOCALE (INDEXEDDB) ---------- */
 function openVideoDB(){
   return new Promise((resolve,reject)=>{
     if(!window.indexedDB){reject(new Error("IndexedDB non supportato"));return;}
@@ -3950,7 +3909,6 @@ function openRoutineTaskEditor(existing){
   openSheet("",draw);
 }
 
-/* Invita qualcuno ad allenamento già iniziato */
 function openInvitePartner(){
   const a=activeEntry();
   if(!a)return;
@@ -3967,7 +3925,6 @@ function openInvitePartner(){
   });
 }
 
-/* ---------- MODALE AGGIUNGI ESERCIZIO ---------- */
 function addExerciseToWorkout(name){
   const a=activeEntry();
   if(!a)return;
@@ -4014,7 +3971,6 @@ function openAddExercise(){
   });
 }
 
-/* ---------- TERMINA ALLENAMENTO ---------- */
 function openFinish(){
   const a=activeEntry();
   if(!a)return;
@@ -4077,7 +4033,6 @@ function reopenSession(dayId,sessionId){
   touch();render();
 }
 
-/* ---------- RENDERING SCHEDE PRINCIPALI ---------- */
 function renderWeekBar(){
   const sel=cur(),mon=monday(sel),td=today();
   const names=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
@@ -4612,7 +4567,6 @@ function bindAllena(v){
   }
 }
 
-/* ---------- MODALE PASSI PERSONALIZZATI ---------- */
 function openCustomSteps(){
   openSheet(`
     <div class="stack">
@@ -5031,7 +4985,6 @@ function viewProfilo(){
   </section>`;
 }
 
-/* Aggiorna la pagina modificando solo ciò che cambia */
 function morph(from,to){
   if(from.nodeType===1){
     from.onclick=from.oninput=from.onchange=from.onpointerdown=from.onpointerup=from.onpointerleave=from.onpointercancel=from.oncontextmenu=null;
@@ -5084,7 +5037,6 @@ function morph(from,to){
   }
 }
 
-/* ---------- NAVIGAZIONE E BINDING EVENTI ---------- */
 function setTab(tab){
   S.tab=tab;
   render();
@@ -5340,7 +5292,6 @@ function bindViewEvents(){
   }
 }
 
-/* ---------- SVEGLIA INTERNA & PROMEMORIA PERSISTENTI ROUTINE ---------- */
 let lastAlarmMin="";
 let lastRoutineNagAt=0;
 setInterval(()=>{
