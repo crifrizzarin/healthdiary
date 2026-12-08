@@ -2359,6 +2359,7 @@ const CLOUD={
   auth:null,
   db:null,
   ai:null,
+  appCheck:null,
   unsub:null,
   pushTimer:null,
   applyingRemote:false,
@@ -2375,7 +2376,7 @@ function hasUnlockedSession(){
   const remembered=isRemembered();
   const sessionOk=sessionStorage.getItem(AUTH_SESSION_KEY)==="1";
   if(CLOUD.configured){
-    if(!CLOUD.ready)return false;
+    if(!CLOUD.ready||!CLOUD.authChecked)return false;
     if(!CLOUD.user)return false;
     if(!remembered&&!sessionOk)return false;
     if(isProfileOnboardingPending())return false;
@@ -2696,7 +2697,7 @@ function renderAuthGate(){
         }
 
         editProfile(prof=>{
-          prof.localAccount={email,pass,loggedIn:true};
+          prof.localAccount={email,pass:CLOUD.ready?"":pass,loggedIn:true};
         });
         flush();
 
@@ -2862,20 +2863,30 @@ async function initCloud(){
     renderAuthGate();
     try{
       const appMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+      const appCheckMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js");
       const authMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
       const fsMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
       const aiMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-ai.js");
       const existing=appMod.getApps().find(a=>a.name==="diario-cloud");
       const app=existing||appMod.initializeApp(cfg,"diario-cloud");
+      if(!CLOUD.appCheck){
+        CLOUD.appCheck=appCheckMod.initializeAppCheck(app,{
+          provider:new appCheckMod.ReCaptchaEnterpriseProvider("6LfTgUIuAAAAAG8yLxk_GI5VRdyQxEUtaeXRWZ8w"),
+          isTokenAutoRefreshEnabled:true
+        });
+      }
       CLOUD.app=app;
       CLOUD.auth=authMod.getAuth(app);
       CLOUD.db=fsMod.getFirestore(app);
       CLOUD.ai=aiMod.getAI(app);
-      CLOUD.mods={...authMod,...fsMod,...aiMod};
+      CLOUD.mods={...appCheckMod,...authMod,...fsMod,...aiMod};
       CLOUD.ready=true;
       CLOUD.err="";
       if(typeof __initial_auth_token!=="undefined"&&__initial_auth_token&&!CLOUD.auth.currentUser){
         try{await authMod.signInWithCustomToken(CLOUD.auth,__initial_auth_token);}catch(e){}
+      }
+      if(!isRemembered()&&sessionStorage.getItem(AUTH_SESSION_KEY)!=="1"){
+        try{await authMod.signOut(CLOUD.auth);}catch(e){}
       }
       authMod.onAuthStateChanged(CLOUD.auth,u=>{
         subscribeCloudUser(u);
@@ -3678,26 +3689,26 @@ async function openRoutineVideoPlayer(r){
     <div class="row between"><h3>${esc(r.title)}</h3><button type="button" class="small ghost" id="vpClose">Chiudi</button></div>
     <div id="vpBody" class="subcard muted">Caricamento video…</div>
     ${r.note?`<p class="xs muted">${esc(r.note)}</p>`:""}
-  </div>`,async bd=>{
+  </div>`,bd=>{
     bd.querySelector("#vpClose").onclick=closeSheet;
     const box=bd.querySelector("#vpBody");
     if(r.videoFileId){
-      try{
-        const blob=await getRoutineVideo(r.videoFileId);
+      getRoutineVideo(r.videoFileId).then(blob=>{
+        if($("#sheet").hidden)return;
         if(!blob)throw new Error("Video non trovato");
         objUrl=URL.createObjectURL(blob);
         box.className="video-box";
         box.innerHTML=`<video src="${objUrl}" controls playsinline autoplay></video>`;
-        return;
-      }catch(e){
+      }).catch(()=>{
+        if($("#sheet").hidden)return;
         editProfile(p=>{
           const item=p.routines.find(x=>x.id===r.id);
           if(item){item.videoFileId="";item.videoFileName="";}
         });
         box.className="note";
         box.textContent="File video non presente su questo dispositivo (es. dopo un ripristino backup). Riferimento rimosso.";
-        return;
-      }
+      });
+      return;
     }
     const info=parseVideoEmbed(r.videoUrl);
     if(!info){box.textContent="Nessun video associato.";return;}
