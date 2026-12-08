@@ -1330,6 +1330,22 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{el.hidden=true;},3200);
 }
+function requestNotifyPerm(){
+  try{
+    if("Notification" in window&&Notification.permission==="default"){
+      Notification.requestPermission().catch(()=>{});
+    }
+  }catch(e){}
+}
+function notifyUser(title,body){
+  beep();
+  toast(body);
+  try{
+    if("Notification" in window&&Notification.permission==="granted"){
+      new Notification(title,{body});
+    }
+  }catch(e){}
+}
 let audioCtx=null;
 function beep(){
   try{
@@ -2119,7 +2135,7 @@ function handleIncoming(msg){
     beep();
     toast(`${broName(code,senderName)} ti invita ad allenarti!`);
     render();
-    if($("#sheet").hidden)openInvite(room);
+    if(hasUnlockedSession()&&$("#sheet").hidden)openInvite(room);
     return;
   }
 
@@ -2374,26 +2390,18 @@ function isProfileOnboardingPending(){
   return sessionStorage.getItem("diario_onboarding_pending_v1")==="1";
 }
 function hasUnlockedSession(){
+  if(isProfileOnboardingPending())return false;
   const remembered=isRemembered();
   const sessionOk=sessionStorage.getItem(AUTH_SESSION_KEY)==="1";
   const loc=S.profile.localAccount;
   if(CLOUD.configured){
-    if(CLOUD.ready&&CLOUD.authChecked&&CLOUD.user){
-      if(!remembered&&!sessionOk)return false;
-      if(isProfileOnboardingPending())return false;
-      return true;
-    }
-    if(remembered&&loc&&loc.email&&loc.loggedIn){
-      if(isProfileOnboardingPending())return false;
-      return true;
-    }
-    if(!CLOUD.ready||!CLOUD.authChecked)return false;
+    if(!CLOUD.authChecked)return false;
+    if(CLOUD.user)return remembered||sessionOk;
+    if(remembered&&loc&&loc.email&&loc.loggedIn)return true;
     return false;
   }
   if(!loc||!loc.email||!loc.loggedIn)return false;
-  if(!remembered&&!sessionOk)return false;
-  if(isProfileOnboardingPending())return false;
-  return true;
+  return remembered||sessionOk;
 }
 
 function openPasswordResetModal(prefillEmail=""){
@@ -2440,7 +2448,7 @@ function openPasswordResetModal(prefillEmail=""){
         }else{
           const newPass=bd.querySelector("#prNewPass")?.value||"";
           if(!newPass||newPass.length<6){
-            msgBox.textContent="La nuova password deve avere almeno 6 caratteri.";
+            msgBox.textContent="La nuova password deve contenere almeno 6 caratteri.";
             msgBox.hidden=false;btn.disabled=false;btn.textContent="Aggiorna password";return;
           }
           const loc=S.profile.localAccount;
@@ -2591,6 +2599,7 @@ function renderAuthGate(){
         gate.hidden=true;
         render();
         toast(`Benvenuto ${name}! Profilo salvato.`);
+        if(NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
       };
       return;
     }
@@ -2678,7 +2687,7 @@ function renderAuthGate(){
       if(!CLOUD.ready&&!isReg){
         const loc=S.profile.localAccount;
         if(loc&&loc.email){
-          if(loc.email.toLowerCase()!==email||loc.pass!==pass){
+          if(loc.email.toLowerCase()!==email||(loc.pass&&loc.pass!==pass)){
             errBox.textContent="Email o password non corretti.";
             errBox.hidden=false;return;
           }
@@ -2720,6 +2729,7 @@ function renderAuthGate(){
           gate.hidden=true;
           render();
           toast(`Bentornato${S.profile.name?" "+S.profile.name:""}!`);
+          if(NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
         }
       }catch(e){
         sessionStorage.removeItem("diario_onboarding_pending_v1");
@@ -2816,11 +2826,16 @@ function subscribeCloudUser(user){
   if(CLOUD.unsub){try{CLOUD.unsub();}catch(e){}CLOUD.unsub=null;}
   CLOUD.user=user||null;
   CLOUD.authChecked=true;
-  if(user&&user.email&&isRemembered()){
+  const remember=isRemembered();
+  if(user&&user.email){
+    if(remember)sessionStorage.setItem(AUTH_SESSION_KEY,"1");
     if(!S.profile.localAccount||!S.profile.localAccount.loggedIn||S.profile.localAccount.email!==user.email){
       S.profile.localAccount={email:user.email,pass:"",loggedIn:true};
       try{localStorage.setItem(STORE_KEY,JSON.stringify({days:S.days,profile:S.profile}));}catch(e){}
     }
+  }else if(!remember&&S.profile.localAccount&&S.profile.localAccount.loggedIn&&sessionStorage.getItem(AUTH_SESSION_KEY)!=="1"){
+    S.profile.localAccount.loggedIn=false;
+    try{localStorage.setItem(STORE_KEY,JSON.stringify({days:S.days,profile:S.profile}));}catch(e){}
   }
   renderAuthGate();
   if(!user||!CLOUD.db||!CLOUD.mods){
@@ -2866,7 +2881,7 @@ function subscribeCloudUser(user){
     }
     if(S.tab==="profilo")render();
   },err=>{
-    CLOUD.err=err&&err.message?err.message:"Permessi cloud non configurati";
+    CLOUD.err=err&&e.message?err.message:"Permessi cloud non configurati";
     if(S.tab==="profilo")render();
   });
 }
@@ -2909,7 +2924,9 @@ async function initCloud(){
       CLOUD.app=app;
       CLOUD.auth=authMod.getAuth(app);
       CLOUD.db=fsMod.getFirestore(app);
-      CLOUD.ai=aiMod.getAI(app);
+      CLOUD.ai=aiMod.GoogleAIBackend
+        ?aiMod.getAI(app,{backend:new aiMod.GoogleAIBackend()})
+        :aiMod.getAI(app);
       CLOUD.mods={...appCheckMod,...authMod,...fsMod,...aiMod};
       CLOUD.ready=true;
       CLOUD.err="";
@@ -2920,9 +2937,8 @@ async function initCloud(){
       const remember=isRemembered();
       try{
         await authMod.setPersistence(CLOUD.auth,remember?(authMod.indexedDBLocalPersistence||authMod.browserLocalPersistence):authMod.browserSessionPersistence);
-      }catch(e){}
-      if(!remember&&sessionStorage.getItem(AUTH_SESSION_KEY)!=="1"){
-        try{await authMod.signOut(CLOUD.auth);}catch(e){}
+      }catch(e){
+        try{await authMod.setPersistence(CLOUD.auth,remember?browserLocalPersistence:browserSessionPersistence);}catch(_){}
       }
       authMod.onAuthStateChanged(CLOUD.auth,u=>{
         subscribeCloudUser(u);
@@ -3322,29 +3338,32 @@ function openAddFood(defaultMeal="Pranzo"){
             })
           });
 
-          let txt="[]";
-          let lastAiErr=null;
-          for(const modelName of ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"]){
-            try{
-              const model=getGenerativeModel(CLOUD.ai,{
-                model:modelName,
-                generationConfig:{
-                  responseMimeType:"application/json",
-                  responseSchema:schema
-                }
-              });
-              const result=await model.generateContent([
-                promptText,
-                {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
-              ]);
-              txt=result?.response?.text?.()||"[]";
-              lastAiErr=null;
-              break;
-            }catch(mErr){
-              lastAiErr=mErr;
+          const runAi=(useSchema)=>async()=>{
+            let lastErr=null;
+            for(const modelName of ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"]){
+              try{
+                const cfg=useSchema
+                  ?{responseMimeType:"application/json",responseSchema:schema}
+                  :{responseMimeType:"application/json"};
+                const model=getGenerativeModel(CLOUD.ai,{model:modelName,generationConfig:cfg});
+                const result=await model.generateContent([
+                  promptText,
+                  {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
+                ]);
+                return result?.response?.text?.()||"[]";
+              }catch(mErr){
+                lastErr=mErr;
+              }
             }
+            throw lastErr||new Error("Modello AI non disponibile.");
+          };
+
+          let txt="[]";
+          try{
+            txt=await runAi(true)();
+          }catch(firstErr){
+            txt=await runAi(false)();
           }
-          if(lastAiErr)throw lastAiErr;
 
           txt=txt.replace(/^```json\s*/i,"").replace(/```\s*$/,"").trim();
           const parsed=JSON.parse(txt);
@@ -3914,11 +3933,12 @@ function openRoutineTaskEditor(existing){
       videoFileName="";
       draw(bd);
     };
-    bd.querySelector("#rtRemind").onchange=e=>{syncDrafts(bd);remind=e.target.checked;draw(bd);};
+    bd.querySelector("#rtRemind").onchange=e=>{syncDrafts(bd);remind=e.target.checked;if(remind)requestNotifyPerm();draw(bd);};
     bd.querySelector("#rtSave").onclick=async()=>{
       syncDrafts(bd);
       const title=titleDraft.trim();
       if(!title){toast("Inserisci il nome dell'attività");return;}
+      if(remind)requestNotifyPerm();
       const time=timeDraft||"09:00";
       const note=noteDraft.trim();
       const cleanUrl=videoUrl.trim();
@@ -5270,9 +5290,9 @@ function bindViewEvents(){
     bindInp("#pWheyP",e=>editProfile(p=>{p.wheyP=num(e.value);}));
     bindInp("#pWheyC",e=>editProfile(p=>{p.wheyC=num(e.value);}));
     bindInp("#pWheyF",e=>editProfile(p=>{p.wheyF=num(e.value);}));
-    $("#pRemOn").onchange=e=>editProfile(p=>{p.remindOn=e.target.checked;});
+    $("#pRemOn").onchange=e=>{if(e.target.checked)requestNotifyPerm();editProfile(p=>{p.remindOn=e.target.checked;});};
     bindInp("#pRemTime",e=>editProfile(p=>{p.remindTime=e.value||"20:30";}));
-    $("#btnTestAlarm").onclick=()=>{beep();toast(`Promemoria giornaliero ${S.profile.remindOn?"attivo":"impostato"} alle ${S.profile.remindTime}`);};
+    $("#btnTestAlarm").onclick=()=>{requestNotifyPerm();notifyUser("Diario Salute",`Promemoria giornaliero ${S.profile.remindOn?"attivo":"impostato"} alle ${S.profile.remindTime}`);};
     const download=(name,text,mime)=>{
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([text],{type:mime}));
@@ -5294,7 +5314,9 @@ function bindViewEvents(){
         const parsed=JSON.parse(await f.text());
         if(!parsed||(!parsed.profile&&!parsed.days))throw new Error("non è un backup");
         const oldCode=S.profile.broCode;
-        const profile=parsed.profile?cleanProfile(parsed.profile):S.profile;
+        const keepAcc=S.profile.localAccount;
+        const keepCfg=S.profile.cloudCfg;
+        const profile=parsed.profile?cleanProfile({...parsed.profile,localAccount:keepAcc||parsed.profile.localAccount,cloudCfg:keepCfg||parsed.profile.cloudCfg}):S.profile;
         const days=parsed.days?readDays(parsed.days):S.days;
         const running=activeEntry();
         if(running)leaveShare(running.w,"finished");
@@ -5322,6 +5344,7 @@ function bindViewEvents(){
           const oldCode=S.profile.broCode;
           S.days={};
           S.sel=null;
+          S.exSel=null;
           S.openHist.clear();
           S.profile=cleanProfile({
             localAccount:keepAccount,
@@ -5329,7 +5352,7 @@ function bindViewEvents(){
           });
           localStorage.removeItem(STORE_KEY+"_corrotto");
           flush();
-          await pushCloudNow();
+          try{await pushCloudNow();}catch(_){}
           applyTheme();
           registerMyBroCode();
           if(S.profile.broCode!==oldCode){stopListener();NET.lastId="";startNetwork();}
@@ -5348,16 +5371,15 @@ setInterval(()=>{
   if(S.profile.remindOn){
     const key=td+" "+hm;
     if(hm===S.profile.remindTime&&lastAlarmMin!==key){
-      lastAlarmMin=key;beep();toast("Promemoria Diario Salute: registra i tuoi progressi di oggi!");
+      lastAlarmMin=key;notifyUser("Diario Salute","Promemoria Diario Salute: registra i tuoi progressi di oggi!");
     }
   }
   const routines=arr(S.profile.routines);
   const pending=routines.filter(r=>r.remind&&isRoutineDueNow(r,td,hm)&&!isRoutineDoneFor(r,td));
   if(pending.length&&Date.now()-lastRoutineNagAt>=5*60*1000){
     lastRoutineNagAt=Date.now();
-    beep();
     const names=pending.slice(0,2).map(x=>x.title).join(", ");
-    toast(`Routine da completare (${pending.length}): ${names}`);
+    notifyUser("Diario Salute · Routine",`Routine da completare (${pending.length}): ${names}`);
     if(S.tab==="routine")render();
   }
 },15000);
