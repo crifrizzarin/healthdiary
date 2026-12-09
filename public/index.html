@@ -4641,8 +4641,7 @@ function viewAllena(){
       <div class="row between"><b>${esc(pl.name)}</b><span class="plan-hint">Tocca per avviare →</span></div>
       <span class="xs muted">${esc(pl.ex.map(e=>`${e.name} ${e.sets}×${e.min}-${e.max}`).join(" · "))}</span>
       <div class="row"><span class="tag">${pl.builtin?"Predefinita":"Personalizzata"}</span><button type="button" class="small ghost danger" data-delplan="${esc(pl.id)}">Elimina scheda</button></div>
-    </div>`).join("")}
-    :`<p class="xs muted">Non ci sono schede: creane una personalizzata con il pulsante qui sopra.</p>`}
+    </div>`).join(""):`<p class="xs muted">Non ci sono schede: creane una personalizzata con il pulsante qui sopra.</p>`}
   </section>
 
   <section class="panel stack" data-key="bros">
