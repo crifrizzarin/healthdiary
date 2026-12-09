@@ -2524,8 +2524,8 @@ function cleanDay(d){
 }
 function cleanRoutine(r){
   r=obj(r);
-  const freq=["daily","weekly","monthly"].includes(r.freq)?r.freq:"daily";
-  return{
+  const freq=["daily","weekly","monthly","interval"].includes(r.freq)?r.freq:"daily";
+  const clean={
     id:String(r.id||uid()),
     title:String(r.title||"Abitudine").slice(0,80),
     freq,
@@ -2538,6 +2538,11 @@ function cleanRoutine(r){
     videoFileId:String(r.videoFileId||""),
     videoFileName:String(r.videoFileName||"").slice(0,120)
   };
+  if(freq==="interval"){
+    clean.intervalDays=Math.min(365,Math.max(1,Math.round(num(r.intervalDays)||2)));
+    clean.intervalStart=/^\d{4}-\d{2}-\d{2}$/.test(String(r.intervalStart||""))?String(r.intervalStart):today();
+  }
+  return clean;
 }
 function cleanProfile(p){
   p=obj(p);
@@ -3880,6 +3885,14 @@ function promptStartWorkout(plan,preselected){
 
 const DOW_NAMES=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
 function routinePeriodBounds(r,dateStr){
+  if(r.freq==="interval"){
+    const anchor=r.intervalStart||today(),days=Math.min(365,Math.max(1,num(r.intervalDays)||2));
+    const [ay,am,ad]=anchor.split("-").map(Number),[y,m,d]=dateStr.split("-").map(Number);
+    const offset=Math.round((Date.UTC(y,m-1,d)-Date.UTC(ay,am-1,ad))/86400000);
+    if(offset<0)return[dateStr,dateStr];
+    const start=addDays(anchor,Math.floor(offset/days)*days);
+    return[start,addDays(start,days-1)];
+  }
   if(r.freq==="weekly"){
     const mon=monday(dateStr);
     return[mon,addDays(mon,6)];
@@ -3894,11 +3907,13 @@ function routinePeriodBounds(r,dateStr){
   return[dateStr,dateStr];
 }
 function isRoutineDueOn(r,dateStr){
+  if(r.freq==="interval")return dateStr>=(r.intervalStart||today());
   if(r.freq==="daily"||r.freq==="weekly"||r.freq==="monthly")return true;
   return true;
 }
 function isRoutineStartedOn(r,dateStr){
   if(r.freq==="daily")return true;
+  if(r.freq==="interval")return dateStr>=(r.intervalStart||today());
   if(r.freq==="weekly"){
     const dow=(parse(dateStr).getDay()+6)%7;
     return dow>=(r.dow||0);
@@ -3913,6 +3928,10 @@ function isRoutineStartedOn(r,dateStr){
 function isRoutineDueNow(r,dateStr,hm){
   if(!isRoutineDueOn(r,dateStr))return false;
   if(r.freq==="daily")return hm>=r.time;
+  if(r.freq==="interval"){
+    const [start]=routinePeriodBounds(r,dateStr);
+    return dateStr>start||(dateStr===start&&hm>=r.time);
+  }
   if(r.freq==="weekly"){
     const dow=(parse(dateStr).getDay()+6)%7;
     const targetDow=r.dow||0;
@@ -3954,6 +3973,7 @@ function toggleRoutineDone(r,dateStr,checked){
 function routineScheduleLabel(r){
   if(r.freq==="daily")return`1 volta al giorno · dalle ${r.time}`;
   if(r.freq==="weekly")return`1 volta a settimana (da ${DOW_NAMES[r.dow||0]}) · dalle ${r.time}`;
+  if(r.freq==="interval")return`Ogni ${r.intervalDays} giorni · dal ${long(r.intervalStart||today())} · dalle ${r.time}`;
   return`1 volta al mese (dal ${r.dom||1}° del mese) · dalle ${r.time}`;
 }
 
@@ -4101,6 +4121,8 @@ function openRoutineTaskEditor(existing){
   let freq=existing?existing.freq:"daily";
   let dow=existing?existing.dow:0;
   let dom=existing?existing.dom:1;
+  let intervalDays=existing?.freq==="interval"?existing.intervalDays:2;
+  let intervalStart=existing?.freq==="interval"?(existing.intervalStart||today()):today();
   let remind=existing?existing.remind:true;
   let videoUrl=existing?existing.videoUrl:"";
   let videoFileId=existing?existing.videoFileId:"";
@@ -4113,6 +4135,7 @@ function openRoutineTaskEditor(existing){
     const tmEl=bd.querySelector("#rtTime");if(tmEl)timeDraft=tmEl.value||timeDraft;
     const nEl=bd.querySelector("#rtNote");if(nEl)noteDraft=nEl.value;
     const uEl=bd.querySelector("#rtVideoUrl");if(uEl)videoUrl=uEl.value;
+    const iEl=bd.querySelector("#rtIntervalDays");if(iEl)intervalDays=Math.min(365,Math.max(1,Math.round(num(iEl.value)||2)));
   }
 
   function draw(bd){
@@ -4128,6 +4151,7 @@ function openRoutineTaskEditor(existing){
             <button type="button" data-rfreq="daily" aria-pressed="${freq==="daily"}">Giornaliera</button>
             <button type="button" data-rfreq="weekly" aria-pressed="${freq==="weekly"}">Settimanale</button>
             <button type="button" data-rfreq="monthly" aria-pressed="${freq==="monthly"}">Mensile</button>
+            <button type="button" data-rfreq="interval" aria-pressed="${freq==="interval"}">Ogni N giorni</button>
           </div>
         </div>
         ${freq==="weekly"?`
@@ -4140,6 +4164,11 @@ function openRoutineTaskEditor(existing){
           <label class="field">Da quale giorno del mese? (1–31)
             <input id="rtDom" type="number" min="1" max="31" value="${dom}">
           </label>
+        `:freq==="interval"?`
+          <label class="field">Ripeti ogni quanti giorni? (1–365)
+            <input id="rtIntervalDays" type="number" min="1" max="365" step="1" inputmode="numeric" value="${intervalDays}">
+          </label>
+          <span class="xs muted">Il primo promemoria parte da ${esc(long(intervalStart))}, poi si ripete ogni ${intervalDays} giorni.</span>
         `:""}
         <label class="field">Orario inizio promemoria
           <input id="rtTime" type="time" value="${esc(timeDraft)}">
@@ -4175,10 +4204,12 @@ function openRoutineTaskEditor(existing){
     bd.querySelectorAll("[data-rfreq]").forEach(b=>b.onclick=()=>{
       syncDrafts(bd);
       freq=b.dataset.rfreq;
+      if(freq==="interval"&&!intervalStart)intervalStart=today();
       draw(bd);
     });
     const dSel=bd.querySelector("#rtDow");if(dSel)dSel.onchange=()=>{dow=+dSel.value;};
     const mInp=bd.querySelector("#rtDom");if(mInp)mInp.onchange=()=>{dom=Math.min(31,Math.max(1,num(mInp.value)||1));};
+    const iInp=bd.querySelector("#rtIntervalDays");if(iInp)iInp.oninput=()=>{intervalDays=Math.min(365,Math.max(1,Math.round(num(iInp.value)||2)));};
     const vUrlInp=bd.querySelector("#rtVideoUrl");
     if(vUrlInp)vUrlInp.oninput=()=>{videoUrl=vUrlInp.value;};
     const vFileInp=bd.querySelector("#rtVideoFile");
@@ -4226,9 +4257,9 @@ function openRoutineTaskEditor(existing){
       editProfile(p=>{
         if(isEdit){
           const item=p.routines.find(x=>x.id===existing.id);
-          if(item)Object.assign(item,cleanRoutine({id:item.id,title,freq,dow,dom,time,remind,note,videoUrl:cleanUrl,videoFileId,videoFileName}));
+          if(item)Object.assign(item,cleanRoutine({id:item.id,title,freq,dow,dom,intervalDays,intervalStart,time,remind,note,videoUrl:cleanUrl,videoFileId,videoFileName}));
         }else{
-          p.routines.push(cleanRoutine({title,freq,dow,dom,time,remind,note,videoUrl:cleanUrl,videoFileId,videoFileName}));
+          p.routines.push(cleanRoutine({title,freq,dow,dom,intervalDays,intervalStart,time,remind,note,videoUrl:cleanUrl,videoFileId,videoFileName}));
         }
       });
       closeSheet();
@@ -4607,7 +4638,8 @@ function viewRoutine(){
   </section>
   ${renderGroup("daily","Routine Giornaliera","Si riattiva ogni giorno finché non la spunti")}
   ${renderGroup("weekly","Routine Settimanale","1 volta a settimana: resta attiva finché non la spunti")}
-  ${renderGroup("monthly","Routine Mensile","1 volta al mese: resta attiva finché non la spunti")}`;
+  ${renderGroup("monthly","Routine Mensile","1 volta al mese: resta attiva finché non la spunti")}
+  ${renderGroup("interval","Routine ogni N giorni","Si ripete dopo l’intervallo scelto: resta attiva finché non la spunti")}`;
 }
 
 function viewPasti(){
