@@ -234,6 +234,12 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .workout-plan-card:hover,.workout-plan-card:focus-visible{border-color:var(--accent);background:var(--soft);outline:none}
 .workout-plan-card:active{transform:scale(.995)}
 .workout-plan-card .plan-hint{font-size:12px;color:var(--accent);font-weight:700}
+.plan-ex-list{border:1px solid var(--line);border-radius:14px;padding:4px;background:var(--surface)}
+.plan-ex-list:empty{display:none}
+.plan-ex-row{touch-action:pan-y;transition:opacity .15s ease,border-color .15s ease}
+.plan-ex-row.is-dragging{opacity:.55;border-color:var(--accent)}
+.plan-drag-handle{width:38px;min-width:38px;min-height:42px;padding:0;border:0;border-radius:10px;background:var(--soft);color:var(--accent);font-size:21px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.plan-drag-handle:active{cursor:grabbing}
 
 .muted{color:var(--muted)}
 .sm{font-size:13px}
@@ -4734,8 +4740,8 @@ function openWorkoutPlanEditor(existing=null){
         <div class="row between"><h3>${existing?"Modifica scheda":"Crea la tua scheda"}</h3><button type="button" class="small ghost" id="planClose">Chiudi</button></div>
         <label class="field">Nome allenamento<input id="planTitle" maxlength="60" placeholder="Es. Allenamento casa"></label>
         <label class="field">Cerca un esercizio<input id="planExSearch" placeholder="Scrivi il nome dell'esercizio…" autocomplete="off"></label>
+        <div class="scroll plan-ex-list" id="planExList"></div>
         <div class="stack" id="planSelected"></div>
-        <div class="scroll" id="planExList"></div>
         <button type="button" class="pri block" id="planSave">${existing?"Salva modifiche":"Salva scheda"}</button>
       </div>`;
     bd.querySelector("#planClose").onclick=closeSheet;
@@ -4743,15 +4749,53 @@ function openWorkoutPlanEditor(existing=null){
     titleInput.value=title;
     titleInput.oninput=()=>{title=titleInput.value;};
     const selectedBox=bd.querySelector("#planSelected");
-    selectedBox.innerHTML=selected.length?`<div class="row between"><b>Esercizi della scheda</b><span class="tag">${selected.length}</span></div>${selected.map((ex,i)=>`<div class="subcard row between" style="gap:8px">
+    selectedBox.innerHTML=`<div class="row between"><b>Esercizi della scheda</b><span class="tag">${selected.length}</span></div>${selected.length?`<p class="xs muted">Tieni premuto ☷ e trascina per cambiare l’ordine.</p><div class="stack" id="planSelectedItems" style="gap:7px">${selected.map((ex,i)=>`<div class="subcard row between plan-ex-row" style="gap:8px" data-plan-row="${i}">
+      <button type="button" class="plan-drag-handle" data-plan-drag="${i}" aria-label="Tieni premuto e trascina ${esc(ex.name)}">☷</button>
       <b class="grow">${esc(ex.name)}</b>
       <label class="field" style="width:104px;flex:none">Serie<input type="number" min="1" max="20" inputmode="numeric" value="${ex.sets}" data-plan-sets="${i}" aria-label="Numero di serie per ${esc(ex.name)}"></label>
       <button type="button" class="small ghost danger" data-plan-remove="${i}" aria-label="Rimuovi ${esc(ex.name)}">×</button>
-    </div>`).join("")}`:`<p class="xs muted">Gli esercizi che aggiungi compaiono qui. Per ognuno scegli solo il numero di serie.</p>`;
+    </div>`).join("")}</div>`:`<p class="xs muted">Scegli esercizi dall’elenco qui sopra; poi imposta le serie.</p>`}`;
     bd.querySelectorAll("[data-plan-sets]").forEach(inp=>inp.onchange=()=>{
       const ex=selected[+inp.dataset.planSets];if(ex)ex.sets=Math.min(20,Math.max(1,num(inp.value)||1));
     });
     bd.querySelectorAll("[data-plan-remove]").forEach(btn=>btn.onclick=()=>{selected.splice(+btn.dataset.planRemove,1);draw(bd);});
+
+    bd.querySelectorAll("[data-plan-drag]").forEach(handle=>handle.onpointerdown=e=>{
+      e.preventDefault();
+      const row=handle.closest("[data-plan-row]");if(!row)return;
+      let dragging=false,timer=null,index=+row.dataset.planRow;
+      const pointerId=e.pointerId;
+      try{handle.setPointerCapture(pointerId);}catch{}
+      const move=ev=>{
+        if(ev.pointerId!==pointerId||!dragging)return;
+        const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest("[data-plan-row]");
+        const list=bd.querySelector("#planSelectedItems");
+        if(!target||!list||target.parentElement!==list||target===row)return;
+        const from=index,to=+target.dataset.planRow;
+        const moved=selected.splice(from,1)[0];selected.splice(to,0,moved);
+        if(from<to)list.insertBefore(row,target.nextSibling);
+        else list.insertBefore(row,target);
+        list.querySelectorAll("[data-plan-row]").forEach((el,i)=>{
+          el.dataset.planRow=i;
+          el.querySelector("[data-plan-drag]").dataset.planDrag=i;
+          el.querySelector("[data-plan-sets]").dataset.planSets=i;
+          el.querySelector("[data-plan-remove]").dataset.planRemove=i;
+        });
+        index=+row.dataset.planRow;
+      };
+      const finish=ev=>{
+        if(ev&&ev.pointerId!==pointerId)return;
+        clearTimeout(timer);
+        document.removeEventListener("pointermove",move);
+        document.removeEventListener("pointerup",finish);
+        document.removeEventListener("pointercancel",finish);
+        if(dragging){row.classList.remove("is-dragging");draw(bd);}
+      };
+      document.addEventListener("pointermove",move);
+      document.addEventListener("pointerup",finish);
+      document.addEventListener("pointercancel",finish);
+      timer=setTimeout(()=>{dragging=true;row.classList.add("is-dragging");},220);
+    });
 
     const addExercise=ex=>{
       const name=String(ex.name||"").trim();
@@ -4762,11 +4806,9 @@ function openWorkoutPlanEditor(existing=null){
     };
     const paintList=()=>{
       const low=query.trim().toLowerCase(),list=bd.querySelector("#planExList");
-      if(!low){list.innerHTML="";return;}
       const existing=allExercises()
-        .filter(ex=>ex.name.toLowerCase().includes(low)&&!selected.some(s=>s.name.toLowerCase()===ex.name.toLowerCase()))
-        .sort((a,b)=>Number(!a.name.toLowerCase().startsWith(low))-Number(!b.name.toLowerCase().startsWith(low)))
-        .slice(0,24);
+        .filter(ex=>(!low||ex.name.toLowerCase().includes(low))&&!selected.some(s=>s.name.toLowerCase()===ex.name.toLowerCase()))
+        .sort((a,b)=>a.name.localeCompare(b.name,"it"));
       list.innerHTML=existing.map(ex=>`<button type="button" class="item" data-plan-add="${esc(ex.name)}">
         <span class="grow"><b>${esc(ex.name)}</b><br><span class="xs muted">${esc(ex.muscle)}</span></span><span class="tag">+ Aggiungi</span>
       </button>`).join("");
@@ -4775,11 +4817,11 @@ function openWorkoutPlanEditor(existing=null){
         addExercise(ex||{name:btn.dataset.planAdd});
       });
       const exact=allExercises().some(ex=>ex.name.toLowerCase()===low);
-      if(!exact&&!selected.some(ex=>ex.name.toLowerCase()===low)){
+      if(low&&!exact&&!selected.some(ex=>ex.name.toLowerCase()===low)){
         list.insertAdjacentHTML("beforeend",`<button type="button" class="small soft block" id="planCreateEx">+ Aggiungi esercizio personalizzato “${esc(query.trim())}”</button>`);
         list.querySelector("#planCreateEx").onclick=()=>addExercise({name:query.trim(),muscle:"Altro",type:"w"});
       }
-      if(!existing.length&&exact===false&&selected.some(ex=>ex.name.toLowerCase()===low))list.innerHTML=`<p class="xs muted">Esercizio già aggiunto alla scheda.</p>`;
+      if(!existing.length&&!low)list.innerHTML=`<p class="xs muted">Tutti gli esercizi del catalogo sono già nella scheda.</p>`;
       else if(!existing.length&&exact)list.innerHTML=`<p class="xs muted">Esercizio già aggiunto alla scheda.</p>`;
     };
     const search=bd.querySelector("#planExSearch");
