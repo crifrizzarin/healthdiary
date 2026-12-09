@@ -171,17 +171,6 @@ textarea{min-height:74px;resize:vertical}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent);flex:none;cursor:pointer;border-radius:6px}
 label.field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
 label.field input,label.field select{color:var(--ink);font-size:15px;font-weight:600}
-.pw-wrap{position:relative;display:flex;align-items:center}
-.pw-wrap input{padding-right:44px}
-.pw-eye{
-  position:absolute;right:6px;top:50%;transform:translateY(-50%);
-  width:34px;height:34px;min-height:34px;padding:0;border:0;
-  background:transparent;color:var(--muted);border-radius:9px;
-  display:grid;place-items:center;
-}
-.pw-eye:hover{color:var(--ink);background:var(--surface)}
-.pw-eye:active:not(:disabled){transform:translateY(-50%) scale(.95)}
-.pw-eye svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Layout helpers */
 .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -403,7 +392,7 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;st
 
 /* Bottom sheet */
 #sheet{
-  position:fixed;inset:0;background:var(--scrim);z-index:80;
+  position:fixed;inset:0;background:var(--scrim);z-index:30;
   display:flex;align-items:flex-end;justify-content:center;
 }
 #sheet>div{
@@ -463,7 +452,6 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;st
   box-shadow:var(--shadow-lg);
   width:max-content;max-width:calc(100% - 28px);font-size:14px;font-weight:600;
 }
-#toast{z-index:90}
 #sheet:not([hidden])~#toast{bottom:auto!important;top:calc(12px + env(safe-area-inset-top,0px))}
 #toast{bottom:calc(82px + env(safe-area-inset-bottom,0px));pointer-events:none}
 #rest{bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:25}
@@ -1223,29 +1211,6 @@ const short=s=>parse(s).toLocaleDateString("it-IT",{day:"numeric",month:"short"}
 const long=s=>parse(s).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
 const arr=v=>Array.isArray(v)?v:[];
 const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
-
-const EYE_SHOW_SVG=`<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
-const EYE_HIDE_SVG=`<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
-const pwField=(id,autocomplete,placeholder="••••••",val="")=>`<div class="pw-wrap">
-  <input id="${id}" type="password" autocomplete="${autocomplete}" placeholder="${esc(placeholder)}" value="${esc(val)}">
-  <button type="button" class="pw-eye" data-pw-for="${id}" aria-label="Mostra password" title="Mostra password" aria-pressed="false">${EYE_SHOW_SVG}</button>
-</div>`;
-function bindPasswordToggles(root){
-  if(!root)return;
-  root.querySelectorAll("[data-pw-for]").forEach(btn=>{
-    btn.onclick=()=>{
-      const inp=root.querySelector("#"+btn.dataset.pwFor);
-      if(!inp)return;
-      const show=inp.type==="password";
-      inp.type=show?"text":"password";
-      btn.setAttribute("aria-pressed",show?"true":"false");
-      btn.setAttribute("aria-label",show?"Nascondi password":"Mostra password");
-      btn.setAttribute("title",show?"Nascondi password":"Mostra password");
-      btn.innerHTML=show?EYE_HIDE_SVG:EYE_SHOW_SVG;
-      inp.focus();
-    };
-  });
-}
 
 /* ---------- STATO E SALVATAGGIO LOCALSTORAGE ---------- */
 const STORE_KEY="diario_salute_v1";
@@ -2403,27 +2368,23 @@ function hasUnlockedSession(){
 }
 
 function openPasswordResetModal(prefillEmail=""){
-  const useCloud=!!(CLOUD.ready&&CLOUD.auth&&CLOUD.mods);
   openSheet(`<div class="stack">
     <div class="row between"><h3>Reimposta password</h3><button type="button" class="small ghost" id="prClose">Chiudi</button></div>
-    <p class="xs muted">${useCloud
-      ?"Inserisci l'email del tuo account: ti invieremo subito un link per scegliere una nuova password."
+    <p class="xs muted">${CLOUD.ready&&CLOUD.auth
+      ?"Inserisci l'email del tuo account: riceverai subito un link per impostare una nuova password."
       :"Inserisci l'email del tuo account e scegli una nuova password (minimo 6 caratteri)."}</p>
     <label class="field">Email dell'account
       <input id="prEmail" type="email" autocomplete="email" placeholder="nome@esempio.it" value="${esc(prefillEmail)}">
     </label>
-    ${!useCloud?`
+    ${!(CLOUD.ready&&CLOUD.auth)?`
       <label class="field">Nuova password (min. 6 caratteri)
-        ${pwField("prNewPass","new-password")}
+        <input id="prNewPass" type="password" autocomplete="new-password" placeholder="••••••">
       </label>
     `:""}
     <div id="prMsg" class="note" hidden></div>
-    <button type="button" class="pri block" id="prSubmit">${useCloud?"Invia email di reimpostazione":"Aggiorna password"}</button>
+    <button type="button" class="pri block" id="prSubmit">${CLOUD.ready&&CLOUD.auth?"Invia email di reimpostazione":"Aggiorna password"}</button>
   </div>`,bd=>{
-    bindPasswordToggles(bd);
     bd.querySelector("#prClose").onclick=closeSheet;
-    const emailInp=bd.querySelector("#prEmail");
-    if(emailInp)emailInp.focus();
     bd.querySelector("#prSubmit").onclick=async()=>{
       const email=bd.querySelector("#prEmail").value.trim().toLowerCase();
       const msgBox=bd.querySelector("#prMsg");
@@ -2435,12 +2396,9 @@ function openPasswordResetModal(prefillEmail=""){
       const btn=bd.querySelector("#prSubmit");
       btn.disabled=true;btn.textContent="Attendere…";
       try{
-        if(useCloud){
+        if(CLOUD.ready&&CLOUD.auth&&CLOUD.mods){
           const{sendPasswordResetEmail}=CLOUD.mods;
           await sendPasswordResetEmail(CLOUD.auth,email);
-          if(S.profile.localAccount&&S.profile.localAccount.email.toLowerCase()===email){
-            editProfile(p=>{if(p.localAccount)p.localAccount.pass="";});
-          }
           closeSheet();
           toast("Email di reimpostazione inviata! Controlla la posta (anche Spam).");
         }else{
@@ -2450,7 +2408,7 @@ function openPasswordResetModal(prefillEmail=""){
             msgBox.hidden=false;btn.disabled=false;btn.textContent="Aggiorna password";return;
           }
           const loc=S.profile.localAccount;
-          if(!loc||!loc.email||loc.email.toLowerCase()!==email){
+          if(!loc||loc.email.toLowerCase()!==email){
             msgBox.textContent="Nessun account trovato con questa email su questo dispositivo.";
             msgBox.hidden=false;btn.disabled=false;btn.textContent="Aggiorna password";return;
           }
@@ -2466,12 +2424,11 @@ function openPasswordResetModal(prefillEmail=""){
         let err="Impossibile reimpostare la password.";
         if(code.includes("user-not-found"))err="Nessun utente registrato con questa email.";
         else if(code.includes("invalid-email"))err="Indirizzo email non valido.";
-        else if(code.includes("too-many-requests"))err="Troppi tentativi: attendi qualche minuto e riprova.";
         else if(e&&e.message)err=e.message;
         msgBox.textContent=err;
         msgBox.hidden=false;
         btn.disabled=false;
-        btn.textContent=useCloud?"Invia email di reimpostazione":"Aggiorna password";
+        btn.textContent=CLOUD.ready&&CLOUD.auth?"Invia email di reimpostazione":"Aggiorna password";
       }
     };
   });
@@ -2624,12 +2581,12 @@ function renderAuthGate(){
           <input id="agEmail" type="email" autocomplete="email" placeholder="nome@esempio.it" value="${esc(draftEmail)}">
         </label>
         <label class="field">Password (min. 6 caratteri)
-          ${pwField("agPass",isReg?"new-password":"current-password")}
+          <input id="agPass" type="password" autocomplete="${isReg?"new-password":"current-password"}" placeholder="••••••">
         </label>
 
         ${!isReg?`
-          <div class="row" style="justify-content:flex-end;margin-top:-4px">
-            <button type="button" class="small ghost" id="agForgotPass" style="min-height:32px;padding:4px 8px">Password dimenticata?</button>
+          <div class="row" style="justify-content:flex-end;margin-top:-6px">
+            <button type="button" class="small ghost" id="agForgotPass" style="min-height:28px;padding:2px 6px">Password dimenticata?</button>
           </div>
         `:""}
 
@@ -2648,7 +2605,6 @@ function renderAuthGate(){
       </section>
     </div>`;
 
-    bindPasswordToggles(gate);
     gate.querySelectorAll("[data-agmode]").forEach(b=>b.onclick=()=>{
       mode=b.dataset.agmode;
       draftEmail=mode==="login"?((CLOUD.user&&CLOUD.user.email)||(S.profile.localAccount&&S.profile.localAccount.email)||""):"";
@@ -2917,12 +2873,11 @@ function openCloudAuthModal(mode="login"){
           <input id="caEmail" type="email" autocomplete="email" placeholder="nome@esempio.it">
         </label>
         <label class="field">Password (min. 6 caratteri)
-          ${pwField("caPass",isReg?"new-password":"current-password")}
+          <input id="caPass" type="password" autocomplete="${isReg?"new-password":"current-password"}" placeholder="••••••">
         </label>
         <div id="caErr" class="note" hidden></div>
         <button type="button" class="pri block" id="caSubmit">${isReg?"Crea Account e Sincronizza":"Accedi ora"}</button>
       </div>`;
-    bindPasswordToggles(bd);
     bd.querySelector("#caClose").onclick=closeSheet;
     bd.querySelectorAll("[data-camode]").forEach(b=>b.onclick=()=>{curMode=b.dataset.camode;draw(bd);});
     bd.querySelector("#caSubmit").onclick=async()=>{
