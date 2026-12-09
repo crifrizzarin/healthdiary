@@ -2828,7 +2828,7 @@ function subscribeCloudUser(user){
   CLOUD.authChecked=true;
   const remember=isRemembered();
   if(user&&user.email){
-    if(remember)sessionStorage.setItem(AUTH_SESSION_KEY,"1");
+    sessionStorage.setItem(AUTH_SESSION_KEY,"1");
     if(!S.profile.localAccount||!S.profile.localAccount.loggedIn||S.profile.localAccount.email!==user.email){
       S.profile.localAccount={email:user.email,pass:"",loggedIn:true};
       try{localStorage.setItem(STORE_KEY,JSON.stringify({days:S.days,profile:S.profile}));}catch(e){}
@@ -2886,9 +2886,108 @@ function subscribeCloudUser(user){
   });
 }
 
+async function importFirebaseBundle(){
+  const versions=["11.6.1","11.10.0"];
+  const cdns=[
+    v=>`https://www.gstatic.com/firebasejs/${v}/`,
+    v=>`https://cdn.jsdelivr.net/npm/firebase@${v}/`
+  ];
+  let lastErr=null;
+  for(const v of versions){
+    for(const makeBase of cdns){
+      const base=makeBase(v);
+      try{
+        const[appMod,appCheckMod,authMod,fsMod]=await Promise.all([
+          import(`${base}firebase-app.js`),
+          import(`${base}firebase-app-check.js`),
+          import(`${base}firebase-auth.js`),
+          import(`${base}firebase-firestore.js`)
+        ]);
+        return{appMod,appCheckMod,authMod,fsMod};
+      }catch(err){
+        lastErr=err;
+      }
+    }
+  }
+  throw lastErr||new Error("Impossibile caricare i moduli Firebase dal CDN.");
+}
+
+async function analyzeFoodWithFirebaseAI(imgPart){
+  const cfg=resolveCloudConfig();
+  if(!cfg||!cfg.apiKey||!cfg.projectId){
+    throw new Error("Configurazione Firebase non trovata.");
+  }
+  await initCloud();
+  const headers={"Content-Type":"application/json"};
+  if(CLOUD.appCheck&&CLOUD.mods&&CLOUD.mods.getToken){
+    try{
+      const acRes=await CLOUD.mods.getToken(CLOUD.appCheck,false);
+      if(acRes&&acRes.token)headers["X-Firebase-AppCheck"]=acRes.token;
+    }catch(_){}
+  }
+  if(CLOUD.auth&&CLOUD.auth.currentUser){
+    try{
+      const idTok=await CLOUD.auth.currentUser.getIdToken();
+      if(idTok)headers["Authorization"]=`Bearer ${idTok}`;
+    }catch(_){}
+  }
+
+  const promptText="Analizza questa foto ed elenca tutti gli alimenti o snack presenti (anche se ce n'è uno solo, come un nocciolino, un frutto o una merendina), stimando grammatura e valori nutrizionali totali della porzione visibile in italiano. Rispondi SOLO con un array JSON valido di oggetti con chiavi: name (stringa), g (numero grammi), kcal (numero), p (numero proteine g), c (numero carboidrati g), f (numero grassi g). Nessun testo extra o markdown.";
+
+  const responseSchema={
+    type:"ARRAY",
+    items:{
+      type:"OBJECT",
+      properties:{
+        name:{type:"STRING"},
+        g:{type:"NUMBER"},
+        kcal:{type:"NUMBER"},
+        p:{type:"NUMBER"},
+        c:{type:"NUMBER"},
+        f:{type:"NUMBER"}
+      },
+      required:["name","g","kcal","p","c","f"]
+    }
+  };
+
+  const models=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
+  let lastErr=null;
+
+  for(const modelName of models){
+    for(const useSchema of [true,false]){
+      const url=`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${modelName}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const payload={
+        contents:[{
+          role:"user",
+          parts:[
+            {text:promptText},
+            {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
+          ]
+        }],
+        generationConfig:useSchema
+          ?{responseMimeType:"application/json",responseSchema}
+          :{responseMimeType:"application/json"}
+      };
+      try{
+        const res=await fetch(url,{method:"POST",headers,body:JSON.stringify(payload)});
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok){
+          const msg=data?.error?.message||`Errore API (${res.status})`;
+          throw new Error(msg);
+        }
+        const txt=data?.candidates?.[0]?.content?.parts?.[0]?.text||"[]";
+        return txt;
+      }catch(err){
+        lastErr=err;
+      }
+    }
+  }
+  throw lastErr||new Error("Servizio Foto AI temporaneamente non disponibile.");
+}
+
 let cloudInitPromise=null;
 async function initCloud(){
-  if(CLOUD.ready&&CLOUD.app&&CLOUD.ai)return true;
+  if(CLOUD.ready&&CLOUD.app)return true;
   if(cloudInitPromise)return cloudInitPromise;
   cloudInitPromise=(async()=>{
     const cfg=resolveCloudConfig();
@@ -2902,13 +3001,7 @@ async function initCloud(){
     CLOUD.configured=true;
     renderAuthGate();
     try{
-      const[appMod,appCheckMod,authMod,fsMod,aiMod]=await Promise.all([
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js"),
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"),
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-ai.js")
-      ]);
+      const{appMod,appCheckMod,authMod,fsMod}=await importFirebaseBundle();
       const existing=appMod.getApps().find(a=>a.name==="diario-cloud");
       const app=existing||appMod.initializeApp(cfg,"diario-cloud");
       if(!CLOUD.appCheck){
@@ -2924,10 +3017,7 @@ async function initCloud(){
       CLOUD.app=app;
       CLOUD.auth=authMod.getAuth(app);
       CLOUD.db=fsMod.getFirestore(app);
-      CLOUD.ai=aiMod.GoogleAIBackend
-        ?aiMod.getAI(app,{backend:new aiMod.GoogleAIBackend()})
-        :aiMod.getAI(app);
-      CLOUD.mods={...appCheckMod,...authMod,...fsMod,...aiMod};
+      CLOUD.mods={...appCheckMod,...authMod,...fsMod};
       CLOUD.ready=true;
       CLOUD.err="";
       CLOUD.initErr="";
@@ -2938,7 +3028,7 @@ async function initCloud(){
       try{
         await authMod.setPersistence(CLOUD.auth,remember?(authMod.indexedDBLocalPersistence||authMod.browserLocalPersistence):authMod.browserSessionPersistence);
       }catch(e){
-        try{await authMod.setPersistence(CLOUD.auth,remember?browserLocalPersistence:browserSessionPersistence);}catch(_){}
+        try{await authMod.setPersistence(CLOUD.auth,remember?authMod.browserLocalPersistence:authMod.browserSessionPersistence);}catch(_){}
       }
       authMod.onAuthStateChanged(CLOUD.auth,u=>{
         subscribeCloudUser(u);
@@ -3318,52 +3408,7 @@ function openAddFood(defaultMeal="Pranzo"){
         try{
           const imgPart=await prepareFoodImage(file);
           if(!imgPart.data)throw new Error("Immagine vuota o non leggibile.");
-          await initCloud();
-          if(!CLOUD.ready||!CLOUD.ai||!CLOUD.mods){
-            throw new Error(CLOUD.initErr||"Modulo Firebase AI non caricato. Controlla la connessione internet e ricarica la pagina.");
-          }
-          const{getGenerativeModel,Schema}=CLOUD.mods;
-          const promptText="Analizza questa foto ed elenca tutti gli alimenti o snack presenti (anche se ce n'è uno solo, come un nocciolino, un frutto o una merendina), stimando grammatura e valori nutrizionali totali della porzione visibile in italiano. Rispondi SOLO con un array JSON valido di oggetti con chiavi: name (stringa), g (numero grammi), kcal (numero), p (numero proteine g), c (numero carboidrati g), f (numero grassi g). Nessun testo extra o markdown.";
-          const schema=Schema.array({
-            items:Schema.object({
-              properties:{
-                name:Schema.string(),
-                g:Schema.number(),
-                kcal:Schema.number(),
-                p:Schema.number(),
-                c:Schema.number(),
-                f:Schema.number()
-              },
-              required:["name","g","kcal","p","c","f"]
-            })
-          });
-
-          const runAi=(useSchema)=>async()=>{
-            let lastErr=null;
-            for(const modelName of ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"]){
-              try{
-                const cfg=useSchema
-                  ?{responseMimeType:"application/json",responseSchema:schema}
-                  :{responseMimeType:"application/json"};
-                const model=getGenerativeModel(CLOUD.ai,{model:modelName,generationConfig:cfg});
-                const result=await model.generateContent([
-                  promptText,
-                  {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
-                ]);
-                return result?.response?.text?.()||"[]";
-              }catch(mErr){
-                lastErr=mErr;
-              }
-            }
-            throw lastErr||new Error("Modello AI non disponibile.");
-          };
-
-          let txt="[]";
-          try{
-            txt=await runAi(true)();
-          }catch(firstErr){
-            txt=await runAi(false)();
-          }
+          let txt=await analyzeFoodWithFirebaseAI(imgPart);
 
           txt=txt.replace(/^```json\s*/i,"").replace(/```\s*$/,"").trim();
           const parsed=JSON.parse(txt);
