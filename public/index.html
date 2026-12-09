@@ -5021,7 +5021,10 @@ function bindAllena(v){
     const dayId=cur(),sessionId=b.dataset.delses;
     confirmSheet("Eliminare questa seduta?","Verrà tolta anche da record e storico.","Elimina",()=>editDay(dayId,d=>{
       d.sessions=arr(d.sessions).filter(x=>x.id!==sessionId);
-      if(!d.sessions.length&&!d.workout)d.train="";
+      if(!d.sessions.length){
+        if(d.workout)d.workout.prevTrain="";
+        else d.train="";
+      }
     }));
   });
   const rc=$("#btnRecheck");if(rc)rc.onclick=recheckNow;
