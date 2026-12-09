@@ -2881,13 +2881,28 @@ function subscribeCloudUser(user){
     }
     if(S.tab==="profilo")render();
   },err=>{
-    CLOUD.err=err&&e.message?err.message:"Permessi cloud non configurati";
+    CLOUD.err=err&&err.message?err.message:"Permessi cloud non configurati";
     if(S.tab==="profilo")render();
   });
 }
 
-async function importFirebaseBundle(){
-  const versions=["11.6.1","11.10.0"];
+function loadClassicScript(src){
+  return new Promise((resolve,reject)=>{
+    if(document.querySelector(`script[src="${src}"]`)){resolve();return;}
+    const s=document.createElement("script");
+    s.src=src;
+    s.async=true;
+    s.onload=()=>resolve();
+    s.onerror=()=>reject(new Error("Impossibile caricare "+src));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureFirebaseCompat(){
+  if(window.firebase&&window.firebase.app&&window.firebase.auth&&window.firebase.firestore){
+    return window.firebase;
+  }
+  const versions=["11.6.1","10.14.1"];
   const cdns=[
     v=>`https://www.gstatic.com/firebasejs/${v}/`,
     v=>`https://cdn.jsdelivr.net/npm/firebase@${v}/`
@@ -2897,19 +2912,21 @@ async function importFirebaseBundle(){
     for(const makeBase of cdns){
       const base=makeBase(v);
       try{
-        const[appMod,appCheckMod,authMod,fsMod]=await Promise.all([
-          import(`${base}firebase-app.js`),
-          import(`${base}firebase-app-check.js`),
-          import(`${base}firebase-auth.js`),
-          import(`${base}firebase-firestore.js`)
+        await loadClassicScript(`${base}firebase-app-compat.js`);
+        await Promise.all([
+          loadClassicScript(`${base}firebase-auth-compat.js`),
+          loadClassicScript(`${base}firebase-firestore-compat.js`),
+          loadClassicScript(`${base}firebase-app-check-compat.js`).catch(()=>null)
         ]);
-        return{appMod,appCheckMod,authMod,fsMod};
+        if(window.firebase&&window.firebase.auth&&window.firebase.firestore){
+          return window.firebase;
+        }
       }catch(err){
         lastErr=err;
       }
     }
   }
-  throw lastErr||new Error("Impossibile caricare i moduli Firebase dal CDN.");
+  throw lastErr||new Error("Impossibile caricare Firebase SDK.");
 }
 
 async function analyzeFoodWithFirebaseAI(imgPart){
@@ -2917,18 +2934,13 @@ async function analyzeFoodWithFirebaseAI(imgPart){
   if(!cfg||!cfg.apiKey||!cfg.projectId){
     throw new Error("Configurazione Firebase non trovata.");
   }
-  await initCloud();
+  try{await initCloud();}catch(_){}
+
   const headers={"Content-Type":"application/json"};
-  if(CLOUD.appCheck&&CLOUD.mods&&CLOUD.mods.getToken){
+  if(CLOUD.appCheck&&typeof CLOUD.appCheck.getToken==="function"){
     try{
-      const acRes=await CLOUD.mods.getToken(CLOUD.appCheck,false);
+      const acRes=await CLOUD.appCheck.getToken(false);
       if(acRes&&acRes.token)headers["X-Firebase-AppCheck"]=acRes.token;
-    }catch(_){}
-  }
-  if(CLOUD.auth&&CLOUD.auth.currentUser){
-    try{
-      const idTok=await CLOUD.auth.currentUser.getIdToken();
-      if(idTok)headers["Authorization"]=`Bearer ${idTok}`;
     }catch(_){}
   }
 
@@ -2951,34 +2963,40 @@ async function analyzeFoodWithFirebaseAI(imgPart){
   };
 
   const models=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
+  const endpoints=[
+    m=>`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+    m=>`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`
+  ];
   let lastErr=null;
 
-  for(const modelName of models){
-    for(const useSchema of [true,false]){
-      const url=`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${modelName}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-      const payload={
-        contents:[{
-          role:"user",
-          parts:[
-            {text:promptText},
-            {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
-          ]
-        }],
-        generationConfig:useSchema
-          ?{responseMimeType:"application/json",responseSchema}
-          :{responseMimeType:"application/json"}
-      };
-      try{
-        const res=await fetch(url,{method:"POST",headers,body:JSON.stringify(payload)});
-        const data=await res.json().catch(()=>({}));
-        if(!res.ok){
-          const msg=data?.error?.message||`Errore API (${res.status})`;
-          throw new Error(msg);
+  for(const makeUrl of endpoints){
+    for(const modelName of models){
+      for(const useSchema of [true,false]){
+        const url=makeUrl(modelName);
+        const payload={
+          contents:[{
+            role:"user",
+            parts:[
+              {text:promptText},
+              {inlineData:{mimeType:imgPart.mimeType,data:imgPart.data}}
+            ]
+          }],
+          generationConfig:useSchema
+            ?{responseMimeType:"application/json",responseSchema}
+            :{responseMimeType:"application/json"}
+        };
+        try{
+          const res=await fetch(url,{method:"POST",headers,body:JSON.stringify(payload)});
+          const data=await res.json().catch(()=>({}));
+          if(!res.ok){
+            const msg=data?.error?.message||`Errore API (${res.status})`;
+            throw new Error(msg);
+          }
+          const txt=data?.candidates?.[0]?.content?.parts?.[0]?.text||"[]";
+          return txt;
+        }catch(err){
+          lastErr=err;
         }
-        const txt=data?.candidates?.[0]?.content?.parts?.[0]?.text||"[]";
-        return txt;
-      }catch(err){
-        lastErr=err;
       }
     }
   }
@@ -3001,36 +3019,47 @@ async function initCloud(){
     CLOUD.configured=true;
     renderAuthGate();
     try{
-      const{appMod,appCheckMod,authMod,fsMod}=await importFirebaseBundle();
-      const existing=appMod.getApps().find(a=>a.name==="diario-cloud");
-      const app=existing||appMod.initializeApp(cfg,"diario-cloud");
-      if(!CLOUD.appCheck){
+      const fb=await ensureFirebaseCompat();
+      const existing=fb.apps.find(a=>a.name==="diario-cloud");
+      const app=existing||fb.initializeApp(cfg,"diario-cloud");
+      if(!CLOUD.appCheck&&typeof fb.appCheck==="function"){
         try{
-          CLOUD.appCheck=appCheckMod.initializeAppCheck(app,{
-            provider:new appCheckMod.ReCaptchaEnterpriseProvider("6LfTgUIuAAAAAG8yLxk_GI5VRdyQxEUtaeXRWZ8w"),
-            isTokenAutoRefreshEnabled:true
-          });
+          const ac=fb.appCheck(app);
+          if(fb.appCheck.ReCaptchaEnterpriseProvider){
+            ac.activate(new fb.appCheck.ReCaptchaEnterpriseProvider("6LfTgUIuAAAAAG8yLxk_GI5VRdyQxEUtaeXRWZ8w"),true);
+          }
+          CLOUD.appCheck=ac;
         }catch(acErr){
           console.warn("AppCheck init warning:",acErr);
         }
       }
       CLOUD.app=app;
-      CLOUD.auth=authMod.getAuth(app);
-      CLOUD.db=fsMod.getFirestore(app);
-      CLOUD.mods={...appCheckMod,...authMod,...fsMod};
+      CLOUD.auth=fb.auth(app);
+      CLOUD.db=fb.firestore(app);
+      CLOUD.mods={
+        indexedDBLocalPersistence:fb.auth.Auth.Persistence.LOCAL,
+        browserLocalPersistence:fb.auth.Auth.Persistence.LOCAL,
+        browserSessionPersistence:fb.auth.Auth.Persistence.SESSION,
+        setPersistence:(auth,pers)=>auth.setPersistence(pers),
+        signInWithEmailAndPassword:(auth,email,pass)=>auth.signInWithEmailAndPassword(email,pass),
+        createUserWithEmailAndPassword:(auth,email,pass)=>auth.createUserWithEmailAndPassword(email,pass),
+        sendPasswordResetEmail:(auth,email)=>auth.sendPasswordResetEmail(email),
+        signOut:(auth)=>auth.signOut(),
+        doc:(db,...segments)=>db.doc(segments.join("/")),
+        setDoc:(ref,data)=>ref.set(data),
+        onSnapshot:(ref,onNext,onError)=>ref.onSnapshot(onNext,onError)
+      };
       CLOUD.ready=true;
       CLOUD.err="";
       CLOUD.initErr="";
       if(typeof __initial_auth_token!=="undefined"&&__initial_auth_token&&!CLOUD.auth.currentUser){
-        try{await authMod.signInWithCustomToken(CLOUD.auth,__initial_auth_token);}catch(e){}
+        try{await CLOUD.auth.signInWithCustomToken(__initial_auth_token);}catch(e){}
       }
       const remember=isRemembered();
       try{
-        await authMod.setPersistence(CLOUD.auth,remember?(authMod.indexedDBLocalPersistence||authMod.browserLocalPersistence):authMod.browserSessionPersistence);
-      }catch(e){
-        try{await authMod.setPersistence(CLOUD.auth,remember?authMod.browserLocalPersistence:authMod.browserSessionPersistence);}catch(_){}
-      }
-      authMod.onAuthStateChanged(CLOUD.auth,u=>{
+        await CLOUD.auth.setPersistence(remember?fb.auth.Auth.Persistence.LOCAL:fb.auth.Auth.Persistence.SESSION);
+      }catch(_){}
+      CLOUD.auth.onAuthStateChanged(u=>{
         subscribeCloudUser(u);
       });
       if(S.tab==="profilo")render();
