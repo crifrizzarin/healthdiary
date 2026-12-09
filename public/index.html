@@ -1949,6 +1949,11 @@ function loadNet(){
     NET.left=arr(raw.left).slice(-40);
     NET.invites=arr(raw.invites).filter(i=>i&&i.room&&Date.now()-num(i.ts)<INVITE_TTL);
     NET.outbox=obj(raw.outbox);
+    for(const item of Object.values(NET.outbox))if(item){
+      if(!item.pkt&&item.msg)item.pkt=item.msg;
+      if(item.pkt&&!item.pkt.id&&item.pkt.mid)item.pkt.id=item.pkt.mid;
+      item.forceRelay=true;
+    }
     compactOutbox();
   }catch(e){}
 }
@@ -2067,6 +2072,7 @@ function flushOutbox(code,conn){
   if(!conn||!conn.open)return;
   for(const[id,item]of Object.entries(NET.outbox)){
     if(item.to!==code)continue;
+    if(item.forceRelay)continue;
     try{conn.send(item.pkt);delete NET.outbox[id];}catch(e){}
   }
   saveNet();
@@ -2083,10 +2089,28 @@ function compactOutbox(){
   }
 }
 function send(toCode,payload){
-  const pkt={id:uid(),from:{code:S.profile.broCode,name:S.profile.name||"GymBro"},to:toCode,ts:Date.now(),...payload};
+  if(!toCode||toCode===S.profile.broCode)return;
+  const messageId=uid();
+  const pkt={v:2,id:messageId,mid:messageId,from:{code:S.profile.broCode,name:S.profile.name||"GymBro"},to:toCode,ts:Date.now(),...payload};
+  const key=`${pkt.type}|${toCode}|${pkt.room||""}`;
   const conn=openConn(toCode);
+  let sentDirect=false;
   if(conn){
-    try{conn.send(pkt);return;}catch(e){}
+    try{conn.send(pkt);sentDirect=true;}catch(e){}
+  }
+  if(["state","hello"].includes(pkt.type)){
+    if(sentDirect){
+      const timer=setTimeout(()=>{
+        acks.delete(pkt.id);
+        if(!NET.outbox[pkt.id]){
+          NET.outbox[pkt.id]={to:toCode,pkt,ts:Date.now(),forceRelay:true};
+          compactOutbox();
+          saveNet();pump();
+        }
+      },3500);
+      acks.set(pkt.id,{timer,key,to:toCode,pkt});
+      return;
+    }
   }
   if(["state","hello"].includes(pkt.type)){
     for(const[id,item]of Object.entries(NET.outbox)){
@@ -2094,7 +2118,8 @@ function send(toCode,payload){
       if(item.to===toCode&&old&&["state","hello"].includes(old.type)&&old.room===pkt.room)delete NET.outbox[id];
     }
   }
-  NET.outbox[pkt.id]={to:toCode,pkt,ts:Date.now()};
+  /* Gli inviti e le risposte arrivano anche se il collegamento diretto è solo apparentemente attivo. */
+  NET.outbox[pkt.id]={to:toCode,pkt,ts:Date.now(),forceRelay:true};
   saveNet();
   pump();
 }
@@ -2196,7 +2221,7 @@ function wireConn(conn){
   if(!conn||!conn.peer)return;
   const code=Object.keys(getLocalRegistry()).concat(arr(S.profile.gymBros).map(b=>b.code)).find(c=>peerIdOf(c)===conn.peer)||"";
   conn.on("open",()=>{
-    if(code)conns.set(code,conn);
+    if(code){conns.set(code,conn);pendingConns.delete(code);}
     NET.lastContact=Date.now();
     const a=activeEntry();
     if(a&&a.w.share){
@@ -2214,10 +2239,25 @@ function wireConn(conn){
   });
   conn.on("data",data=>{
     NET.lastContact=Date.now();
-    if(data&&typeof data==="object")handleIncoming(data);
+    if(data&&typeof data==="object"){
+      handleIncoming(data);
+      if(data.type!=="ack"&&data.id&&["state","hello"].includes(data.type)){
+        const from=String(obj(data.from).code||"").toUpperCase();
+        const a=activeEntry();
+        if(a&&a.w.share?.room===data.room&&a.w.share.members?.[from]){
+          try{conn.send({v:2,id:uid(),mid:data.id,type:"ack",ack:data.id,from:{code:S.profile.broCode,name:S.profile.name||"GymBro"},ts:Date.now()});}catch(e){}
+        }
+      }
+    }
   });
   conn.on("close",()=>{
     if(code&&conns.get(code)===conn)conns.delete(code);
+    if(code)pendingConns.delete(code);
+    updateNetStat();
+  });
+  conn.on("error",()=>{
+    if(code&&conns.get(code)===conn)conns.delete(code);
+    if(code)pendingConns.delete(code);
     updateNetStat();
   });
 }
@@ -2238,7 +2278,17 @@ function ensurePeer(){
     myPeer.on("open",()=>{peerReady=true;connectPeers();updateNetStat();});
     myPeer.on("connection",conn=>wireConn(conn));
     myPeer.on("disconnected",()=>{peerReady=false;updateNetStat();});
-    myPeer.on("error",()=>{peerReady=false;});
+    myPeer.on("error",err=>{
+      peerReady=false;updateNetStat();
+      if(err&&err.type==="unavailable-id"){
+        const failed=myPeer;
+        try{failed.destroy();}catch(e){}
+        if(myPeer===failed)myPeer=null;
+        clearTimeout(peerTimer);peerTimer=setTimeout(ensurePeer,8000);
+      }else if(err&&["network","server-error","socket-error","socket-closed"].includes(err.type)){
+        clearTimeout(peerTimer);peerTimer=setTimeout(()=>{if(myPeer&&!myPeer.destroyed&&myPeer.disconnected){try{myPeer.reconnect();}catch(e){}}else ensurePeer();},4000);
+      }
+    });
   }catch(e){}
 }
 function connectPeers(){
@@ -2266,10 +2316,6 @@ async function pump(){
   try{
     for(const[id,item]of entries){
       if(Date.now()-item.ts>INVITE_TTL){delete NET.outbox[id];continue;}
-      const conn=openConn(item.to);
-      if(conn){
-        try{conn.send(item.pkt);delete NET.outbox[id];continue;}catch(e){}
-      }
       const statePacket=["state","hello"].includes(item.pkt?.type);
       const relayGap=statePacket?2000:5000;
       const lastRelay=statePacket?NET.lastRelayStateAt:NET.lastRelayAt;
@@ -2381,7 +2427,7 @@ async function pollRelay(){
     pollBusy=false;
     updateNetStat();
     clearTimeout(pollTimer);
-    const delay=pollBackoff||(sharedWorkout?4000:(es&&es.readyState===1?30000:60000));
+    const delay=pollBackoff||(sharedWorkout?6000:(es&&es.readyState===1?20000:8000));
     pollTimer=setTimeout(pollRelay,delay);
   }
 }
@@ -2393,7 +2439,15 @@ function recheckNow(){
 }
 
 function handleIncoming(msg){
+  if(msg&&typeof msg==="object"&&!msg.id&&msg.mid)msg.id=msg.mid;
   if(!msg||typeof msg!=="object"||!msg.id)return;
+  if(msg.type==="ack"&&msg.ack){
+    const pending=acks.get(msg.ack);
+    if(pending){clearTimeout(pending.timer);acks.delete(msg.ack);}
+    for(const[id,item]of Object.entries(NET.outbox))if(item?.pkt?.id===msg.ack||item?.pkt?.mid===msg.ack||item?.msg?.mid===msg.ack)delete NET.outbox[id];
+    saveNet();
+    return;
+  }
   if(NET.seen.includes(msg.id))return;
   NET.seen.push(msg.id);
   if(NET.seen.length>120)NET.seen.shift();
