@@ -330,6 +330,28 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .item:hover{background:var(--sunk);border-radius:10px;padding-inline:8px}
 .item .grow{overflow-wrap:anywhere}
 .kcal{font:700 18px var(--head);font-variant-numeric:tabular-nums;color:var(--accent)}
+.food-log-list,.ai-food-list{display:grid;gap:9px}
+.food-log-card,.ai-food-card{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:start;
+  padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--sunk);
+}
+.food-log-heading,.ai-food-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.ai-food-heading{grid-column:1/-1}
+.food-log-name,.ai-food-name{display:block;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.food-log-serving{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+.food-log-kcal,.ai-food-kcal{text-align:right;white-space:nowrap;color:var(--accent)}
+.food-log-kcal b,.ai-food-kcal b{display:block;font:700 20px/1.05 var(--head);font-variant-numeric:tabular-nums}
+.food-log-kcal small,.ai-food-kcal small{font-size:11px;color:var(--muted);font-weight:600}
+.food-log-macros,.ai-food-macros{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.food-macro{min-width:0;padding:7px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.food-macro span{display:block;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.food-macro b{display:block;margin-top:2px;font:700 14px/1.15 var(--head);font-variant-numeric:tabular-nums}
+.food-log-name-row{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.food-log-name-row .small{flex:none;min-height:28px;width:28px;padding:0;border-radius:9px}
+.ai-food-portion{display:flex;align-items:center;justify-content:space-between;gap:10px;grid-column:1/-1}
+.ai-food-portion label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:600}
+.ai-food-portion input{width:82px;min-height:36px;padding:5px 8px;text-align:right;font-weight:700}
+.ai-add-all{position:sticky;bottom:0;box-shadow:0 -8px 18px var(--surface)}
 .tag{
   display:inline-flex;align-items:center;gap:4px;
   background:var(--soft);color:var(--accent);
@@ -473,6 +495,10 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
   .macro{grid-template-columns:82px minmax(0,1fr) 78px;gap:7px}
   .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .week{grid-template-columns:28px repeat(7,minmax(0,1fr)) 28px;gap:2px}
+  .food-log-card,.ai-food-card{padding:10px;gap:8px}
+  .food-log-macros,.ai-food-macros{gap:5px}
+  .food-macro{padding:6px}
+  .food-macro b{font-size:13px}
 }
 </style>
 </head>
@@ -3315,10 +3341,17 @@ function openAddFood(defaultMeal="Pranzo"){
       </div>`;
 
     function renderAiItems(){
-      return aiItems.map((it,idx)=>`<div class="subcard row between">
-        <div class="grow"><b>${esc(it.name)}</b><br><span class="xs muted">${it.g}g · ${it.kcal} kcal (P ${it.p}g C ${it.c}g G ${it.f}g)</span></div>
-        <input type="number" style="width:76px" value="${it.g}" data-aig="${idx}">
-      </div>`).join("")+`<button type="button" class="pri block" id="aiAddAll">Aggiungi tutto a ${selMeal}</button>`;
+      const macro=(label,value)=>`<div class="food-macro"><span>${label}</span><b>${value} g</b></div>`;
+      return `<div class="ai-food-list">${aiItems.map((it,idx)=>`<article class="ai-food-card">
+        <div class="ai-food-heading"><div class="grow"><b class="ai-food-name">${esc(it.name)}</b><span class="food-log-serving">Porzione stimata</span></div>
+          <div class="ai-food-kcal"><b>${fmt(it.kcal)}</b><small>kcal</small></div>
+        </div>
+        <div class="ai-food-portion"><label for="aiGrams${idx}">Quantità
+          <span class="row" style="gap:5px"><input id="aiGrams${idx}" type="number" min="1" inputmode="decimal" value="${it.g}" data-aig="${idx}"><span>g</span></span>
+        </label><span class="xs muted">Valori per porzione</span></div>
+        <div class="ai-food-macros">${macro("Proteine",it.p)}${macro("Carboidrati",it.c)}${macro("Grassi",it.f)}</div>
+      </article>`).join("")}</div>
+      <button type="button" class="pri block ai-add-all" id="aiAddAll">Aggiungi ${aiItems.length===1?"al pasto":"tutti al pasto"} · ${selMeal}</button>`;
     }
 
     bd.querySelector("#shClose").onclick=closeSheet;
@@ -4367,16 +4400,22 @@ function viewPasti(){
   ${MEALS.map(meal=>{
     const items=d.items.filter(x=>x.meal===meal);
     const mKcal=items.reduce((a,x)=>a+x.kcal,0);
+    const mP=items.reduce((a,x)=>a+x.p,0),mC=items.reduce((a,x)=>a+x.c,0),mF=items.reduce((a,x)=>a+x.f,0);
     return`<section class="panel stack">
       <div class="row between">
-        <div><h3>${meal}</h3><span class="xs muted">${fmt(mKcal)} kcal</span></div>
+        <div><h3>${meal}</h3><span class="xs muted">${fmt(mKcal)} kcal · ${items.length} ${items.length===1?"alimento":"alimenti"}</span><div class="xs muted" style="margin-top:3px">Proteine ${fmt(mP)} g · Carboidrati ${fmt(mC)} g · Grassi ${fmt(mF)} g</div></div>
         <button type="button" class="small soft" data-addmeal="${meal}">Aggiungi</button>
       </div>
-      ${items.length?`<div>${items.map(it=>`<div class="item">
-        <div class="grow"><b>${esc(it.name)}</b><br><span class="xs muted">${it.g?it.g+"g · ":""}P ${it.p}g · C ${it.c}g · G ${it.f}g</span></div>
-        <span class="kcal">${it.kcal}</span>
-        <button type="button" class="small ghost danger" data-delitem="${it.id}" aria-label="Elimina">✕</button>
-      </div>`).join("")}</div>`:`<p class="xs muted">Nessun alimento inserito in ${meal.toLowerCase()}.</p>`}
+      ${items.length?`<div class="food-log-list">${items.map(it=>`<article class="food-log-card">
+        <div class="food-log-heading"><div class="food-log-name-row"><div class="grow"><b class="food-log-name">${esc(it.name)}</b><span class="food-log-serving">${it.g?`Porzione · ${fmt(it.g)} g`:"Porzione non specificata"}</span></div>
+          <button type="button" class="small ghost danger" data-delitem="${it.id}" aria-label="Elimina ${esc(it.name)}">✕</button>
+        </div><div class="food-log-kcal"><b>${fmt(it.kcal)}</b><small>kcal</small></div>
+        <div class="food-log-macros">
+          <div class="food-macro"><span>Proteine</span><b>${fmt(it.p)} g</b></div>
+          <div class="food-macro"><span>Carboidrati</span><b>${fmt(it.c)} g</b></div>
+          <div class="food-macro"><span>Grassi</span><b>${fmt(it.f)} g</b></div>
+        </div>
+      </article>`).join("")}</div>`:`<p class="xs muted">Nessun alimento inserito in ${meal.toLowerCase()}.</p>`}
     </section>`;
   }).join("")}`;
 }
