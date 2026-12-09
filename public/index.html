@@ -1928,8 +1928,7 @@ let lastEs=0,lastPoll=0,peerReady=false,pollTimer=null,pollBusy=false,pollBackof
 let es=null,esTimer=null,esDelay=5000,esCode="";
 let myPeer=null,peerTimer=null;
 const conns=new Map(),pendingConns=new Map(),acks=new Map(),chunks=new Map();
-let pumping=false,pumpTimer=null,retryAt=0,failCount=0,netError="";
-const lastRelayAt={};
+let pumping=false,pumpTimer=null,retryAt=0,failCount=0,netError="",lastRelayAt=0;
 let localStateSeq=Date.now()*100;
 const remoteStateSeq=new Map();
 
@@ -1947,6 +1946,7 @@ function loadNet(){
     NET.left=arr(raw.left).slice(-40);
     NET.invites=arr(raw.invites).filter(i=>i&&i.room&&Date.now()-num(i.ts)<INVITE_TTL);
     NET.outbox=obj(raw.outbox);
+    compactOutbox();
   }catch(e){}
 }
 function stamp(prev){
@@ -2053,11 +2053,28 @@ function flushOutbox(code,conn){
   }
   saveNet();
 }
+function compactOutbox(){
+  const latest=new Map();
+  for(const[id,item]of Object.entries(NET.outbox)){
+    const pkt=item&&item.pkt;
+    if(!pkt||!["state","hello"].includes(pkt.type))continue;
+    const key=`${item.to}|${pkt.room||""}`;
+    const previous=latest.get(key);
+    if(previous)delete NET.outbox[previous];
+    latest.set(key,id);
+  }
+}
 function send(toCode,payload){
   const pkt={id:uid(),from:{code:S.profile.broCode,name:S.profile.name||"GymBro"},to:toCode,ts:Date.now(),...payload};
   const conn=openConn(toCode);
   if(conn){
     try{conn.send(pkt);return;}catch(e){}
+  }
+  if(["state","hello"].includes(pkt.type)){
+    for(const[id,item]of Object.entries(NET.outbox)){
+      const old=item&&item.pkt;
+      if(item.to===toCode&&old&&["state","hello"].includes(old.type)&&old.room===pkt.room)delete NET.outbox[id];
+    }
   }
   NET.outbox[pkt.id]={to:toCode,pkt,ts:Date.now()};
   saveNet();
@@ -2094,7 +2111,7 @@ function leaveShare(w,reason){
 let pubTimer=null;
 function publishSoon(){
   clearTimeout(pubTimer);
-  pubTimer=setTimeout(()=>sayHello(false),320);
+  pubTimer=setTimeout(()=>sayHello(false),500);
 }
 function sayHello(isHello){
   const a=activeEntry();
@@ -2234,6 +2251,9 @@ async function pump(){
       if(conn){
         try{conn.send(item.pkt);delete NET.outbox[id];continue;}catch(e){}
       }
+      const relayWait=1200-(Date.now()-lastRelayAt);
+      if(relayWait>0)await new Promise(resolve=>setTimeout(resolve,relayWait));
+      lastRelayAt=Date.now();
       const res=await fetch(RELAY+topicForBro(item.to),{
         method:"POST",
         body:JSON.stringify(item.pkt)
@@ -2242,7 +2262,9 @@ async function pump(){
         delete NET.outbox[id];
         failCount=0;netError="";NET.lastContact=Date.now();
       }else if(res.status===429){
-        netError="limit";retryAt=Date.now()+15000;break;
+        const retryAfter=Math.max(0,num(res.headers.get("Retry-After"))*1000);
+        failCount++;
+        netError="limit";retryAt=Date.now()+Math.max(retryAfter,Math.min(120000,5000*2**Math.min(failCount,4)));break;
       }else{
         throw new Error("HTTP "+res.status);
       }
@@ -4637,9 +4659,9 @@ function viewRoutine(){
     <button type="button" class="pri block" id="btnAddRoutineTask">+ Nuova attività con promemoria</button>
   </section>
   ${renderGroup("daily","Routine Giornaliera","Si riattiva ogni giorno finché non la spunti")}
+  ${renderGroup("interval","Routine ogni N giorni","Si ripete dopo l’intervallo scelto: resta attiva finché non la spunti")}
   ${renderGroup("weekly","Routine Settimanale","1 volta a settimana: resta attiva finché non la spunti")}
-  ${renderGroup("monthly","Routine Mensile","1 volta al mese: resta attiva finché non la spunti")}
-  ${renderGroup("interval","Routine ogni N giorni","Si ripete dopo l’intervallo scelto: resta attiva finché non la spunti")}`;
+  ${renderGroup("monthly","Routine Mensile","1 volta al mese: resta attiva finché non la spunti")}`;
 }
 
 function viewPasti(){
@@ -4918,7 +4940,7 @@ function viewAllena(){
       ${x.ex.map(e=>`<span class="xs">${esc(e.name)}: ${esc(e.sets.map(s=>fmtShort(exInfo(e.name).type,s)).join(" · "))}</span>`).join("")}
       <div class="row">
         <button type="button" class="small soft" data-reopen="${esc(x.id)}">Modifica</button>
-        <button type="button" class="small ghost danger" data-delses="${esc(x.id)}">Elimina</button>
+        <button type="button" class="small ghost danger" data-delses="${esc(x.id)}" aria-label="Elimina allenamento ${esc(x.name)}">Elimina allenamento</button>
       </div>
     </div>`).join("")}
   </section>`:""}
@@ -5067,7 +5089,7 @@ function bindAllena(v){
     });
     $("#btnNewBro").onclick=()=>openAddGymBro();
     $("#btnFreeWork").onclick=()=>promptStartWorkout(null);
-    $("#btnCreateWorkoutPlan").onclick=openWorkoutPlanEditor;
+    $("#btnCreateWorkoutPlan").onclick=()=>openWorkoutPlanEditor();
     const allPlans=workoutPlans();
     const startPlan=planId=>{
       const pl=allPlans.find(x=>x.id===planId);
