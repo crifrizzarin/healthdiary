@@ -2262,6 +2262,7 @@ async function pump(){
   const entries=Object.entries(NET.outbox);
   if(!entries.length)return;
   pumping=true;
+  let nextPumpDelay=0;
   try{
     for(const[id,item]of entries){
       if(Date.now()-item.ts>INVITE_TTL){delete NET.outbox[id];continue;}
@@ -2269,7 +2270,14 @@ async function pump(){
       if(conn){
         try{conn.send(item.pkt);delete NET.outbox[id];continue;}catch(e){}
       }
-
+      const statePacket=["state","hello"].includes(item.pkt?.type);
+      const relayGap=statePacket?2000:5000;
+      const lastRelay=statePacket?NET.lastRelayStateAt:NET.lastRelayAt;
+      const relayElapsed=Math.max(0,Date.now()-num(lastRelay));
+      const relayWait=relayGap-relayElapsed;
+      if(relayWait>0){nextPumpDelay=relayWait;break;}
+      NET.lastRelayAt=Date.now();
+      if(statePacket)NET.lastRelayStateAt=NET.lastRelayAt;
       const res=await fetch(RELAY+topicForBro(item.to),{
         method:"POST",
         body:JSON.stringify(item.pkt)
@@ -2293,7 +2301,8 @@ async function pump(){
     saveNet();
     if(Object.keys(NET.outbox).length){
       clearTimeout(pumpTimer);
-      pumpTimer=setTimeout(pump,Math.max(1000,retryAt-Date.now()));
+      const retryDelay=Math.max(1000,retryAt-Date.now());
+      pumpTimer=setTimeout(pump,nextPumpDelay?Math.max(1000,nextPumpDelay):retryDelay);
     }
   }
 }
@@ -2341,9 +2350,10 @@ function ensureListener(){
 }
 async function pollRelay(){
   if(pollBusy||!S.profile.broCode)return;
-  if(es&&es.readyState===1){
+  const sharedWorkout=!!activeEntry()?.w.share;
+  if(es&&es.readyState===1&&!sharedWorkout){
     clearTimeout(pollTimer);
-    pollTimer=setTimeout(pollRelay,30000);
+    pollTimer=setTimeout(pollRelay,60000);
     return;
   }
   pollBusy=true;
@@ -2363,7 +2373,7 @@ async function pollRelay(){
       }
       saveNet();
     }else if(res.status===429){
-      pollBackoff=relayRetryDelay(res,60000);
+      pollBackoff=relayRetryDelay(res,15000);
     }
   }catch(e){
     pollBackoff=Math.min(30000,(pollBackoff||3000)*1.5);
@@ -2371,11 +2381,13 @@ async function pollRelay(){
     pollBusy=false;
     updateNetStat();
     clearTimeout(pollTimer);
-    const delay=pollBackoff||(activeEntry()?.w.share?15000:60000);
+    const delay=pollBackoff||(sharedWorkout?4000:(es&&es.readyState===1?30000:60000));
     pollTimer=setTimeout(pollRelay,delay);
   }
 }
 function recheckNow(){
+  retryAt=0;pollBackoff=0;
+  clearTimeout(pumpTimer);clearTimeout(pollTimer);
   ensurePeer();connectPeers();sayHello(true);pump();pollRelay();
   toast("Sincronizzazione avviata…");
 }
