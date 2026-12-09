@@ -2930,7 +2930,7 @@ async function analyzeFoodWithFirebaseAI(imgPart){
 
   const promptText="Analizza questa foto ed elenca tutti gli alimenti o snack presenti (anche se ce n'è uno solo, come un nocciolino, un frutto o una merendina), stimando grammatura e valori nutrizionali totali della porzione visibile in italiano. Rispondi SOLO con un array JSON valido di oggetti con chiavi: name (stringa), g (numero grammi), kcal (numero), p (numero proteine g), c (numero carboidrati g), f (numero grassi g). Nessun testo extra o markdown.";
 
-  const models=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
+  const models=["gemini-3.8-flash","gemini-3.5-flash-lite"];
   let lastErr=null;
 
   for(const modelName of models){
