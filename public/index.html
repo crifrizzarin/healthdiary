@@ -1923,12 +1923,12 @@ function closeActiveWorkout(reason){
 const RELAY="https://ntfy.sh/";
 const SYNC_KEY="diario_sync_v2";
 const INVITE_TTL=6*3600e3;
-const NET={lastId:"",lastTime:0,lastContact:0,seen:[],dead:[],left:[],invites:[],outbox:{}};
+const NET={lastId:"",lastTime:0,lastContact:0,lastRelayAt:0,lastRelayStateAt:0,seen:[],dead:[],left:[],invites:[],outbox:{}};
 let lastEs=0,lastPoll=0,peerReady=false,pollTimer=null,pollBusy=false,pollBackoff=0;
 let es=null,esTimer=null,esDelay=5000,esCode="";
 let myPeer=null,peerTimer=null;
 const conns=new Map(),pendingConns=new Map(),acks=new Map(),chunks=new Map();
-let pumping=false,pumpTimer=null,retryAt=0,failCount=0,netError="",lastRelayAt=0;
+let pumping=false,pumpTimer=null,retryAt=0,failCount=0,netError="";
 let localStateSeq=Date.now()*100;
 const remoteStateSeq=new Map();
 
@@ -1941,6 +1941,8 @@ function loadNet(){
     NET.lastId=String(raw.lastId||"");
     NET.lastTime=num(raw.lastTime);
     NET.lastContact=num(raw.lastContact);
+    NET.lastRelayAt=num(raw.lastRelayAt);
+    NET.lastRelayStateAt=num(raw.lastRelayStateAt);
     NET.seen=arr(raw.seen).slice(-120);
     NET.dead=arr(raw.dead).slice(-40);
     NET.left=arr(raw.left).slice(-40);
@@ -1976,7 +1978,7 @@ function snapshot(w){
     nv:w.nv,
     ex:w.ex.map(e=>({
       id:e.id,name:e.name,note:e.note,o:e.o,del:e.del,dv:e.dv,
-      sets:e.sets.map(s=>s.unlinked?{u:1}:{w:s.w,r:s.r,t:s.t,vw:s.vw,vr:s.vr,del:s.del,dv:s.dv,wBy:s.wBy,rBy:s.rBy})
+      sets:e.sets.map(s=>s.unlinked?{u:1}:{w:s.w,r:s.r,t:s.t,vw:s.vw,vr:s.vr,done:s.done,vd:s.vd,del:s.del,dv:s.dv,wBy:s.wBy,rBy:s.rBy})
     }))
   };
 }
@@ -2039,6 +2041,7 @@ function mergeSnapshot(w,snap,fromCode){
         if(ls.done&&(ls.r!==nextR||ls.t!==nextT)){ls.done=false;toast(`${broName(fromCode)} ha aggiornato le rip su ${le.name}`);}
         ls.r=nextR;ls.t=nextT;ls.vr=num(rs.vr);ls.rBy=String(rs.rBy||fromCode||"");changed=true;
       }
+      if(num(rs.vd)>ls.vd){ls.done=!!rs.done;ls.vd=num(rs.vd);changed=true;}
     }
   }
   w.ex.sort((a,b)=>a.o-b.o);
@@ -2251,9 +2254,17 @@ async function pump(){
       if(conn){
         try{conn.send(item.pkt);delete NET.outbox[id];continue;}catch(e){}
       }
-      const relayWait=1200-(Date.now()-lastRelayAt);
+      const statePacket=["state","hello"].includes(item.pkt?.type);
+      // ntfy is only a slow backup; normal live updates should travel over PeerJS.
+      // Its free publish quota cannot support rapid workout snapshots.
+      const relayGap=statePacket?10*60e3:5000;
+      const relayWait=relayGap-(Date.now()-(statePacket?NET.lastRelayStateAt:NET.lastRelayAt));
       if(relayWait>0)await new Promise(resolve=>setTimeout(resolve,relayWait));
-      lastRelayAt=Date.now();
+      const direct=openConn(item.to);
+      if(direct){try{direct.send(item.pkt);delete NET.outbox[id];continue;}catch(e){}}
+      NET.lastRelayAt=Date.now();
+      if(statePacket)NET.lastRelayStateAt=NET.lastRelayAt;
+      saveNet();
       const res=await fetch(RELAY+topicForBro(item.to),{
         method:"POST",
         body:JSON.stringify(item.pkt)
@@ -2262,9 +2273,8 @@ async function pump(){
         delete NET.outbox[id];
         failCount=0;netError="";NET.lastContact=Date.now();
       }else if(res.status===429){
-        const retryAfter=Math.max(0,num(res.headers.get("Retry-After"))*1000);
         failCount++;
-        netError="limit";retryAt=Date.now()+Math.max(retryAfter,Math.min(120000,5000*2**Math.min(failCount,4)));break;
+        netError="limit";retryAt=Date.now()+relayRetryDelay(res,6*60e3);break;
       }else{
         throw new Error("HTTP "+res.status);
       }
@@ -2272,7 +2282,7 @@ async function pump(){
   }catch(e){
     failCount++;
     netError="net";
-    retryAt=Date.now()+Math.min(30000,2000*failCount);
+    retryAt=Date.now()+Math.min(5*60e3,30000*Math.max(1,failCount));
   }finally{
     pumping=false;
     saveNet();
@@ -2281,6 +2291,14 @@ async function pump(){
       pumpTimer=setTimeout(pump,Math.max(1000,retryAt-Date.now()));
     }
   }
+}
+
+function relayRetryDelay(res,minDelay){
+  const now=Date.now(),retryRaw=res.headers.get("Retry-After")||"";
+  const retryAfter=/^\d+(?:\.\d+)?$/.test(retryRaw)?Number(retryRaw)*1000:(retryRaw?Math.max(0,Date.parse(retryRaw)-now):0);
+  const limits=[res.headers.get("RateLimit")||"",res.headers.get("RateLimit-Policy")||""];
+  const limitWait=limits.flatMap(value=>[...value.matchAll(/\bt=(\d+)/g)].map(m=>Number(m[1])*1000)).reduce((max,value)=>Math.max(max,value),0);
+  return Math.min(24*3600e3,Math.max(minDelay,retryAfter,limitWait));
 }
 
 function stopListener(){
@@ -2318,6 +2336,11 @@ function ensureListener(){
 }
 async function pollRelay(){
   if(pollBusy||!S.profile.broCode)return;
+  if(es&&es.readyState===1){
+    clearTimeout(pollTimer);
+    pollTimer=setTimeout(pollRelay,30000);
+    return;
+  }
   pollBusy=true;
   try{
     const since=NET.lastId?`&since=${encodeURIComponent(NET.lastId)}`:"&since=10m";
@@ -2335,7 +2358,7 @@ async function pollRelay(){
       }
       saveNet();
     }else if(res.status===429){
-      pollBackoff=15000;
+      pollBackoff=relayRetryDelay(res,60000);
     }
   }catch(e){
     pollBackoff=Math.min(30000,(pollBackoff||3000)*1.5);
@@ -2343,12 +2366,11 @@ async function pollRelay(){
     pollBusy=false;
     updateNetStat();
     clearTimeout(pollTimer);
-    const delay=pollBackoff||(activeEntry()?.w.share?4000:15000);
+    const delay=pollBackoff||(activeEntry()?.w.share?15000:60000);
     pollTimer=setTimeout(pollRelay,delay);
   }
 }
 function recheckNow(){
-  retryAt=0;pollBackoff=0;
   ensurePeer();connectPeers();sayHello(true);pump();pollRelay();
   toast("Sincronizzazione avviata…");
 }
@@ -2446,10 +2468,9 @@ let hiddenAt=0;
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="hidden"){hiddenAt=Date.now();flush();return;}
   if(hiddenAt&&Date.now()-hiddenAt>30000)stopListener();
-  retryAt=0;pollBackoff=0;
   ensureListener();ensurePeer();connectPeers();sayHello(true);pump();pollRelay();
 });
-window.addEventListener("online",()=>{retryAt=0;pollBackoff=0;stopListener();ensureListener();ensurePeer();pollRelay();pump();});
+window.addEventListener("online",()=>{stopListener();ensureListener();ensurePeer();pollRelay();pump();});
 setInterval(()=>{
   updateNetStat();
   if(activeEntry()?.w.share){ensurePeer();connectPeers();}
@@ -2461,7 +2482,7 @@ function cleanSet(s){
     w:num(s.w),r:num(s.r),t:num(s.t),
     stype:["N","W","D","F"].includes(s.stype)?s.stype:"N",
     rpe:num(s.rpe),
-    done:!!s.done,unlinked:!!s.unlinked,
+    done:!!s.done,vd:num(s.vd),unlinked:!!s.unlinked,
     vw:num(s.vw),vr:num(s.vr),del:!!s.del,dv:num(s.dv),hide:!!s.hide,
     wBy:String(s.wBy||""),rBy:String(s.rBy||"")
   };
@@ -4718,7 +4739,7 @@ function partnerPanel(w){
       ${m.status!=="accepted"?`<button type="button" class="small soft" data-reinvite="${esc(code)}">${m.status==="invited"?"Reinvia":"Invita di nuovo"}</button>`:""}
     </div>`;
   }).join("");
-  const err=netError&&Object.keys(NET.outbox).length?`<div class="note" data-key="neterr">${netError==="limit"?"Il server di sincronizzazione ha raggiunto il limite di messaggi: riprovo da solo, intanto i tuoi dati restano salvati.":"Connessione assente: le modifiche partiranno appena torna la rete."}</div>`:"";
+  const err=netError&&Object.keys(NET.outbox).length?`<div class="note" data-key="neterr">${netError==="limit"?"Il server di riserva ha limitato gli invii. I dati sono salvati su questo dispositivo; la sincronizzazione diretta sta riprovando e gli invii di riserva ripartiranno più tardi.":"Connessione assente: le modifiche partiranno appena torna la rete."}</div>`:"";
   return`<div class="subcard stack" style="gap:8px" data-key="partners">${rows}${err}<div class="row between"><span class="netstat xs ${relayAlive()?"":"bad"}">${esc(netStatText())}</span><button type="button" class="small ghost" id="btnRecheck">Sincronizza ora</button></div><span class="xs muted">🔗 Peso e ripetizioni in comune · 🔓 Serie solo tua</span></div>`;
 }
 
@@ -4922,7 +4943,8 @@ function viewAllena(){
       <button type="button" class="small soft" id="wInvite" data-key="winv">+ Invita in questo allenamento</button>
     </section>
     ${w.ex.filter(exVisible).map(ex=>exerciseCard(w,id,ex)).join("")}
-    <button type="button" class="pri block" id="wAddEx" data-key="waddex">+ Aggiungi esercizio</button>`;
+    <button type="button" class="pri block" id="wAddEx" data-key="waddex">+ Aggiungi esercizio</button>
+    ${renderSavedSessions(id,d,true)}`;
   }
 
   const removedPlans=new Set(arr(S.profile.removedPlans));
@@ -4933,17 +4955,7 @@ function viewAllena(){
     <div class="grow"><b>Allenamento in corso</b><br><span class="xs muted">${esc(a.w.name)} · ${esc(short(a.id))}</span></div>
     <button type="button" class="pri small" id="wResume">Riprendi</button>
   </section>`:""}
-  ${d.sessions.length?`<section class="panel stack" data-key="saved">
-    <h3>Allenamenti completati · ${esc(short(id))}</h3>
-    ${d.sessions.map(x=>`<div class="subcard stack" style="gap:6px" data-key="ses-${esc(x.id)}">
-      <b>${esc(x.name)}</b>${x.bros.length?`<span class="xs muted">Con ${esc(x.bros.join(", "))}</span>`:""}
-      ${x.ex.map(e=>`<span class="xs">${esc(e.name)}: ${esc(e.sets.map(s=>fmtShort(exInfo(e.name).type,s)).join(" · "))}</span>`).join("")}
-      <div class="row">
-        <button type="button" class="small soft" data-reopen="${esc(x.id)}">Modifica</button>
-        <button type="button" class="small ghost danger" data-delses="${esc(x.id)}" aria-label="Elimina allenamento ${esc(x.name)}">Elimina allenamento</button>
-      </div>
-    </div>`).join("")}
-  </section>`:""}
+  ${renderSavedSessions(id,d,false)}
 
   <section class="panel stack" data-key="advice">
     <div class="row between"><h3>Consigliato per il tuo obiettivo</h3><span class="tag">${esc(adv.badge)}</span></div>
@@ -4975,6 +4987,21 @@ function viewAllena(){
   </section>`;
 }
 
+function renderSavedSessions(id,d,active){
+  if(!arr(d.sessions).length)return "";
+  return `<section class="panel stack" data-key="saved">
+    <h3>Allenamenti completati · ${esc(short(id))}</h3>
+    ${d.sessions.map(x=>`<div class="subcard stack" style="gap:6px" data-key="ses-${esc(x.id)}">
+      <b>${esc(x.name)}</b>${x.bros.length?`<span class="xs muted">Con ${esc(x.bros.join(", "))}</span>`:""}
+      ${x.ex.map(e=>`<span class="xs">${esc(e.name)}: ${esc(e.sets.map(s=>fmtShort(exInfo(e.name).type,s)).join(" · "))}</span>`).join("")}
+      <div class="row">
+        ${active?"":`<button type="button" class="small soft" data-reopen="${esc(x.id)}">Modifica</button>`}
+        <button type="button" class="small ghost danger" data-delses="${esc(x.id)}" aria-label="Elimina allenamento ${esc(x.name)}">Elimina allenamento</button>
+      </div>
+    </div>`).join("")}
+  </section>`;
+}
+
 function bindHold(v){
   v.querySelectorAll("[data-holdbro]").forEach(el=>{
     let pt=null;
@@ -4990,6 +5017,13 @@ function bindHold(v){
 
 function bindAllena(v){
   v.querySelectorAll("[data-openinvite]").forEach(b=>b.onclick=()=>openInvite(b.dataset.openinvite));
+  v.querySelectorAll("[data-delses]").forEach(b=>b.onclick=()=>{
+    const dayId=cur(),sessionId=b.dataset.delses;
+    confirmSheet("Eliminare questa seduta?","Verrà tolta anche da record e storico.","Elimina",()=>editDay(dayId,d=>{
+      d.sessions=arr(d.sessions).filter(x=>x.id!==sessionId);
+      if(!d.sessions.length&&!d.workout)d.train="";
+    }));
+  });
   const rc=$("#btnRecheck");if(rc)rc.onclick=recheckNow;
   const a=activeEntry();
   if(a&&a.id===cur()){
@@ -5068,8 +5102,10 @@ function bindAllena(v){
         if(!f.s.unlinked)publishSoon();
       }
       f.s.done=!f.s.done;
+      f.s.vd=stamp(f.s.vd);
       touch();render();
-      if(f.s.done)startRest(90);else sayHello(true);
+      if(!f.s.unlinked)publishSoon();
+      if(f.s.done)startRest(90);
     });
     v.querySelectorAll("[data-hist]").forEach(b=>b.onclick=()=>{
       const k=b.dataset.hist;
@@ -5080,13 +5116,6 @@ function bindAllena(v){
     const resume=$("#wResume");
     if(resume)resume.onclick=()=>{S.sel=activeEntry()?.id||null;render();};
     v.querySelectorAll("[data-reopen]").forEach(b=>b.onclick=()=>reopenSession(cur(),b.dataset.reopen));
-    v.querySelectorAll("[data-delses]").forEach(b=>b.onclick=()=>{
-      const dayId=cur();
-      confirmSheet("Eliminare questa seduta?","Verrà tolta anche da record e storico.","Elimina",()=>editDay(dayId,d=>{
-        d.sessions=d.sessions.filter(x=>x.id!==b.dataset.delses);
-        if(!d.sessions.length&&!d.workout)d.train="";
-      }));
-    });
     $("#btnNewBro").onclick=()=>openAddGymBro();
     $("#btnFreeWork").onclick=()=>promptStartWorkout(null);
     $("#btnCreateWorkoutPlan").onclick=()=>openWorkoutPlanEditor();
