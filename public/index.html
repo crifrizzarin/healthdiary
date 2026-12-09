@@ -330,6 +330,16 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 .item:hover{background:var(--sunk);border-radius:10px;padding-inline:8px}
 .item .grow{overflow-wrap:anywhere}
 .kcal{font:700 18px var(--head);font-variant-numeric:tabular-nums;color:var(--accent)}
+.food-entry{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.food-entry:first-child{border-top:0}
+.food-entry-main,.food-entry-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.food-entry-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.qty-control{display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--sunk);border:1px solid var(--line);border-radius:12px}
+.qty-control input{width:58px;min-height:34px;padding:4px 2px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.qty-control input::-webkit-inner-spin-button,.qty-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qty-step{width:34px;min-width:34px;min-height:34px;padding:0;border:0;border-radius:9px;background:var(--surface);color:var(--accent);font-size:18px;font-weight:700;line-height:1}
+.qty-unit{font-size:12px;font-weight:700;color:var(--muted);padding:0 3px}
+.food-entry .delete-food{min-height:36px;padding:4px 10px}
 .tag{
   display:inline-flex;align-items:center;gap:4px;
   background:var(--soft);color:var(--accent);
@@ -3320,10 +3330,12 @@ function openAddFood(defaultMeal="Pranzo"){
 
     function renderAiItems(){
       return `<div class="stack" style="gap:8px">${aiItems.map((it,idx)=>`<div class="subcard row between">
-        <div class="grow"><b>${esc(it.name)}</b><br><span class="xs muted">${fmt(it.g)}g · ${fmt(it.kcal)} kcal · P ${fmt(it.p)}g · C ${fmt(it.c)}g · G ${fmt(it.f)}g</span></div>
-        <label class="xs muted" style="display:flex;align-items:center;gap:6px;white-space:nowrap">g
-          <input type="number" min="1" inputmode="decimal" aria-label="Grammi di ${esc(it.name)}" style="width:76px" value="${it.g}" data-aig="${idx}">
-        </label>
+        <div class="food-entry-info"><b>${esc(it.name)}</b><br><span class="xs muted">${fmt(it.kcal)} kcal · P ${fmt(it.p)}g · C ${fmt(it.c)}g · G ${fmt(it.f)}g</span></div>
+        <div class="qty-control" aria-label="Quantità">
+          <button type="button" class="qty-step" data-aig-step="-10" data-aig-index="${idx}" aria-label="Togli 10 grammi">−</button>
+          <input type="number" min="1" step="1" inputmode="decimal" aria-label="Grammi di ${esc(it.name)}" value="${it.g}" data-aig="${idx}">
+          <button type="button" class="qty-step" data-aig-step="10" data-aig-index="${idx}" aria-label="Aggiungi 10 grammi">+</button><span class="qty-unit">g</span>
+        </div>
       </div>`).join("")}</div>
       <button type="button" class="pri block" id="aiAddAll">Aggiungi ${aiItems.length===1?"al pasto":"tutti al pasto"} · ${selMeal}</button>`;
     }
@@ -3419,6 +3431,12 @@ function openAddFood(defaultMeal="Pranzo"){
         const ng=num(inp.value)||100,r=ng/(it.baseG||100);
         it.g=ng;it.kcal=Math.round(it.baseK*r);it.p=Math.round(it.baseP*r*10)/10;it.c=Math.round(it.baseC*r*10)/10;it.f=Math.round(it.baseF*r*10)/10;
         draw(bd);
+      });
+      bd.querySelectorAll("[data-aig-step]").forEach(btn=>btn.onclick=()=>{
+        const inp=bd.querySelector(`[data-aig="${btn.dataset.aigIndex}"]`);
+        if(!inp)return;
+        inp.value=Math.max(1,num(inp.value)+num(btn.dataset.aigStep));
+        inp.dispatchEvent(new Event("change",{bubbles:true}));
       });
       const addAll=bd.querySelector("#aiAddAll");
       if(addAll)addAll.onclick=()=>{
@@ -4388,10 +4406,19 @@ function viewPasti(){
         <div><h3>${meal}</h3><span class="xs muted">${fmt(mKcal)} kcal · ${items.length} ${items.length===1?"alimento":"alimenti"}</span><div style="margin-top:5px"><span class="tag">P ${fmt(mP)}g · C ${fmt(mC)}g · G ${fmt(mF)}g</span></div></div>
         <button type="button" class="small soft" data-addmeal="${meal}">Aggiungi</button>
       </div>
-      ${items.length?`<div>${items.map(it=>`<div class="item">
-        <span class="grow"><b>${esc(it.name)}</b><br><span class="xs muted">${it.g?fmt(it.g)+"g · ":""}P ${fmt(it.p)}g · C ${fmt(it.c)}g · G ${fmt(it.f)}g</span></span>
-        <span class="kcal">${fmt(it.kcal)} <small class="xs muted">kcal</small></span>
-        <button type="button" class="small ghost danger" data-delitem="${it.id}" aria-label="Elimina ${esc(it.name)}">✕</button>
+      ${items.length?`<div>${items.map(it=>`<div class="food-entry" data-food-entry="${esc(it.id)}">
+        <div class="food-entry-main">
+          <div class="food-entry-info"><b>${esc(it.name)}</b><br><span class="xs muted">P ${fmt(it.p)}g · C ${fmt(it.c)}g · G ${fmt(it.f)}g</span></div>
+          <span class="kcal">${fmt(it.kcal)} <small class="xs muted">kcal</small></span>
+        </div>
+        <div class="food-entry-bottom">
+          <div class="qty-control" aria-label="Quantità di ${esc(it.name)}">
+            <button type="button" class="qty-step" data-gram-step="-10" data-gram-id="${esc(it.id)}" aria-label="Togli 10 grammi a ${esc(it.name)}">−</button>
+            <input type="number" min="1" step="1" inputmode="decimal" aria-label="Grammi di ${esc(it.name)}" placeholder="—" value="${num(it.g)||""}" data-itemg="${esc(it.id)}">
+            <button type="button" class="qty-step" data-gram-step="10" data-gram-id="${esc(it.id)}" aria-label="Aggiungi 10 grammi a ${esc(it.name)}">+</button><span class="qty-unit">g</span>
+          </div>
+          <button type="button" class="small ghost danger delete-food" data-delitem="${esc(it.id)}" aria-label="Elimina ${esc(it.name)}">Elimina</button>
+        </div>
       </div>`).join("")}</div>`:`<p class="xs muted">Nessun alimento inserito in ${meal.toLowerCase()}.</p>`}
     </section>`;
   }).join("")}`;
@@ -5255,6 +5282,28 @@ function bindViewEvents(){
   }else if(S.tab==="pasti"){
     v.querySelectorAll("[data-addmeal]").forEach(b=>b.onclick=()=>openAddFood(b.dataset.addmeal));
     v.querySelectorAll("[data-delitem]").forEach(b=>b.onclick=()=>editDay(cur(),d=>{d.items=d.items.filter(x=>x.id!==b.dataset.delitem);}));
+    const updateFoodGrams=(itemId,rawGrams)=>{
+      const grams=num(rawGrams);
+      if(!(grams>0)){toast("Inserisci una quantità maggiore di zero");render();return;}
+      editDay(cur(),d=>{
+        const item=d.items.find(x=>x.id===itemId);if(!item)return;
+        const oldGrams=num(item.g);
+        if(oldGrams>0){
+          const ratio=grams/oldGrams;
+          item.kcal=Math.round(num(item.kcal)*ratio);
+          item.p=Math.round(num(item.p)*ratio*10)/10;
+          item.c=Math.round(num(item.c)*ratio*10)/10;
+          item.f=Math.round(num(item.f)*ratio*10)/10;
+          item.fi=Math.round(num(item.fi)*ratio*10)/10;
+        }
+        item.g=grams;
+      });
+    };
+    v.querySelectorAll("[data-itemg]").forEach(inp=>inp.onchange=()=>updateFoodGrams(inp.dataset.itemg,inp.value));
+    v.querySelectorAll("[data-gram-step]").forEach(btn=>btn.onclick=()=>{
+      const inp=v.querySelector(`[data-itemg="${btn.dataset.gramId}"]`);if(!inp)return;
+      updateFoodGrams(btn.dataset.gramId,Math.max(1,num(inp.value)+num(btn.dataset.gramStep)));
+    });
   }else if(S.tab==="allena"){
     bindAllena(v);
   }else if(S.tab==="profilo"){
