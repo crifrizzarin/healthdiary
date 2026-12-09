@@ -3235,7 +3235,9 @@ function prepareFoodImage(file){
     img.onload=()=>{
       URL.revokeObjectURL(objectUrl);
       try{
-        const maxSide=768,scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+        const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+        const maxSide=ios?512:768,quality=ios?0.66:0.74;
+        const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
         const canvas=document.createElement("canvas");
         canvas.width=Math.max(1,Math.round(img.width*scale));
         canvas.height=Math.max(1,Math.round(img.height*scale));
@@ -3248,7 +3250,7 @@ function prepareFoodImage(file){
           reader.onerror=()=>reject(new Error("Impossibile leggere la foto compressa."));
           reader.onload=()=>resolve({mimeType:"image/jpeg",data:String(reader.result||"").split(",")[1]||""});
           reader.readAsDataURL(blob);
-        },"image/jpeg",0.74);
+        },"image/jpeg",quality);
       }catch(err){reject(err);}
     };
     img.src=objectUrl;
@@ -3317,12 +3319,11 @@ function openAddFood(defaultMeal="Pranzo"){
       </div>`;
 
     function renderAiItems(){
-      return `<div class="stack" style="gap:8px">${aiItems.map((it,idx)=>`<div class="subcard stack" style="gap:9px">
-        <div class="row between"><b class="grow">${esc(it.name)}</b><span class="kcal">${fmt(it.kcal)} <small class="xs muted">kcal</small></span></div>
-        <label class="field">Quantità stimata (grammi)
-          <input type="number" min="1" inputmode="decimal" value="${it.g}" data-aig="${idx}">
+      return `<div class="stack" style="gap:8px">${aiItems.map((it,idx)=>`<div class="subcard row between">
+        <div class="grow"><b>${esc(it.name)}</b><br><span class="xs muted">${fmt(it.g)}g · ${fmt(it.kcal)} kcal · P ${fmt(it.p)}g · C ${fmt(it.c)}g · G ${fmt(it.f)}g</span></div>
+        <label class="xs muted" style="display:flex;align-items:center;gap:6px;white-space:nowrap">g
+          <input type="number" min="1" inputmode="decimal" aria-label="Grammi di ${esc(it.name)}" style="width:76px" value="${it.g}" data-aig="${idx}">
         </label>
-        <div class="row between sm muted"><span>P ${fmt(it.p)}g · C ${fmt(it.c)}g · G ${fmt(it.f)}g</span><span>per porzione</span></div>
       </div>`).join("")}</div>
       <button type="button" class="pri block" id="aiAddAll">Aggiungi ${aiItems.length===1?"al pasto":"tutti al pasto"} · ${selMeal}</button>`;
     }
@@ -3377,10 +3378,16 @@ function openAddFood(defaultMeal="Pranzo"){
         aiErrMsg="";
         draw(bd);
         const resBox=bd.querySelector("#aiRes");
-        resBox.innerHTML=`<div class="subcard muted">Analisi foto in corso…</div>`;
+        resBox.innerHTML=`<div class="subcard muted">Preparo la foto…</div>`;
+        const analysisTimer=setTimeout(()=>{
+          aiErrMsg="L’analisi su iPhone non ha risposto entro 45 secondi. Riprova con una foto più piccola o con il Wi‑Fi.";
+          if(!$("#sheet").hidden&&mode==="photo")draw(bd);
+        },45000);
         try{
           const imgPart=await prepareFoodImage(file);
           if(!imgPart.data)throw new Error("Immagine vuota o non leggibile.");
+          const liveBox=bd.querySelector("#aiRes");
+          if(liveBox)liveBox.innerHTML=`<div class="subcard muted">Invio la foto e stimo gli alimenti…</div>`;
           let txt=await analyzeFoodWithFirebaseAI(imgPart);
 
           txt=txt.replace(/^```json\s*/i,"").replace(/```\s*$/,"").trim();
@@ -3399,8 +3406,10 @@ function openAddFood(defaultMeal="Pranzo"){
             baseF:num(x.f)
           }));
           if(!aiItems.length)throw new Error("Nessun alimento individuato nella foto.");
+          clearTimeout(analysisTimer);
           if(!$("#sheet").hidden&&mode==="photo")draw(bd);
         }catch(err){
+          clearTimeout(analysisTimer);
           aiErrMsg=err&&err.message?err.message:"Errore sconosciuto";
           if(!$("#sheet").hidden&&mode==="photo")draw(bd);
         }
@@ -4376,7 +4385,7 @@ function viewPasti(){
     const mP=items.reduce((a,x)=>a+x.p,0),mC=items.reduce((a,x)=>a+x.c,0),mF=items.reduce((a,x)=>a+x.f,0);
     return`<section class="panel stack">
       <div class="row between">
-        <div><h3>${meal}</h3><span class="xs muted">${fmt(mKcal)} kcal · ${items.length} ${items.length===1?"alimento":"alimenti"}</span><div class="xs muted" style="margin-top:3px">Proteine ${fmt(mP)} g · Carboidrati ${fmt(mC)} g · Grassi ${fmt(mF)} g</div></div>
+        <div><h3>${meal}</h3><span class="xs muted">${fmt(mKcal)} kcal · ${items.length} ${items.length===1?"alimento":"alimenti"}</span><div style="margin-top:5px"><span class="tag">P ${fmt(mP)}g · C ${fmt(mC)}g · G ${fmt(mF)}g</span></div></div>
         <button type="button" class="small soft" data-addmeal="${meal}">Aggiungi</button>
       </div>
       ${items.length?`<div>${items.map(it=>`<div class="item">
