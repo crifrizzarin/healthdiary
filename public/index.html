@@ -2931,7 +2931,7 @@ async function ensureFirebaseCompat(){
 
 async function analyzeFoodWithFirebaseAI(imgPart){
   const cfg=resolveCloudConfig();
-  if(!cfg||!cfg.apiKey){
+  if(!cfg||!cfg.apiKey||!cfg.projectId){
     throw new Error("Configurazione Firebase non trovata.");
   }
   try{await initCloud();}catch(_){}
@@ -2973,10 +2973,8 @@ async function analyzeFoodWithFirebaseAI(imgPart){
 
   const models=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
   const endpoints=[
-    m=>`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
-    ...(cfg.projectId?[
-      m=>`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`
-    ]:[])
+    m=>`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+    m=>`https://firebasevertexai.googleapis.com/v1alpha/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`
   ];
   let lastErr=null;
 
