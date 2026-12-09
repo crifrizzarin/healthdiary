@@ -1472,7 +1472,7 @@ function targets(id){
   const tdee=Math.round(bmr*act);
   const goal=p.goal||"maintain";
   let kcal=tdee,pMult=1.6,fMult=0.8,steps=8000;
-  if(goal==="cut"){kcal=Math.max(1200,Math.round(tdee*0.82));pMult=2.0;fMult=0.7;steps=10000;}
+  if(goal==="cut"){kcal=Math.max(1200,Math.round(tdee*0.82));pMult=2.0,fMult=0.7;steps=10000;}
   else if(goal==="recomp"){kcal=Math.max(1300,tdee-120);pMult=2.0;fMult=0.75;steps=9000;}
   else if(goal==="bulk"){kcal=tdee+280;pMult=1.8;fMult=0.85;steps=7500;}
   if(p.kcal>0)kcal=p.kcal;
@@ -2931,16 +2931,25 @@ async function ensureFirebaseCompat(){
 
 async function analyzeFoodWithFirebaseAI(imgPart){
   const cfg=resolveCloudConfig();
-  if(!cfg||!cfg.apiKey||!cfg.projectId){
+  if(!cfg||!cfg.apiKey){
     throw new Error("Configurazione Firebase non trovata.");
   }
   try{await initCloud();}catch(_){}
 
-  const headers={"Content-Type":"application/json"};
+  const headers={
+    "Content-Type":"application/json",
+    "x-goog-api-key":cfg.apiKey
+  };
   if(CLOUD.appCheck&&typeof CLOUD.appCheck.getToken==="function"){
     try{
       const acRes=await CLOUD.appCheck.getToken(false);
       if(acRes&&acRes.token)headers["X-Firebase-AppCheck"]=acRes.token;
+    }catch(_){}
+  }
+  if(CLOUD.auth&&CLOUD.auth.currentUser&&typeof CLOUD.auth.currentUser.getIdToken==="function"){
+    try{
+      const idTok=await CLOUD.auth.currentUser.getIdToken(false);
+      if(idTok)headers["Authorization"]="Bearer "+idTok;
     }catch(_){}
   }
 
@@ -2964,8 +2973,10 @@ async function analyzeFoodWithFirebaseAI(imgPart){
 
   const models=["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
   const endpoints=[
-    m=>`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
-    m=>`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`
+    m=>`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+    ...(cfg.projectId?[
+      m=>`https://firebasevertexai.googleapis.com/v1beta/projects/${encodeURIComponent(cfg.projectId)}/locations/global/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`
+    ]:[])
   ];
   let lastErr=null;
 
