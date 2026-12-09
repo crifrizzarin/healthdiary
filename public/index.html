@@ -2103,7 +2103,7 @@ function send(toCode,payload){
           compactOutbox();
           saveNet();pump();
         }
-      },3500);
+      },2500);
       acks.set(pkt.id,{timer,key,to:toCode,pkt});
       return;
     }
@@ -2150,7 +2150,7 @@ function leaveShare(w,reason){
 let pubTimer=null;
 function publishSoon(){
   clearTimeout(pubTimer);
-  pubTimer=setTimeout(()=>sayHello(false),500);
+  pubTimer=setTimeout(()=>sayHello(false),120);
 }
 function sayHello(isHello){
   const a=activeEntry();
@@ -2313,7 +2313,7 @@ async function pump(){
     for(const[id,item]of entries){
       if(Date.now()-item.ts>INVITE_TTL){delete NET.outbox[id];continue;}
       const statePacket=["state","hello"].includes(item.pkt?.type);
-      const relayGap=statePacket?2000:5000;
+      const relayGap=statePacket?1200:5000;
       const lastRelay=statePacket?NET.lastRelayStateAt:NET.lastRelayAt;
       const relayElapsed=Math.max(0,Date.now()-num(lastRelay));
       const relayWait=relayGap-relayElapsed;
@@ -2393,9 +2393,9 @@ function ensureListener(){
 async function pollRelay(){
   if(pollBusy||!S.profile.broCode)return;
   const sharedWorkout=!!activeEntry()?.w.share;
-  if(es&&es.readyState===1&&!sharedWorkout){
+  if(es&&es.readyState===1){
     clearTimeout(pollTimer);
-    pollTimer=setTimeout(pollRelay,60000);
+    pollTimer=setTimeout(pollRelay,sharedWorkout?15000:60000);
     return;
   }
   pollBusy=true;
@@ -2423,7 +2423,7 @@ async function pollRelay(){
     pollBusy=false;
     updateNetStat();
     clearTimeout(pollTimer);
-    const delay=pollBackoff||(sharedWorkout?6000:(es&&es.readyState===1?20000:8000));
+    const delay=pollBackoff||(sharedWorkout?2500:8000);
     pollTimer=setTimeout(pollRelay,delay);
   }
 }
