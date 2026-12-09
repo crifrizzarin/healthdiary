@@ -230,6 +230,10 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
   border-radius:14px;
   padding:11px 12px;
 }
+.workout-plan-card{cursor:pointer;touch-action:manipulation;transition:border-color .15s ease,background-color .15s ease}
+.workout-plan-card:hover,.workout-plan-card:focus-visible{border-color:var(--accent);background:var(--soft);outline:none}
+.workout-plan-card:active{transform:scale(.995)}
+.workout-plan-card .plan-hint{font-size:12px;color:var(--accent);font-weight:700}
 
 .muted{color:var(--muted)}
 .sm{font-size:13px}
@@ -2366,6 +2370,7 @@ function cleanProfile(p){
     theme:["auto","light","dark"].includes(p.theme)?p.theme:"auto",
     routines:arr(p.routines).map(cleanRoutine),
     customPlans:cp,
+    removedPlans:[...new Set(arr(p.removedPlans).map(String))],
     customEx:ce,
     customFoods:cf
   };
@@ -4505,6 +4510,87 @@ function exerciseCard(w,dayId,ex){
   </section>`;
 }
 
+function openWorkoutPlanEditor(){
+  let title="",query="";
+  const selected=[];
+  function draw(bd){
+    bd.innerHTML=`<div class="sheet-handle"></div>
+      <div class="stack">
+        <div class="row between"><h3>Crea la tua scheda</h3><button type="button" class="small ghost" id="planClose">Chiudi</button></div>
+        <label class="field">Nome allenamento<input id="planTitle" maxlength="60" placeholder="Es. Allenamento casa"></label>
+        <label class="field">Cerca un esercizio<input id="planExSearch" placeholder="Scrivi il nome dell'esercizio…" autocomplete="off"></label>
+        <div class="scroll" id="planExList"></div>
+        <div class="stack" id="planSelected"></div>
+        <button type="button" class="pri block" id="planSave">Salva scheda</button>
+      </div>`;
+    bd.querySelector("#planClose").onclick=closeSheet;
+    const titleInput=bd.querySelector("#planTitle");
+    titleInput.value=title;
+    titleInput.oninput=()=>{title=titleInput.value;};
+    bd.querySelector("#planSelected").innerHTML=selected.length?selected.map((ex,i)=>`<div class="subcard stack" style="gap:8px">
+      <div class="row between"><b class="grow">${esc(ex.name)}</b><button type="button" class="small ghost danger" data-plan-remove="${i}" aria-label="Rimuovi ${esc(ex.name)}">Rimuovi</button></div>
+      <div class="grid3">
+        <label class="field">Serie<input type="number" min="1" max="20" inputmode="numeric" value="${ex.sets}" data-plan-field="sets" data-plan-index="${i}"></label>
+        <label class="field">Rep. min<input type="number" min="1" max="300" inputmode="numeric" value="${ex.min}" data-plan-field="min" data-plan-index="${i}"></label>
+        <label class="field">Rep. max<input type="number" min="1" max="300" inputmode="numeric" value="${ex.max}" data-plan-field="max" data-plan-index="${i}"></label>
+      </div>
+    </div>`).join(""):`<p class="xs muted">Aggiungi almeno un esercizio alla scheda.</p>`;
+    bd.querySelectorAll("[data-plan-field]").forEach(inp=>inp.onchange=()=>{
+      const ex=selected[+inp.dataset.planIndex];if(!ex)return;
+      ex[inp.dataset.planField]=Math.max(1,num(inp.value)||1);
+      if(inp.dataset.planField==="min"&&ex.max<ex.min)ex.max=ex.min;
+      if(inp.dataset.planField==="max"&&ex.max<ex.min)ex.min=ex.max;
+      draw(bd);
+    });
+    bd.querySelectorAll("[data-plan-remove]").forEach(btn=>btn.onclick=()=>{selected.splice(+btn.dataset.planRemove,1);draw(bd);});
+
+    const paintList=()=>{
+      const low=query.trim().toLowerCase();
+      const existing=allExercises().filter(ex=>!selected.some(s=>s.name.toLowerCase()===ex.name.toLowerCase())&&(!low||ex.name.toLowerCase().includes(low))).slice(0,20);
+      const list=bd.querySelector("#planExList");
+      list.innerHTML=existing.length?existing.map(ex=>`<button type="button" class="item" data-plan-add="${esc(ex.name)}">
+        <span class="grow"><b>${esc(ex.name)}</b><br><span class="xs muted">${esc(ex.muscle)}</span></span><span class="tag">+ Aggiungi</span>
+      </button>`).join(""):`<p class="xs muted">Nessun esercizio trovato.</p>`;
+      list.querySelectorAll("[data-plan-add]").forEach(btn=>btn.onclick=()=>{
+        const ex=allExercises().find(x=>x.name===btn.dataset.planAdd);
+        selected.push({name:btn.dataset.planAdd,muscle:ex?.muscle||"Altro",type:ex?.type||"w",sets:3,min:8,max:12});
+        draw(bd);
+        const search=bd.querySelector("#planExSearch");search.focus();search.setSelectionRange(query.length,query.length);
+      });
+      const canCreate=!!low&&!allExercises().some(ex=>ex.name.toLowerCase()===low)&&!selected.some(ex=>ex.name.toLowerCase()===low);
+      if(canCreate){
+        list.insertAdjacentHTML("beforeend",`<button type="button" class="small soft block" id="planCreateEx">+ Crea "${esc(query.trim())}" e aggiungilo</button>`);
+        list.querySelector("#planCreateEx").onclick=()=>{
+          selected.push({name:query.trim(),muscle:"Altro",type:"w",sets:3,min:8,max:12});
+          draw(bd);
+          bd.querySelector("#planExSearch").focus();
+        };
+      }
+    };
+    const search=bd.querySelector("#planExSearch");
+    search.value=query;
+    search.oninput=()=>{query=search.value;paintList();};
+    paintList();
+    bd.querySelector("#planSave").onclick=()=>{
+      const name=title.trim();
+      if(!name){toast("Dai un nome alla scheda");titleInput.focus();return;}
+      if(!selected.length){toast("Aggiungi almeno un esercizio");return;}
+      const plan={id:"custom-"+uid(),name,ex:selected.map(ex=>({name:ex.name,sets:Math.min(20,Math.max(1,num(ex.sets)||3)),min:Math.max(1,num(ex.min)||8),max:Math.max(num(ex.min)||8,num(ex.max)||12)}))};
+      editProfile(p=>{
+        if(!Array.isArray(p.customPlans))p.customPlans=[];
+        if(!Array.isArray(p.customEx))p.customEx=[];
+        p.customPlans.push(plan);
+        for(const ex of selected){
+          if(!p.customEx.some(item=>item.name.toLowerCase()===ex.name.toLowerCase()))p.customEx.push({name:ex.name,muscle:ex.muscle||"Altro",type:ex.type||"w"});
+        }
+      });
+      closeSheet();
+      toast("Scheda personalizzata salvata");
+    };
+  }
+  openSheet("",draw);
+}
+
 function viewAllena(){
   const id=cur(),d=day(id),adv=advice(),a=activeEntry(),w=d.workout;
   if(w&&a&&a.id===id){
@@ -4521,7 +4607,8 @@ function viewAllena(){
     <button type="button" class="pri block" id="wAddEx" data-key="waddex">+ Aggiungi esercizio</button>`;
   }
 
-  const allPlans=[...PLANS,...arr(S.profile.customPlans)];
+  const removedPlans=new Set(arr(S.profile.removedPlans));
+  const allPlans=[...PLANS.filter(pl=>!removedPlans.has(pl.id)),...arr(S.profile.customPlans)];
   const bros=arr(S.profile.gymBros);
   return `${renderWeekBar()}${inviteCards()}
   ${a?`<section class="panel row between" data-key="resume">
@@ -4548,11 +4635,14 @@ function viewAllena(){
   </section>
 
   <section class="panel stack" data-key="plans">
-    <h3>Schede di allenamento</h3>
-    ${allPlans.map(pl=>`<div class="subcard stack" style="gap:6px">
-      <div class="row between"><b>${esc(pl.name)}</b><button type="button" class="small soft" data-openplan="${esc(pl.id)}">Avvia</button></div>
+    <div class="row between"><h3>Schede di allenamento</h3><button type="button" class="small pri" id="btnCreateWorkoutPlan">+ Crea scheda</button></div>
+    ${removedPlans.size?`<button type="button" class="small ghost" id="btnRestoreWorkoutPlans">Ripristina schede predefinite</button>`:""}
+    ${allPlans.length?allPlans.map(pl=>`<div class="subcard stack workout-plan-card" style="gap:6px" data-openplan="${esc(pl.id)}" role="button" tabindex="0" aria-label="Avvia scheda ${esc(pl.name)}">
+      <div class="row between"><b>${esc(pl.name)}</b><span class="plan-hint">Tocca per avviare →</span></div>
       <span class="xs muted">${esc(pl.ex.map(e=>`${e.name} ${e.sets}×${e.min}-${e.max}`).join(" · "))}</span>
+      <div class="row"><span class="tag">${pl.builtin?"Predefinita":"Personalizzata"}</span><button type="button" class="small ghost danger" data-delplan="${esc(pl.id)}">Elimina scheda</button></div>
     </div>`).join("")}
+    :`<p class="xs muted">Non ci sono schede: creane una personalizzata con il pulsante qui sopra.</p>`}
   </section>
 
   <section class="panel stack" data-key="bros">
@@ -4682,11 +4772,30 @@ function bindAllena(v){
     });
     $("#btnNewBro").onclick=()=>openAddGymBro();
     $("#btnFreeWork").onclick=()=>promptStartWorkout(null);
-    const allPlans=[...PLANS,...arr(S.profile.customPlans)];
-    v.querySelectorAll("[data-openplan]").forEach(b=>b.onclick=()=>{
-      const pl=allPlans.find(x=>x.id===b.dataset.openplan);
-      promptStartWorkout(pl||null);
+    $("#btnCreateWorkoutPlan").onclick=openWorkoutPlanEditor;
+    const allPlans=[...PLANS.filter(pl=>!arr(S.profile.removedPlans).includes(pl.id)),...arr(S.profile.customPlans)];
+    const startPlan=planId=>{
+      const pl=allPlans.find(x=>x.id===planId);
+      if(pl)promptStartWorkout(pl);
+    };
+    v.querySelectorAll("[data-openplan]").forEach(card=>{
+      card.onclick=e=>{if(e.target.closest("[data-delplan]"))return;startPlan(card.dataset.openplan);};
+      card.onkeydown=e=>{
+        if((e.key==="Enter"||e.key===" ")&&e.target===card){e.preventDefault();startPlan(card.dataset.openplan);}
+      };
     });
+    v.querySelectorAll("[data-delplan]").forEach(btn=>btn.onclick=e=>{
+      e.preventDefault();e.stopPropagation();
+      const plan=allPlans.find(x=>x.id===btn.dataset.delplan);if(!plan)return;
+      confirmSheet("Eliminare questa scheda?",`La scheda “${plan.name}” non apparirà più nell’elenco. Puoi ripristinare quelle predefinite in seguito.`,"Elimina",()=>editProfile(p=>{
+        if(plan.builtin){
+          if(!Array.isArray(p.removedPlans))p.removedPlans=[];
+          if(!p.removedPlans.includes(plan.id))p.removedPlans.push(plan.id);
+        }else p.customPlans=arr(p.customPlans).filter(x=>x.id!==plan.id);
+      }));
+    });
+    const restorePlans=$("#btnRestoreWorkoutPlans");
+    if(restorePlans)restorePlans.onclick=()=>editProfile(p=>{p.removedPlans=[];});
     bindHold(v);
   }
 }
