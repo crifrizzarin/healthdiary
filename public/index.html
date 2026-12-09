@@ -1906,7 +1906,7 @@ function archiveWorkout(dayId,includeUnticked){
     d.sessions.push(session);
     d.train="yes";
   }else if(!d.sessions.length){
-    d.train=w.prevTrain||"";
+    d.train="";
   }
   d.workout=null;
   return session;
@@ -1923,7 +1923,7 @@ function closeActiveWorkout(reason){
 const RELAY="https://ntfy.sh/";
 const SYNC_KEY="diario_sync_v2";
 const INVITE_TTL=6*3600e3;
-const NET={lastId:"",lastTime:0,lastContact:0,lastRelayAt:0,lastRelayStateAt:0,seen:[],dead:[],left:[],invites:[],outbox:{}};
+const NET={lastId:"",lastTime:0,lastContact:0,lastRelayAt:0,lastRelayStateAt:0,syncClock:0,seen:[],dead:[],left:[],invites:[],outbox:{}};
 let lastEs=0,lastPoll=0,peerReady=false,pollTimer=null,pollBusy=false,pollBackoff=0;
 let es=null,esTimer=null,esDelay=5000,esCode="";
 let myPeer=null,peerTimer=null;
@@ -1943,6 +1943,7 @@ function loadNet(){
     NET.lastContact=num(raw.lastContact);
     NET.lastRelayAt=num(raw.lastRelayAt);
     NET.lastRelayStateAt=num(raw.lastRelayStateAt);
+    NET.syncClock=num(raw.syncClock);
     NET.seen=arr(raw.seen).slice(-120);
     NET.dead=arr(raw.dead).slice(-40);
     NET.left=arr(raw.left).slice(-40);
@@ -1952,7 +1953,13 @@ function loadNet(){
   }catch(e){}
 }
 function stamp(prev){
-  return Math.max(Date.now(),num(prev)+1);
+  NET.syncClock=Math.max(Date.now(),num(NET.syncClock),num(prev))+1;
+  saveNet();
+  return NET.syncClock;
+}
+function syncVersionWins(remoteVersion,localVersion,remoteBy,localBy,fallbackBy){
+  const rv=num(remoteVersion),lv=num(localVersion);
+  return rv>lv||(rv===lv&&rv>0&&String(remoteBy||fallbackBy||"")>String(localBy||""));
 }
 const openConn=code=>{
   const c=conns.get(code);
@@ -1978,7 +1985,7 @@ function snapshot(w){
     nv:w.nv,
     ex:w.ex.map(e=>({
       id:e.id,name:e.name,note:e.note,o:e.o,del:e.del,dv:e.dv,
-      sets:e.sets.map(s=>s.unlinked?{u:1}:{w:s.w,r:s.r,t:s.t,vw:s.vw,vr:s.vr,done:s.done,vd:s.vd,del:s.del,dv:s.dv,wBy:s.wBy,rBy:s.rBy})
+      sets:e.sets.map(s=>s.unlinked?{u:1}:{w:s.w,r:s.r,t:s.t,vw:s.vw,vr:s.vr,done:s.done,vd:s.vd,doneBy:s.doneBy,del:s.del,dv:s.dv,wBy:s.wBy,rBy:s.rBy})
     }))
   };
 }
@@ -2009,6 +2016,12 @@ function mergeMembers(w,list){
 function mergeSnapshot(w,snap,fromCode){
   if(!snap||typeof snap!=="object")return false;
   let changed=false;
+  let observedClock=Math.max(num(snap.nv),num(NET.syncClock));
+  for(const re of arr(snap.ex)){
+    observedClock=Math.max(observedClock,num(re?.dv));
+    for(const rs of arr(re?.sets))observedClock=Math.max(observedClock,num(rs?.vw),num(rs?.vr),num(rs?.vd),num(rs?.dv));
+  }
+  if(observedClock>num(NET.syncClock)){NET.syncClock=observedClock;saveNet();}
   if(num(snap.nv)>w.nv&&snap.n){w.name=String(snap.n);w.nv=num(snap.nv);changed=true;}
   for(const re of arr(snap.ex)){
     if(!re||!re.id)continue;
@@ -2031,17 +2044,19 @@ function mergeSnapshot(w,snap,fromCode){
       if(num(rs.dv)>ls.dv){
         ls.dv=num(rs.dv);ls.del=!!rs.del;if(ls.del)ls.hide=true;changed=true;
       }
-      if(num(rs.vw)>ls.vw){
+      if(syncVersionWins(rs.vw,ls.vw,rs.wBy,ls.wBy,fromCode)){
         const nextW=num(rs.w);
         if(ls.done&&ls.w!==nextW){ls.done=false;toast(`${broName(fromCode)} ha aggiornato il peso su ${le.name}`);}
         ls.w=nextW;ls.vw=num(rs.vw);ls.wBy=String(rs.wBy||fromCode||"");changed=true;
       }
-      if(num(rs.vr)>ls.vr){
+      if(syncVersionWins(rs.vr,ls.vr,rs.rBy,ls.rBy,fromCode)){
         const nextR=num(rs.r),nextT=num(rs.t);
         if(ls.done&&(ls.r!==nextR||ls.t!==nextT)){ls.done=false;toast(`${broName(fromCode)} ha aggiornato le rip su ${le.name}`);}
         ls.r=nextR;ls.t=nextT;ls.vr=num(rs.vr);ls.rBy=String(rs.rBy||fromCode||"");changed=true;
       }
-      if(num(rs.vd)>ls.vd){ls.done=!!rs.done;ls.vd=num(rs.vd);changed=true;}
+      if(syncVersionWins(rs.vd,ls.vd,rs.doneBy,ls.doneBy,fromCode)){
+        ls.done=!!rs.done;ls.vd=num(rs.vd);ls.doneBy=String(rs.doneBy||fromCode||"");changed=true;
+      }
     }
   }
   w.ex.sort((a,b)=>a.o-b.o);
@@ -2482,7 +2497,7 @@ function cleanSet(s){
     w:num(s.w),r:num(s.r),t:num(s.t),
     stype:["N","W","D","F"].includes(s.stype)?s.stype:"N",
     rpe:num(s.rpe),
-    done:!!s.done,vd:num(s.vd),unlinked:!!s.unlinked,
+    done:!!s.done,vd:num(s.vd),doneBy:String(s.doneBy||""),unlinked:!!s.unlinked,
     vw:num(s.vw),vr:num(s.vr),del:!!s.del,dv:num(s.dv),hide:!!s.hide,
     wBy:String(s.wBy||""),rBy:String(s.rBy||"")
   };
@@ -4420,7 +4435,7 @@ function openFinish(){
         const d=S.days[now.id];
         if(now.w.orig)d.sessions.push(now.w.orig);
         d.workout=null;
-        if(!d.sessions.length)d.train=now.w.prevTrain;
+        if(!d.sessions.length)d.train=now.w.orig?now.w.prevTrain:"";
       }
       stopRest();
       flush();
@@ -5106,6 +5121,7 @@ function bindAllena(v){
       }
       f.s.done=!f.s.done;
       f.s.vd=stamp(f.s.vd);
+      f.s.doneBy=myCode;
       touch();render();
       if(!f.s.unlinked)publishSoon();
       if(f.s.done)startRest(90);
