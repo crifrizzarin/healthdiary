@@ -7,8 +7,3 @@ self.addEventListener("notificationclick",e=>{
     return open?open.focus():self.clients.openWindow(self.registration.scope);
   }));
 });
-self.addEventListener("push",e=>{
-  let d={};
-  try{d=e.data.json();}catch(_){}
-  e.waitUntil(self.registration.showNotification(d.title||"Diario Salute",{body:d.body||"",tag:d.tag,icon:"icona.png"}));
-});
