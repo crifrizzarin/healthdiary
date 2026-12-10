@@ -1534,7 +1534,7 @@ function flush(){
     saveFailed=false;
   }catch(e){saveFailed=true;}
   scheduleCloudPush();
-  if(S.ready)showStatus();
+  if(S.ready){showStatus();queuePush();}
 }
 function touch(){
   showStatus("Salvataggio…");
@@ -1555,6 +1555,13 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{el.hidden=true;},3200);
 }
+let routineSwReady=null;
+function registerRoutineServiceWorker(){
+  if(!("serviceWorker" in navigator)||location.protocol!=="https:")return Promise.resolve(null);
+  return navigator.serviceWorker.register(new URL("./routine-sw.js",location.href).toString())
+    .then(()=>navigator.serviceWorker.ready)
+    .catch(()=>null);
+}
 async function requestNotifyPerm(){
   try{
     if(!("Notification" in window))return "unsupported";
@@ -1565,11 +1572,16 @@ async function requestNotifyPerm(){
 function notifyUser(title,body){
   beep();
   toast(body);
-  try{
-    if("Notification" in window&&Notification.permission==="granted"){
-      new Notification(title,{body});
-    }
-  }catch(e){}
+  if("Notification" in window&&Notification.permission==="granted"){
+    const show=async()=>{
+      try{
+        const reg=await(routineSwReady||navigator.serviceWorker?.ready);
+        if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag:title.includes("Routine")?"routine-reminder":"daily-reminder"});return;}
+      }catch(e){}
+      try{new Notification(title,{body});}catch(e){}
+    };
+    show();
+  }
 }
 let audioCtx=null;
 function beep(){
@@ -1712,7 +1724,7 @@ function targets(id){
     const bmr=10*w+6.25*h-5*age+(isFemale?-161:5);
     tdee=Math.round(bmr*act);
   }
-  const goal=p.goal||"maintain";
+  const goal=p.goal||"diet";
   let kcal=tdee,pMult=1.6,fMult=0.8,steps=8000;
   if(age<19){
     // Do not automatically prescribe a calorie deficit or surplus during growth.
@@ -1724,8 +1736,9 @@ function targets(id){
   const prot=p.p>0?p.p:age<19?Math.round(kcal*0.20/4):Math.round(w*pMult);
   const fat=p.f>0?p.f:age<19?Math.round(kcal*0.30/9):Math.round(w*fMult);
   const carb=p.c>0?p.c:age<19?Math.round(kcal*0.50/4):Math.max(40,Math.round((kcal-prot*4-fat*9)/4));
-  const baseWater=Math.round(w*(p.sex==="f"?31:35)/50)*50;
-  const water=baseWater+(d.train==="yes"?500:0);
+  // Indicative drink-fluid reminder by age/sex; food also contributes water.
+  const baseWater=age<14?(isFemale?1400:1600):age<19?(isFemale?1600:1800):(isFemale?1900:2300);
+  const water=baseWater+(d.train==="yes"?300:0);
   const baseSleep=baseSleepOf(id);
   const prevBalance=cumulativeSleepDebt(addDays(id,-1));
   const prevDebt=prevBalance<0?Math.abs(prevBalance):0;
@@ -1754,35 +1767,25 @@ function creatineStreak(){
 }
 
 function advice(){
-  const g=S.profile.goal||"maintain",age=S.profile.age>0?S.profile.age:18;
-  if(age<19)return{
-    badge:"Equilibrio e crescita",
-    title:"Target orientativo di mantenimento",
-    text:"Durante la crescita il diario non applica automaticamente deficit o surplus per cut e bulk. I fabbisogni sono stime: per obiettivi di peso o alimentazione, parlane con un genitore e un professionista della salute.",
-    ex:["Full body","Push up","Rematore manubrio","Affondi con manubri"]
-  };
+  const g=S.profile.goal||"diet",minor=(S.profile.age>0?S.profile.age:18)<19;
   if(g==="cut")return{
-    badge:"Cut · Definizione",
-    title:"Deficit calorico controllato + Proteine alte",
-    text:"Mantieni i carichi pesanti sui multiarticolari per preservare il muscolo, punta a 10.000 passi al giorno e aggiungi 20–30 min di cardio leggero a fine seduta.",
+    badge:"Cut",title:"Cut",
+    text:"Allena la forza con tecnica pulita sui multiarticolari e aggiungi un po' di cardio leggero o una camminata.",
     ex:["Squat","Panca piana bilanciere","Lat machine","Camminata in salita"]
   };
   if(g==="recomp")return{
-    badge:"Ricomposizione",
-    title:"Perdi grasso e costruisci muscolo insieme",
-    text:"Resta vicino alle calorie di mantenimento con ~2 g/kg di proteine e concentra l'allenamento sulla progressione di carico o ripetizioni.",
+    badge:"Ricomposizione",title:"Ricomposizione",
+    text:"Punta ad aumentare piano ripetizioni o carico, mantenendo la tecnica.",
     ex:["Stacco rumeno","Panca inclinata manubri","Trazioni","Hip thrust"]
   };
   if(g==="bulk")return{
-    badge:"Bulk · Massa",
-    title:"Surplus calorico pulito + Progressione",
-    text:"Sfrutta l'energia extra per aumentare progressivamente i carichi settimanali su 3–4 sedute di forza/ipertrofia, mantenendo 7.500 passi per la salute cardiovascolare.",
+    badge:"Bulk",title:"Bulk",
+    text:minor?"3-4 sedute di forza a settimana, aumentando i carichi gradualmente e curando la tecnica.":"Sfrutta l'energia extra per aumentare progressivamente i carichi su 3-4 sedute a settimana.",
     ex:["Squat","Panca piana bilanciere","Rematore bilanciere","Military press"]
   };
   return{
-    badge:"Mantenimento",
-    title:"Equilibrio, forza e continuità",
-    text:"Alterna 3 sedute complete con pesi o corpo libero a 8.000 passi quotidiani per mantenere energia, composizione corporea e forma fisica costante.",
+    badge:"Dieta",title:"Dieta",
+    text:"Allenamento completo e regolare: gambe, spinta, tirata e un po' di movimento ogni giorno.",
     ex:["Full body","Push up","Rematore manubrio","Affondi con manubri"]
   };
 }
@@ -2707,7 +2710,7 @@ function cleanProfile(p){
     goalWeight:num(p.goalWeight),
     sleepTarget:rawSleepT>0?Math.min(16,Math.max(3,Math.round(rawSleepT*2)/2)):0,
     act:[1.2,1.375,1.55,1.725].includes(+p.act)?+p.act:1.55,
-    goal:["cut","recomp","maintain","bulk"].includes(p.goal)?p.goal:"maintain",
+    goal:["cut","recomp","diet","bulk"].includes(p.goal)?p.goal:p.goal==="maintain"?"diet":"diet",
     kcal:num(p.kcal),
     p:num(p.p),
     c:num(p.c),
@@ -2726,6 +2729,8 @@ function cleanProfile(p){
       loggedIn:!!p.localAccount.loggedIn
     }:null,
     remindOn:!!p.remindOn,
+    pushOn:!!p.pushOn,
+    pushTopic:/^diario-rt-[a-z0-9]{24}$/.test(String(p.pushTopic||""))?p.pushTopic:"",
     remindTime:String(p.remindTime||"20:30"),
     theme:["auto","light","dark"].includes(p.theme)?p.theme:"auto",
     routines:arr(p.routines).map(cleanRoutine),
@@ -2931,7 +2936,7 @@ function renderAuthGate(){
             <select id="agGoal">
               <option value="cut" ${p.goal==="cut"?"selected":""}>Cut (Definizione / Perdere grasso)</option>
               <option value="recomp" ${p.goal==="recomp"?"selected":""}>Ricomposizione corporea</option>
-              <option value="maintain" ${p.goal==="maintain"?"selected":""}>Mantenimento</option>
+              <option value="diet" ${!p.goal||p.goal==="diet"||p.goal==="maintain"?"selected":""}>Dieta</option>
               <option value="bulk" ${p.goal==="bulk"?"selected":""}>Bulk (Aumentare massa)</option>
             </select>
           </label>
@@ -2948,7 +2953,7 @@ function renderAuthGate(){
         const height=num(gate.querySelector("#agHeight").value);
         const weight=num(gate.querySelector("#agWeight").value);
         const act=+gate.querySelector("#agAct").value||1.55;
-        const goal=gate.querySelector("#agGoal").value||"maintain";
+        const goal=gate.querySelector("#agGoal").value||"diet";
         const errBox=gate.querySelector("#agProfErr");
         errBox.hidden=true;
 
@@ -3243,6 +3248,7 @@ function subscribeCloudUser(user){
         const keepCfg=S.profile.cloudCfg;
         const keepAcc=S.profile.localAccount;
         if(parsed.profile)S.profile=cleanProfile({...parsed.profile,cloudCfg:keepCfg,localAccount:keepAcc||parsed.profile.localAccount});
+        queuePush();
         if(parsed.days)S.days=readDays(parsed.days);
         migrateWorkouts();
         localStorage.setItem(STORE_KEY,JSON.stringify({days:S.days,profile:S.profile}));
@@ -3335,7 +3341,7 @@ async function analyzeFoodWithFirebaseAI(imgPart){
 
 function dietCoachSignature(id){
   const d=day(id),t=targets(id),tot=totals(id);
-  return JSON.stringify({id,goal:S.profile.goal||"maintain",age:S.profile.age||18,kcal:t.kcal,p:t.p,c:t.c,f:t.f,tot,items:d.items.map(x=>[x.name,x.g,x.meal])});
+  return JSON.stringify({id,goal:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",age:S.profile.age||18,kcal:t.kcal,p:t.p,c:t.c,f:t.f,tot,items:d.items.map(x=>[x.name,x.g,x.meal])});
 }
 
 async function generateDietCoachAdvice(id,prefs=""){
@@ -3345,32 +3351,45 @@ async function generateDietCoachAdvice(id,prefs=""){
   const foods=d.items.map(x=>`${x.meal}: ${x.name}${x.g>0?` (${x.g} g)`:""}`).join("; ")||"nessun alimento registrato oggi";
   const context=under19?{
     fascia_eta:"minore di 19 anni",
+    programma:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",
+    allenamento_oggi:d.train,
     alimenti_registrati:foods,
-    preferenze_o_allergie:prefs||"non specificate",
-    obiettivo:"equilibrio, varietà e crescita; non fornire piani per dimagrire, bulk/cut o conteggi calorici/macronutrienti"
+    preferenze_o_allergie:prefs||"non specificate"
   }:{
     fascia_eta:"adulto",
-    obiettivo:S.profile.goal||"maintain",
+    programma:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",
     target_giornaliero:{kcal:t.kcal,proteine_g:t.p,carboidrati_g:t.c,grassi_g:t.f},
     consumato_finora:{kcal:tot.kcal,proteine_g:tot.p,carboidrati_g:tot.c,grassi_g:tot.f},
     alimenti_registrati:foods,
     preferenze_o_allergie:prefs||"non specificate"
   };
-  const prompt=`Sei un assistente per educazione alimentare generale. Usa solo il contesto JSON fornito e rispondi in italiano, in modo breve, pratico, non giudicante e non medico. Le registrazioni possono essere incomplete: non dire che una persona ha saltato un pasto o "sbagliato" se i dati non lo dimostrano. Non diagnosticare, non consigliare integratori o restrizioni estreme, e rispetta allergie/preferenze. Per minori non parlare di dimagrimento, cut, bulk, peso o calorie: suggerisci pasti equilibrati e vari, e invita a parlarne con un genitore e un professionista se l'obiettivo riguarda il peso. Per adulti, adatta le idee all'obiettivo e ai valori già calcolati senza proporre un nuovo target calorico. Fornisci esclusivamente JSON valido con questa forma: {"summary":"...","observations":["..."],"nextMeal":"...","mealIdeas":["...","..."]}. Se il registro è vuoto, offri idee flessibili invece di giudicare. Contesto: ${JSON.stringify(context)}`;
+  const goal=S.profile.goal==="maintain"?"diet":S.profile.goal||"diet";
+  const goalRules=under19?{
+    cut:"Programma CUT: orienta le scelte su proteine a ogni pasto, verdura, frutta e cereali integrali, meno bibite zuccherate, fritti e snack confezionati. Porzioni piene, nessun pasto saltato, nessun deficit calorico.",
+    bulk:"Programma BULK: proteine e carboidrati a ogni pasto, uno spuntino in più, cibo sostanzioso intorno all'allenamento.",
+    diet:"Programma DIETA: varietà tra i pasti, verdura e frutta ogni giorno, proteine e carboidrati, orari regolari.",
+    recomp:"Programma RICOMPOSIZIONE: proteine a ogni pasto, carboidrati intorno all'allenamento, cibo vario e sufficiente."
+  }:{
+    cut:"Programma CUT: pasti sazianti e ricchi di proteine, coerenti con i target.",
+    bulk:"Programma BULK: pasti sostanziosi con proteine e carboidrati per raggiungere i target.",
+    diet:"Programma DIETA: giornata varia e pratica intorno ai target.",
+    recomp:"Programma RICOMPOSIZIONE: proteine alte e target rispettati."
+  };
+  const prompt=`Sei il mio coach alimentare. Parlami in italiano dando del tu, in modo diretto e breve. ${goalRules[goal]||goalRules.diet} Parla dei cibi che ho davvero registrato oggi, chiamandoli per nome: cosa va bene per il mio programma e cosa cambierei. Poi dimmi cosa mangiare al prossimo pasto. Non scrivere premesse, avvertenze, commenti su quanto è completo il diario, né formule come "ti propongo di equilibrare". Se non c'è nessun cibo registrato, chiedimi in una frase cosa ho mangiato e suggerisci un pasto adatto al programma. Rispetta preferenze e allergie. ${under19?"Ho meno di 19 anni: non indicare calorie, grammi di macronutrienti o variazioni di peso e non suggerire restrizioni.":"Non cambiare i target e non suggerire restrizioni estreme."} Non consigliare integratori e non fare diagnosi. Restituisci solo JSON valido: {"summary":"2-3 frasi su quello che ho mangiato rispetto al programma","nextMeal":"cosa mangiare adesso","mealIdeas":["alternativa 1","alternativa 2"]}. Contesto: ${JSON.stringify(context)}`;
   const models=["gemini-3.5-flash-lite","gemini-3.8-flash"];
   let lastErr=null;
   for(const modelName of models){
     let timer;
     try{
-      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:modelName,generationConfig:{responseMimeType:"application/json",maxOutputTokens:700}});
+      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:modelName,generationConfig:{responseMimeType:"application/json",maxOutputTokens:4096}});
       const result=await Promise.race([model.generateContent(prompt),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("I consigli AI stanno impiegando troppo. Riprova tra poco.")),30000);})]);
       const raw=result.response.text()||"{}";
       const parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""));
+      if(!parsed.summary)throw new Error("Risposta non valida dal coach. Riprova.");
       return{
-        summary:String(parsed.summary||"Ecco alcuni suggerimenti generali."),
-        observations:Array.isArray(parsed.observations)?parsed.observations.map(String).slice(0,4):[],
-        nextMeal:String(parsed.nextMeal||"Scegli un pasto completo che ti piaccia."),
-        mealIdeas:Array.isArray(parsed.mealIdeas)?parsed.mealIdeas.map(String).slice(0,4):[]
+        summary:String(parsed.summary),
+        nextMeal:String(parsed.nextMeal||""),
+        mealIdeas:Array.isArray(parsed.mealIdeas)?parsed.mealIdeas.map(String).slice(0,3):[]
       };
     }catch(err){
       lastErr=err;
@@ -4436,6 +4455,7 @@ function openRoutineTaskEditor(existing){
       const cleanUrl=videoUrl.trim();
       const saveBtn=bd.querySelector("#rtSave");
       saveBtn.disabled=true;saveBtn.textContent="Salvataggio…";
+      if(remind)await requestNotifyPerm();
       let videoSaved=true;
       if(pendingBlob&&videoFileId){
         try{
@@ -4620,35 +4640,31 @@ function renderWeekBar(){
 }
 
 function renderDietCoachCard(id,t,tot){
-  const age=S.profile.age>0?S.profile.age:18,under19=age<19;
-  const goal=S.profile.goal||"maintain";
-  const goalLabels={cut:"Cut",recomp:"Ricomposizione",maintain:"Mantenimento",bulk:"Bulk"};
+  const goal=S.profile.goal==="maintain"?"diet":S.profile.goal||"diet";
+  const goalLabels={cut:"Cut",recomp:"Ricomposizione",diet:"Dieta",bulk:"Bulk"};
   const signature=dietCoachSignature(id);
   const result=dietCoach.result&&dietCoach.result.signature===signature?dietCoach.result:null;
   const resultHtml=result?`<div class="subcard stack" aria-live="polite" style="gap:8px">
     <b>${esc(result.summary)}</b>
-    ${result.observations.length?`<ul class="xs" style="margin:0;padding-left:18px">${result.observations.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-    <div><span class="xs muted">Prossimo passo</span><div>${esc(result.nextMeal)}</div></div>
-    ${result.mealIdeas.length?`<div><span class="xs muted">Idee flessibili</span><ul class="xs" style="margin:4px 0 0;padding-left:18px">${result.mealIdeas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    ${result.nextMeal?`<div><span class="xs muted">Prossimo pasto</span><div>${esc(result.nextMeal)}</div></div>`:""}
+    ${result.mealIdeas.length?`<div><span class="xs muted">In alternativa</span><ul class="xs" style="margin:4px 0 0;padding-left:18px">${result.mealIdeas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
   </div>`:"";
   return`<section class="panel stack" id="dietCoachCard">
-    <div class="row between"><div><h3>Coach alimentare AI</h3><span class="xs muted">Consigli basati sui pasti registrati oggi</span></div><span class="tag">${esc(under19?"Equilibrio e crescita":goalLabels[goal]||"Mantenimento")}</span></div>
-    ${under19?`<p class="xs muted">Ti propone idee equilibrate senza prescrivere cut, bulk o restrizioni. Per cambiare alimentazione o peso, coinvolgi un genitore e un professionista.</p>`:`<label class="field">Obiettivo
+    <div class="row between"><div><h3>Coach alimentare AI</h3></div><span class="tag">${esc(goalLabels[goal]||"Dieta")}</span></div>
+    <label class="field">Programma
       <select id="dietCoachGoal">
         <option value="cut" ${goal==="cut"?"selected":""}>Cut</option>
         <option value="recomp" ${goal==="recomp"?"selected":""}>Ricomposizione</option>
-        <option value="maintain" ${goal==="maintain"?"selected":""}>Mantenimento</option>
+        <option value="diet" ${goal==="diet"?"selected":""}>Dieta</option>
         <option value="bulk" ${goal==="bulk"?"selected":""}>Bulk</option>
       </select>
-    </label>`}
+    </label>
     <label class="field">Preferenze o alimenti da evitare
       <input id="dietCoachPrefs" maxlength="240" placeholder="Facoltativo: vegetariano, allergie…" value="${esc(dietCoachPrefs)}">
     </label>
-    <p class="xs muted">Il registro può essere incompleto: l’AI non considera automaticamente mancato ciò che non hai inserito.</p>
-    <button type="button" class="pri block" id="btnDietCoach" ${dietCoach.busy?"disabled":""}>${dietCoach.busy?"Preparo i consigli…":"Dammi idee per i prossimi pasti"}</button>
+    <button type="button" class="pri block" id="btnDietCoach" ${dietCoach.busy?"disabled":""}>${dietCoach.busy?"Preparo i consigli…":"Consigliami"}</button>
     ${dietCoach.error?`<div class="note" role="alert">${esc(dietCoach.error)}</div>`:""}
     ${resultHtml}
-    <span class="xs muted">Suggerimenti generali, non una dieta clinica. I pasti registrati e le preferenze vengono inviati a Firebase AI Logic solo quando tocchi il pulsante.</span>
   </section>`;
 }
 
@@ -4701,7 +4717,7 @@ function viewOggi(){
 
   <section class="water-panel stack">
     <div class="row between">
-      <div><h3>Idratazione</h3><span class="xs muted">Target calcolato sul tuo peso: ${fmt(t.water)} ml</span></div>
+      <div><h3>Idratazione</h3><span class="xs muted">Obiettivo: ${fmt(t.water)} ml</span></div>
       <b class="kcal" style="color:var(--water)">${fmt(d.water)} ml</b>
     </div>
     <div class="bar"><i style="width:${wPct}%;background:var(--water)"></i></div>
@@ -5666,7 +5682,7 @@ function viewProfilo(){
       <select id="pGoal">
         <option value="cut" ${p.goal==="cut"?"selected":""}>Cut (Definizione / Perdere grasso)</option>
         <option value="recomp" ${p.goal==="recomp"?"selected":""}>Ricomposizione corporea</option>
-        <option value="maintain" ${p.goal==="maintain"?"selected":""}>Mantenimento</option>
+        <option value="diet" ${!p.goal||p.goal==="diet"||p.goal==="maintain"?"selected":""}>Dieta</option>
         <option value="bulk" ${p.goal==="bulk"?"selected":""}>Bulk (Aumentare massa)</option>
       </select>
     </label>
@@ -5709,7 +5725,22 @@ function viewProfilo(){
       <label class="field">Orario sveglia<input id="pRemTime" type="time" value="${esc(p.remindTime)}"></label>
       <div class="field"><span>Test rapido</span><button type="button" id="btnTestAlarm">Prova sveglia ora</button></div>
     </div>
-    <button type="button" class="soft block" id="btnDownloadIcs">Aggiungi sveglia al Calendario (.ics)</button>
+    <div class="subcard stack" style="gap:8px">
+      <div class="row between"><span>Notifiche con l'app aperta</span>
+        <button type="button" class="small soft" id="btnNotifPerm">${("Notification" in window&&Notification.permission==="granted")?"Attive ✓":"Attiva"}</button>
+      </div>
+      <label class="row between"><span>Notifiche con l'app chiusa</span><input type="checkbox" id="pPushOn" ${p.pushOn?"checked":""}></label>
+      ${p.pushOn&&p.pushTopic?`
+        <span class="xs">1. Installa l'app gratuita <b>ntfy</b> dal Play Store o App Store.<br>2. In ntfy tocca <b>+</b> e iscriviti a questo nome:</span>
+        <button type="button" class="soft block" id="btnCopyTopic" style="word-break:break-all">${esc(p.pushTopic)} · Copia</button>
+        <span class="xs">3. Premi Prova, chiudi tutto e aspetta 20 secondi.</span>
+        <button type="button" class="pri block" id="btnTestPush">Prova ad app chiusa</button>
+        <span class="xs muted" id="pushStatus">${esc(pushStatusText())}</span>
+        <span class="xs muted">I nomi delle routine passano dal server ntfy.sh. Non condividere il nome qui sopra. Apri il diario almeno ogni 3 giorni.</span>
+      `:""}
+    </div>
+    <span class="xs muted">In alternativa: le sveglie nel Calendario del telefono.</span>
+    <button type="button" class="soft block" id="btnDownloadIcs">Scarica sveglie giornaliere e routine (.ics)</button>
   </section>
 
   <section class="panel stack">
@@ -5733,6 +5764,7 @@ function viewProfilo(){
 
   <section class="panel stack">
     <h3>Backup, Tema & Reset</h3>
+    <span class="xs muted">Versione app: 10 dicembre 2026</span>
     <label class="field">Tema interfaccia
       <select id="pTheme">
         <option value="auto" ${p.theme==="auto"?"selected":""}>Automatico (Sistema)</option>
@@ -6039,6 +6071,23 @@ function bindViewEvents(){
       }
       editProfile(p=>{p.remindOn=e.target.checked;});
     };
+    $("#btnNotifPerm").onclick=async()=>{
+      const permission=await requestNotifyPerm();
+      if(permission==="granted")notifyUser("Diario Salute","Notifiche attive");
+      else toast(permission==="denied"?"Notifiche bloccate: abilitale nelle impostazioni del browser.":"Qui il browser non le supporta: su iPhone aggiungi prima il sito alla schermata Home.");
+      render();
+    };
+    $("#pPushOn").onchange=e=>{
+      editProfile(p=>{p.pushOn=e.target.checked;if(p.pushOn&&!p.pushTopic)p.pushTopic=makePushTopic();});
+      syncPush();
+    };
+    const copyT=$("#btnCopyTopic");
+    if(copyT)copyT.onclick=()=>{copyText(S.profile.pushTopic);toast("Copiato: incollalo in ntfy");};
+    const testP=$("#btnTestPush");
+    if(testP)testP.onclick=async()=>{
+      const ok=await publishPush(S.profile.pushTopic,"test-"+Date.now(),"Prova riuscita: le notifiche arrivano.",Math.floor(Date.now()/1000)+15);
+      toast(ok?"Inviata: chiudi l'app, arriva tra circa 15 secondi.":"Invio non riuscito: controlla la connessione e riprova.");
+    };
     bindInp("#pRemTime",e=>editProfile(p=>{p.remindTime=e.value||"20:30";}));
     $("#btnTestAlarm").onclick=async()=>{
       const permission=await requestNotifyPerm();
@@ -6052,11 +6101,39 @@ function bindViewEvents(){
       setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     };
     $("#btnDownloadIcs").onclick=()=>{
-      const[hh,mm]=(S.profile.remindTime||"20:30").split(":");
-      const dt=today().replace(/-/g,"")+"T"+hh+mm+"00";
       const stampNow=new Date().toISOString().replace(/[-:]|\.\d{3}/g,"");
-      const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Diario Salute//IT\r\nBEGIN:VEVENT\r\nUID:diario-salute-promemoria@local\r\nDTSTAMP:${stampNow}\r\nDTSTART:${dt}\r\nRRULE:FREQ=DAILY\r\nSUMMARY:Diario Salute - Registra pasti e allenamento\r\nBEGIN:VALARM\r\nTRIGGER:-PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:Promemoria Diario Salute\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+      const escIcs=value=>String(value||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+      const timeToIcs=value=>{const[h,m]=(value||"09:00").split(":");return`${h}${m}00`;};
+      const dateToIcs=value=>value.replace(/-/g,"");
+      const nowDate=today(),nowTime=new Date().toTimeString().slice(0,5);
+      const event=(uid,date,time,rule,title)=>`BEGIN:VEVENT\r\nUID:${escIcs(uid)}@diario-salute.local\r\nDTSTAMP:${stampNow}\r\nDTSTART:${dateToIcs(date)}T${timeToIcs(time)}\r\nRRULE:${rule}\r\nSUMMARY:${escIcs(title)}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${escIcs(title)}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+      let events=event("promemoria-giornaliero",nowDate,(S.profile.remindTime||"20:30"),"FREQ=DAILY","Diario Salute - Registra pasti e allenamento");
+      const dayCodes=["MO","TU","WE","TH","FR","SA","SU"];
+      for(const r of arr(S.profile.routines).filter(x=>x.remind&&x.id)){
+        const freq=["daily","weekly","monthly","interval"].includes(r.freq)?r.freq:"daily";
+        const time=r.time||"09:00",interval=Math.max(1,Math.min(365,Math.round(num(r.intervalDays)||2)));
+        let start=nowDate,rule="FREQ=DAILY";
+        if(freq==="weekly"){
+          const dow=Math.max(0,Math.min(6,Math.round(num(r.dow)||0)));
+          rule=`FREQ=WEEKLY;BYDAY=${dayCodes[dow]}`;
+          for(let offset=0;offset<=7;offset++){const d=addDays(nowDate,offset);if((parse(d).getDay()+6)%7===dow&&(offset>0||time>nowTime)){start=d;break;}}
+        }else if(freq==="monthly"){
+          const dom=Math.max(1,Math.min(31,Math.round(num(r.dom)||1)));
+          rule=`FREQ=MONTHLY;BYMONTHDAY=${dom}`;
+          for(let offset=0;offset<=62;offset++){const d=addDays(nowDate,offset),[y,m,dayNum]=d.split("-").map(Number);if(dayNum===Math.min(dom,new Date(y,m,0).getDate())&&(offset>0||time>nowTime)){start=d;break;}}
+        }else if(freq==="interval"){
+          const anchor=r.intervalStart||nowDate,anchorDate=new Date(`${anchor}T00:00:00Z`);
+          rule=`FREQ=DAILY;INTERVAL=${interval}`;
+          for(let offset=0;offset<=interval;offset++){
+            const d=addDays(nowDate,offset),currentDate=new Date(`${d}T00:00:00Z`),elapsed=Math.round((currentDate-anchorDate)/86400000);
+            if(elapsed>=0&&elapsed%interval===0&&(offset>0||time>nowTime)){start=d;break;}
+          }
+        }else if(time<=nowTime)start=addDays(nowDate,1);
+        events+=event(`routine-${r.id}`,start,time,rule,`Routine: ${r.title||"promemoria"}`);
+      }
+      const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Diario Salute//IT\r\nCALSCALE:GREGORIAN\r\n${events}END:VCALENDAR\r\n`;
       download("promemoria-diario-salute.ics",ics,"text/calendar");
+      toast("File pronto: importalo nel Calendario per gli avvisi a sito chiuso.");
     };
     $("#pTheme").onchange=e=>editProfile(p=>{p.theme=e.target.value;});
     $("#btnExportJson").onclick=()=>download(`diario-salute-backup-${today()}.json`,JSON.stringify({days:S.days,profile:S.profile},null,2),"application/json");
@@ -6116,6 +6193,91 @@ function bindViewEvents(){
   }
 }
 
+const PUSH_KEY="diario_push_v1";
+const PUSH_WINDOW=72*3600e3-120e3;
+let pushBusy=false,pushAgain=false,pushTimer=null,pushInfo={error:false,count:0};
+function makePushTopic(){
+  const abc="abcdefghijklmnopqrstuvwxyz0123456789";
+  return"diario-rt-"+Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>abc[n%36]).join("");
+}
+function routineOccursOn(r,date){
+  const d=parse(date);
+  if(r.freq==="weekly")return(d.getDay()+6)%7===(r.dow||0);
+  if(r.freq==="monthly")return d.getDate()===Math.min(r.dom||1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate());
+  if(r.freq==="interval"){
+    const diff=Math.round((d-parse(r.intervalStart||today()))/86400000);
+    return diff>=0&&diff%Math.max(1,r.intervalDays||2)===0;
+  }
+  return true;
+}
+function plannedPushes(){
+  const out={},p=S.profile,now=Date.now();
+  if(!p.pushOn||!p.pushTopic)return out;
+  const add=(id,date,time,body)=>{
+    const[h,m]=time.split(":").map(Number),at=parse(date);
+    at.setHours(h,m,0,0);
+    const ms=at.getTime();
+    if(ms>now+15000&&ms<=now+PUSH_WINDOW)out[id+"-"+date]={topic:p.pushTopic,at:Math.floor(ms/1000),body};
+  };
+  for(let i=0;i<=3;i++){
+    const date=addDays(today(),i);
+    for(const r of arr(p.routines)){
+      if(r.remind&&routineOccursOn(r,date)&&!isRoutineDoneFor(r,date))
+        add("r-"+String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40),date,r.time,"Routine: "+r.title);
+    }
+    if(p.remindOn)add("daily",date,p.remindTime||"20:30","Registra pasti e allenamento di oggi");
+  }
+  return out;
+}
+async function publishPush(topic,seq,body,at){
+  const q=new URLSearchParams({title:"Diario Salute",delay:String(at)});
+  if(location.protocol==="https:")q.set("click",location.origin+location.pathname);
+  try{
+    const res=await fetch(`${RELAY}${topic}/${seq}?${q}`,{method:"POST",body,keepalive:true});
+    return res.ok;
+  }catch(e){return false;}
+}
+function pushStatusText(){
+  if(pushInfo.error)return"Alcuni avvisi non sono stati programmati: riprovo tra poco.";
+  if(!pushInfo.count)return"Nessun avviso in programma nei prossimi 3 giorni.";
+  return`${pushInfo.count} avvisi programmati.`;
+}
+async function syncPush(){
+  if(pushBusy){pushAgain=true;return;}
+  pushBusy=true;
+  let sent={},failed=false;
+  try{sent=obj(JSON.parse(localStorage.getItem(PUSH_KEY)||"{}"));}catch(e){}
+  const want=plannedPushes(),now=Date.now()/1000;
+  const save=()=>{try{localStorage.setItem(PUSH_KEY,JSON.stringify(sent));}catch(e){}};
+  for(const[seq,old]of Object.entries(sent)){
+    if(old.at<=now){delete sent[seq];continue;}
+    if(want[seq]&&want[seq].topic===old.topic)continue;
+    try{
+      const res=await fetch(`${RELAY}${old.topic}/${seq}`,{method:"DELETE",keepalive:true});
+      if(res.ok)delete sent[seq];else failed=true;
+    }catch(e){failed=true;}
+  }
+  for(const[seq,item]of Object.entries(want)){
+    const old=sent[seq];
+    if(old&&old.at===item.at&&old.body===item.body&&old.topic===item.topic)continue;
+    if(await publishPush(item.topic,seq,item.body,item.at))sent[seq]=item;
+    else{failed=true;break;}
+  }
+  save();
+  pushInfo={error:failed,count:Object.keys(want).filter(k=>sent[k]).length};
+  const el=$("#pushStatus");if(el)el.textContent=pushStatusText();
+  pushBusy=false;
+  if(pushAgain){pushAgain=false;queuePush();}
+}
+function queuePush(delay=1500){
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(syncPush,delay);
+}
+document.addEventListener("visibilitychange",()=>{clearTimeout(pushTimer);syncPush();});
+window.addEventListener("online",()=>queuePush());
+setInterval(syncPush,15*60*1000);
+
+let notifiedRoutines=new Set();
 let lastAlarmMin="";
 let lastRoutineNagAt=0;
 setInterval(()=>{
@@ -6128,8 +6290,10 @@ setInterval(()=>{
   }
   const routines=arr(S.profile.routines);
   const pending=routines.filter(r=>r.remind&&isRoutineDueNow(r,td,hm)&&!isRoutineDoneFor(r,td));
-  if(pending.length&&Date.now()-lastRoutineNagAt>=5*60*1000){
+  const fresh=pending.some(r=>!notifiedRoutines.has(r.id));
+  if(pending.length&&(fresh||Date.now()-lastRoutineNagAt>=5*60*1000)){
     lastRoutineNagAt=Date.now();
+    notifiedRoutines=new Set(pending.map(r=>r.id));
     const names=pending.slice(0,2).map(x=>x.title).join(", ");
     notifyUser("Diario Salute · Routine",`Routine da completare (${pending.length}): ${names}`);
     if(S.tab==="routine")render();
@@ -6139,6 +6303,7 @@ setInterval(()=>{
 window.addEventListener("pagehide",flush);
 window.addEventListener("beforeunload",flush);
 
+routineSwReady=registerRoutineServiceWorker();
 loadNet();
 loadState();
 applyTheme();
@@ -6149,6 +6314,7 @@ renderAuthGate();
 handleInviteLink();
 startNetwork();
 initCloud();
+queuePush(3000);
 if(hasUnlockedSession()&&NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
 
 const peerScript=document.createElement("script");
