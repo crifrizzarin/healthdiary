@@ -313,31 +313,9 @@ label.field input,label.field select{color:var(--ink);font-size:15px;font-weight
 :root[data-theme="dark"] .week button[aria-pressed=true]{background:linear-gradient(145deg,var(--accent),var(--accent-2));color:var(--on-accent)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .week button[aria-pressed=true]{background:linear-gradient(145deg,var(--accent),var(--accent-2));color:var(--on-accent)}}
 .week button[aria-pressed=true] small{color:inherit;opacity:.85}
-/* Pallini del calendario: 4 slot fissi (pasti, allenamento, acqua, routine), cosi' ogni giorno ha la stessa larghezza. */
-.dots{display:flex;gap:3px;height:8px;margin-top:3px;justify-content:center;align-items:center}
-.dots i{width:7px;height:7px;border-radius:50%;box-sizing:border-box;border:1.5px solid transparent;background:transparent;visibility:hidden}
-.dots i.d-food{--dc:var(--accent)}
-.dots i.d-work{--dc:var(--c)}
-.dots i.d-water{--dc:var(--water)}
-.dots i.d-routine{--dc:#8b5cf6}
-.dots i.v-on{visibility:visible;background:var(--dc);border-color:var(--dc)}
-.dots i.v-part{visibility:visible;border-color:var(--dc)}
-.dots i.v-rest{visibility:visible;border-color:var(--muted)}
-.dots i.v-skip{visibility:visible;background:var(--bad);border-color:var(--bad)}
-.week button[aria-pressed=true] .dots i.v-on,.week button[aria-pressed=true] .dots i.v-skip{background:currentColor;border-color:currentColor}
-.week button[aria-pressed=true] .dots i.v-part,.week button[aria-pressed=true] .dots i.v-rest{border-color:currentColor}
 .week button.is-today:not([aria-pressed=true]){box-shadow:inset 0 0 0 1.5px var(--accent)}
 .week button.is-today:not([aria-pressed=true]) small{color:var(--accent)}
 .week button.is-future b{opacity:.65}
-.week-legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 6px 2px;font-size:11px;color:var(--muted);font-weight:600}
-.week-legend span{display:inline-flex;align-items:center;gap:5px}
-.week-legend i{width:7px;height:7px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--dc);background:var(--dc);display:inline-block}
-.week-legend i.hollow{background:transparent}
-.week-legend i.d-food{--dc:var(--accent)}
-.week-legend i.d-work{--dc:var(--c)}
-.week-legend i.d-water{--dc:var(--water)}
-.week-legend i.d-routine{--dc:#8b5cf6}
-.week-legend i.d-skip{--dc:var(--bad)}
 
 .hero-top{display:flex;align-items:center;gap:18px}
 .ring-box{position:relative;width:116px;height:116px;flex:none}
@@ -446,6 +424,11 @@ nav div{grid-template-columns:repeat(6,minmax(0,1fr))}
 .msg p{margin:0 0 7px}.msg p:last-child{margin-bottom:0}
 .msg ul,.msg ol{margin:3px 0 8px;padding-left:20px}
 .msg li{margin:2px 0}
+.diet-det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.diet-det>summary::-webkit-details-marker{display:none}
+.msg .thinking{color:var(--muted);font-style:italic}
+.msg .thinking::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:chatdots 1.2s steps(4) infinite}
+@keyframes chatdots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .msg.typing:empty::after,.msg.typing>:last-child::after{content:"▍";opacity:.55;animation:chatblink 1s steps(2) infinite;margin-left:1px}
 @keyframes chatblink{50%{opacity:0}}
 .chat-empty{text-align:center;color:var(--muted);font-size:13.5px;padding:10px 6px}
@@ -1499,7 +1482,7 @@ function bindPasswordToggles(root){
 const STORE_KEY="diario_salute_v1";
 const S={days:{},profile:{},sel:null,tab:"oggi",range:90,exSel:null,ready:false,openHist:new Set()};
 let dietCoachPrefs="";
-let dietCoach={busy:false,result:null,error:""};
+let dietCoach={busy:false,result:null,error:"",open:false};
 let saveTimer=null,saveFailed=false;
 const cur=()=>S.sel||today();
 
@@ -1615,16 +1598,23 @@ async function requestNotifyPerm(){
     return Notification.permission;
   }catch(e){return "unsupported";}
 }
-function notifyUser(title,body){
+/* true se gli avvisi con l'app chiusa sono attivi (server personale collegato o ntfy): in quel caso la notifica di sistema
+   la manda gia' il server, e se la mostrasse anche l'app aperta arriverebbe doppia. */
+function pushIsActive(){
+  const p=S.profile,cfg=pushSrvCfg();
+  if(!p.pushOn)return false;
+  return cfg.mode==="server"?(cfg.registered&&!!cfg.url&&!!cfg.token):!!p.pushTopic;
+}
+function notifyUser(title,body,tag){
   beep();
-  toast(body);
-  if("Notification" in window&&Notification.permission==="granted"){
+  toast(title&&body?title+": "+body:(body||title));
+  if(!pushIsActive()&&"Notification" in window&&Notification.permission==="granted"){
     const show=async()=>{
       try{
         const reg=await(routineSwReady||navigator.serviceWorker?.ready);
-        if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag:title.includes("Routine")?"routine-reminder":"daily-reminder"});return;}
+        if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag:tag||"diario-local"});return;}
       }catch(e){}
-      try{new Notification(title,{body});}catch(e){}
+      try{new Notification(title,{body,tag:tag||"diario-local"});}catch(e){}
     };
     show();
   }
@@ -3462,12 +3452,12 @@ async function generateDietCoachAdvice(id,prefs=""){
     recomp:"Programma RICOMPOSIZIONE: proteine alte e target rispettati."
   };
   const prompt=`Sei il mio coach alimentare. Parlami in italiano dando del tu, in modo diretto e breve. ${goalRules[goal]||goalRules.diet} Parla dei cibi che ho davvero registrato oggi, chiamandoli per nome: cosa va bene per il mio programma e cosa cambierei. Poi dimmi cosa mangiare al prossimo pasto. Non scrivere premesse, avvertenze, commenti su quanto è completo il diario, né formule come "ti propongo di equilibrare". Se non c'è nessun cibo registrato, chiedimi in una frase cosa ho mangiato e suggerisci un pasto adatto al programma. Rispetta preferenze e allergie. ${under19?"Ho meno di 19 anni: non indicare calorie, grammi di macronutrienti o variazioni di peso e non suggerire restrizioni.":"Non cambiare i target e non suggerire restrizioni estreme."} Non consigliare integratori e non fare diagnosi. Restituisci solo JSON valido: {"summary":"2-3 frasi su quello che ho mangiato rispetto al programma","nextMeal":"cosa mangiare adesso","mealIdeas":["alternativa 1","alternativa 2"]}. Contesto: ${JSON.stringify(context)}`;
-  const models=["gemini-3.5-flash-lite","gemini-3.8-flash"];
+  const models=["gemini-3.5-flash-lite","gemini-3.5-flash"];
   let lastErr=null;
   for(const modelName of models){
     let timer;
     try{
-      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:modelName,generationConfig:{responseMimeType:"application/json",maxOutputTokens:4096}});
+      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:modelName,generationConfig:aiGenConfig(modelName,{responseMimeType:"application/json",maxOutputTokens:2048})});
       const result=await Promise.race([model.generateContent(prompt),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("I consigli AI stanno impiegando troppo. Riprova tra poco.")),30000);})]);
       const raw=result.response.text()||"{}";
       const parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""));
@@ -4700,44 +4690,15 @@ function reopenSession(dayId,sessionId){
   touch();render();
 }
 
-/* Stato dei 4 pallini di un giorno. Valori: "" (nessun pallino), on (pieno), part (vuoto), rest, skip. */
-function dayMarks(date){
-  const m={food:"",work:"",water:"",routine:""};
-  const d=S.days[date],td=today();
-  if(!d)return m;
-  if(d.items.length)m.food="on";
-  const done=d.sessions.length>0||!!(d.workout&&d.workout.ex.some(e=>doneSets(e).length));
-  if(done)m.work="on";
-  else if(d.train==="skip")m.work="skip";
-  else if(d.train==="rest")m.work="rest";
-  else if(d.train==="yes")m.work="part";
-  if(d.water>0)m.water=d.water>=targets(date).water?"on":"part";
-  const routines=arr(S.profile.routines);
-  if(routines.length&&date<=td){
-    const n=routines.filter(r=>isRoutineDoneFor(r,date)).length;
-    m.routine=n===0?"":n===routines.length?"on":"part";
-  }
-  return m;
-}
-function dayMarksLabel(date,m){
-  const txt=[];
-  const food={on:"pasti registrati"}[m.food];if(food)txt.push(food);
-  const work={on:"allenamento svolto",part:"allenamento previsto",rest:"giorno di riposo",skip:"allenamento saltato"}[m.work];if(work)txt.push(work);
-  const water={on:"obiettivo acqua raggiunto",part:"acqua sotto l'obiettivo"}[m.water];if(water)txt.push(water);
-  const rt={on:"routine completate",part:"routine in parte completate"}[m.routine];if(rt)txt.push(rt);
-  return long(date)+(txt.length?": "+txt.join(", "):": nessuna attività registrata");
-}
 function renderWeekBar(){
   const sel=cur(),mon=monday(sel),td=today();
   const names=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
   let cells=`<button type="button" id="wPrev" aria-label="Settimana precedente">‹</button>`;
   for(let i=0;i<7;i++){
-    const d=addDays(mon,i),m=dayMarks(d);
-    const dots=["food","work","water","routine"].map(k=>`<i class="d-${k}${m[k]?" v-"+m[k]:""}"></i>`).join("");
-    cells+=`<button type="button" data-day="${d}" class="${d===td?"is-today":""}${d>td?" is-future":""}" aria-pressed="${d===sel}" aria-label="${esc(dayMarksLabel(d,m))}">
+    const d=addDays(mon,i);
+    cells+=`<button type="button" data-day="${d}" class="${d===td?"is-today":""}${d>td?" is-future":""}" aria-pressed="${d===sel}" aria-label="${esc(long(d))}">
       <small>${names[i]}</small>
       <b>${parse(d).getDate()}</b>
-      <span class="dots" aria-hidden="true">${dots}</span>
     </button>`;
   }
   cells+=`<button type="button" id="wNext" aria-label="Settimana successiva">›</button>`;
@@ -4747,18 +4708,10 @@ function renderWeekBar(){
       ${sel!==td?`<button type="button" class="small ghost" id="goToday" style="min-height:24px;padding:0 6px">Oggi</button>`:`<span>Oggi</span>`}
     </div>
     <div class="week">${cells}</div>
-    <div class="week-legend" aria-hidden="true">
-      <span><i class="d-food"></i>Pasti</span>
-      <span><i class="d-work"></i>Allenamento</span>
-      <span><i class="d-water"></i>Acqua</span>
-      <span><i class="d-routine"></i>Routine</span>
-      <span><i class="hollow d-food" style="--dc:var(--muted)"></i>parziale / previsto</span>
-      <span><i class="d-skip"></i>saltato</span>
-    </div>
   </div>`;
 }
 
-function renderDietCoachCard(id,t,tot){
+function renderDietCoachCard(id){
   const goal=S.profile.goal==="maintain"?"diet":S.profile.goal||"diet";
   const goalLabels={cut:"Cut",recomp:"Ricomposizione",diet:"Dieta",bulk:"Bulk"};
   const signature=dietCoachSignature(id);
@@ -4768,8 +4721,9 @@ function renderDietCoachCard(id,t,tot){
     ${result.nextMeal?`<div><span class="xs muted">Prossimo pasto</span><div>${esc(result.nextMeal)}</div></div>`:""}
     ${result.mealIdeas.length?`<div><span class="xs muted">In alternativa</span><ul class="xs" style="margin:4px 0 0;padding-left:18px">${result.mealIdeas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
   </div>`:"";
-  return`<section class="panel stack" id="dietCoachCard">
-    <div class="row between"><div><h3>Coach alimentare AI</h3></div><span class="tag">${esc(goalLabels[goal]||"Dieta")}</span></div>
+  return`<details class="panel diet-det" id="dietCoachCard" ${dietCoach.open||dietCoach.busy||result||dietCoach.error?"open":""}>
+    <summary class="row between"><span><b>Coach alimentare</b><span class="xs muted" style="display:block">Cosa mangiare adesso, in base ai pasti di ${id===today()?"oggi":esc(long(id))}</span></span><span class="tag">${esc(goalLabels[goal]||"Dieta")}</span></summary>
+    <div class="stack" style="margin-top:12px">
     <label class="field">Programma
       <select id="dietCoachGoal">
         <option value="cut" ${goal==="cut"?"selected":""}>Cut</option>
@@ -4784,7 +4738,8 @@ function renderDietCoachCard(id,t,tot){
     <button type="button" class="pri block" id="btnDietCoach" ${dietCoach.busy?"disabled":""}>${dietCoach.busy?"Preparo i consigli…":"Consigliami"}</button>
     ${dietCoach.error?`<div class="note" role="alert">${esc(dietCoach.error)}</div>`:""}
     ${resultHtml}
-  </section>`;
+    </div>
+  </details>`;
 }
 
 function viewOggi(){
@@ -4833,7 +4788,6 @@ function viewOggi(){
   </section>
 
   ${renderEveningCard(id)}
-  ${renderDietCoachCard(id,t,tot)}
 
   <section class="water-panel stack">
     <div class="row between">
@@ -5739,8 +5693,15 @@ function viewProgressi(){
 }
 
 /* ---------- AI: chiamate comuni (Firebase AI Logic, come le altre funzioni AI dell'app) ---------- */
-const AI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
-const aiRetryable=err=>/404|not found|not available|unavailable|unsupported|429|quota|overload|503|resource/i.test(String(err&&err.message||""));
+/* Modelli in ordine di velocita': flash-lite ragiona al minimo e inizia a scrivere subito; gli altri hanno il ragionamento portato a LOW
+   (gemini-3.8/3.7 rifiutano MINIMAL). Se uno non e' disponibile si passa al successivo. */
+const AI_MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-3.8-flash"];
+function aiGenConfig(name,extra){
+  const cfg={temperature:0.7,...extra};
+  if(!/flash-lite/.test(name))cfg.thinkingConfig={thinkingLevel:"LOW"};
+  return cfg;
+}
+const aiRetryable=err=>/404|not found|not available|unavailable|unsupported|429|quota|overload|503|resource|thinking|invalid argument|400/i.test(String(err&&err.message||""));
 function withTimeout(promise,ms,msg){
   let timer;
   return Promise.race([promise,new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error(msg)),ms);})]).finally(()=>clearTimeout(timer));
@@ -5757,8 +5718,8 @@ async function aiStreamChat(contents,system,onText,shouldStop){
   for(const name of AI_MODELS){
     let got=false;
     try{
-      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:name,systemInstruction:system,generationConfig:{temperature:0.7,maxOutputTokens:4096}});
-      const res=await withTimeout(model.generateContentStream({contents}),45000,"L'assistente sta impiegando troppo. Riprova tra poco.");
+      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:name,systemInstruction:system,generationConfig:aiGenConfig(name,{maxOutputTokens:2048})});
+      const res=await withTimeout(model.generateContentStream({contents}),25000,"L'assistente sta impiegando troppo. Riprova tra poco.");
       const it=res.stream[Symbol.asyncIterator]();
       let full="";
       while(true){
@@ -5783,7 +5744,7 @@ async function aiGenerateJSON(prompt,system){
   let lastErr=null;
   for(const name of AI_MODELS){
     try{
-      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:name,systemInstruction:system,generationConfig:{responseMimeType:"application/json",temperature:0.6,maxOutputTokens:4096}});
+      const model=CLOUD.mods.getGenerativeModel(CLOUD.ai,{model:name,systemInstruction:system,generationConfig:aiGenConfig(name,{responseMimeType:"application/json",temperature:0.6,maxOutputTokens:4096})});
       const result=await withTimeout(model.generateContent(prompt),45000,"Il consiglio sta impiegando troppo. Riprova tra poco.");
       const raw=result.response.text()||"{}";
       return JSON.parse(raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""));
@@ -5861,14 +5822,15 @@ const COACH_CHIPS=["Come sto andando questa settimana?","Cosa mangio stasera?","
 function chatBubble(m,live){
   return m.role==="user"
     ?`<div class="msg user">${esc(m.text)}</div>`
-    :`<div class="msg model${live?" typing":""}" data-ts="${m.ts}">${mdLite(m.text)}</div>`;
+    :`<div class="msg model${live&&m.text?" typing":""}" data-ts="${m.ts}">${m.text?mdLite(m.text):live?`<span class="thinking">Sto pensando</span>`:""}</div>`;
 }
 function viewCoach(){
   chatLoad();
   const last=chat.msgs[chat.msgs.length-1];
   const showChips=!chat.busy&&(!last||last.role==="model");
   const retry=!chat.busy&&last&&last.role==="user";
-  return`<section class="panel stack">
+  return`${renderDietCoachCard(cur())}
+  <section class="panel stack">
     <div class="row between">
       <div><h3>Coach AI</h3><span class="xs muted">Chiedimi qualsiasi cosa. Per salute e allenamento uso i tuoi dati degli ultimi 14 giorni.</span></div>
       ${chat.msgs.length?`<button type="button" class="small ghost" id="chatClear" ${chat.busy?"disabled":""}>Nuova chat</button>`:""}
@@ -5890,6 +5852,7 @@ function chatUpdateLive(m){
   const el=document.querySelector(`.msg.model[data-ts="${m.ts}"]`);
   if(!el)return;
   const nearEnd=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-160;
+  el.classList.add("typing");
   el.innerHTML=mdLite(m.text);
   if(nearEnd)chatScrollEnd();
 }
@@ -5917,6 +5880,26 @@ async function coachSend(text,retry=false){
 }
 function bindCoach(){
   chatLoad();
+  const dietDet=$("#dietCoachCard");
+  if(dietDet)dietDet.ontoggle=()=>{dietCoach.open=dietDet.open;};
+  const dietGoal=$("#dietCoachGoal");
+  if(dietGoal)dietGoal.onchange=e=>editProfile(p=>{p.goal=e.target.value;});
+  const dietPrefs=$("#dietCoachPrefs");
+  if(dietPrefs)dietPrefs.oninput=()=>{dietCoachPrefs=dietPrefs.value;};
+  const dietBtn=$("#btnDietCoach");
+  if(dietBtn)dietBtn.onclick=async()=>{
+    const requestId=cur(),signature=dietCoachSignature(requestId);
+    dietCoach.busy=true;dietCoach.error="";dietCoach.open=true;render();
+    try{
+      const result=await generateDietCoachAdvice(requestId,dietCoachPrefs.trim());
+      dietCoach.result={...result,signature};
+    }catch(err){
+      dietCoach.error=err&&err.message?err.message:"Non riesco a generare i consigli in questo momento.";
+    }finally{
+      dietCoach.busy=false;render();
+    }
+  };
+  aiReady().catch(()=>{});   // scalda la connessione all'AI: la prima risposta parte prima
   const input=$("#chatInput");
   const grow=()=>{if(!input)return;input.style.height="auto";input.style.height=Math.min(140,input.scrollHeight)+"px";};
   if(input){
@@ -6326,26 +6309,9 @@ function bindViewEvents(){
   if(S.tab==="oggi"){
     v.querySelectorAll("[data-openinvite]").forEach(b=>b.onclick=()=>openInvite(b.dataset.openinvite));
     $("#btnAddFood").onclick=()=>openAddFood("Pranzo");
-    const dietGoal=$("#dietCoachGoal");
-    if(dietGoal)dietGoal.onchange=e=>editProfile(p=>{p.goal=e.target.value;});
     const evGen=$("#btnEveningGen");if(evGen)evGen.onclick=()=>runEveningAdvice(false);
     const evAsk=$("#btnEveningAsk");
     if(evAsk)evAsk.onclick=()=>{chatLoad();chat.draft="Parlami più nel dettaglio del consiglio di stasera: come lo metto in pratica?";setTab("coach");};
-    const dietPrefs=$("#dietCoachPrefs");
-    if(dietPrefs)dietPrefs.oninput=()=>{dietCoachPrefs=dietPrefs.value;};
-    const dietBtn=$("#btnDietCoach");
-    if(dietBtn)dietBtn.onclick=async()=>{
-      const requestId=cur(),signature=dietCoachSignature(requestId);
-      dietCoach.busy=true;dietCoach.error="";render();
-      try{
-        const result=await generateDietCoachAdvice(requestId,dietCoachPrefs.trim());
-        dietCoach.result={...result,signature};
-      }catch(err){
-        dietCoach.error=err&&err.message?err.message:"Non riesco a generare i consigli in questo momento.";
-      }finally{
-        dietCoach.busy=false;render();
-      }
-    };
     $("#wMinus200").onclick=()=>editDay(cur(),d=>{d.water=Math.max(0,d.water-200);});
     $("#wPlus200").onclick=()=>editDay(cur(),d=>{d.water+=200;});
     $("#wOther").onclick=openCustomWater;
@@ -6730,18 +6696,18 @@ function plannedEvents(horizonDays,windowMs){
     const m=/^(\d{1,2}):(\d{2})$/.exec(String(time||""));if(!m)return;
     const at=parse(date);at.setHours(+m[1],+m[2],0,0);
     const ms=at.getTime();
-    if(ms>now+15000&&ms<=now+windowMs)out[id+"-"+date]={at:ms,title:"Diario Salute",kind:"notify",url:"",...ev};
+    if(ms>now+15000&&ms<=now+windowMs)out[id+"-"+date]={at:ms,title:"Promemoria",kind:"notify",url:"",...ev};
   };
   for(let i=0;i<=horizonDays;i++){
     const date=addDays(today(),i);
     for(const r of arr(p.routines)){
       if(r.remind&&routineOccursOn(r,date)&&!isRoutineDoneFor(r,date))
-        add("r-"+String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40),date,r.time,{body:"Routine: "+r.title});
+        add("r-"+String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40),date,r.time,{title:String(r.title||"Routine").slice(0,80),body:String(r.note||"").trim()||"È ora di farla."});
     }
-    if(p.remindOn)add("daily",date,p.remindTime||"20:30",{body:"Registra pasti e allenamento di oggi"});
+    if(p.remindOn)add("daily",date,p.remindTime||"20:30",{title:"Registra la giornata",body:"Pasti, allenamento e acqua di oggi."});
     if(p.eveningOn){
       const have=S.days[date]&&S.days[date].advice&&S.days[date].advice.headline;
-      add("evening",date,p.eveningTime||"21:00",{kind:"advice",title:"Il consiglio della sera",body:have||"Il tuo consiglio di oggi su allenamento, cibo e sonno è pronto: aprilo per leggerlo.",url:"./?open=advice"});
+      add("evening",date,p.eveningTime||"21:00",{kind:"advice",title:"Consiglio della sera",body:have||"È pronto: allenamento, cibo e sonno.",url:"./?open=advice"});
     }
   }
   return out;
@@ -6749,11 +6715,11 @@ function plannedEvents(horizonDays,windowMs){
 function plannedPushes(){
   const out={},cfg=pushSrvCfg();
   if(cfg.mode!=="ntfy"||!S.profile.pushTopic)return out;
-  for(const[k,e]of Object.entries(plannedEvents(3,PUSH_WINDOW)))out[k]={topic:S.profile.pushTopic,at:Math.floor(e.at/1000),body:e.body};
+  for(const[k,e]of Object.entries(plannedEvents(3,PUSH_WINDOW)))out[k]={topic:S.profile.pushTopic,at:Math.floor(e.at/1000),title:e.title,body:e.body};
   return out;
 }
-async function publishPush(topic,seq,body,at){
-  const q=new URLSearchParams({title:"Diario Salute",delay:String(at)});
+async function publishPush(topic,seq,body,at,title){
+  const q=new URLSearchParams({title:title||"Promemoria",delay:String(at)});
   if(location.protocol==="https:")q.set("click",location.origin+location.pathname);
   try{
     const res=await fetch(`${RELAY}${topic}/${seq}?${q}`,{method:"POST",body,keepalive:true});
@@ -6918,8 +6884,8 @@ async function syncNtfyPush(){
   }
   for(const[seq,item]of Object.entries(want)){
     const old=sent[seq];
-    if(old&&old.at===item.at&&old.body===item.body&&old.topic===item.topic)continue;
-    if(await publishPush(item.topic,seq,item.body,item.at))sent[seq]=item;
+    if(old&&old.at===item.at&&old.body===item.body&&old.title===item.title&&old.topic===item.topic)continue;
+    if(await publishPush(item.topic,seq,item.body,item.at,item.title))sent[seq]=item;
     else{failed=true;break;}
   }
   save();
@@ -6946,25 +6912,27 @@ setInterval(syncPush,15*60*1000);
 
 let notifiedRoutines=new Set();
 let lastAlarmMin="";
-let lastRoutineNagAt=0;
+const minOf=hm=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(hm||""));return m?+m[1]*60+ +m[2]:-1;};
 setInterval(()=>{
   const now=new Date(),td=today(),hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
   if(S.profile.remindOn){
     const key=td+" "+hm;
     if(hm===S.profile.remindTime&&lastAlarmMin!==key){
-      lastAlarmMin=key;notifyUser("Diario Salute","Promemoria Diario Salute: registra i tuoi progressi di oggi!");
+      lastAlarmMin=key;notifyUser("Registra la giornata","Pasti, allenamento e acqua di oggi.","daily");
     }
   }
-  const routines=arr(S.profile.routines);
-  const pending=routines.filter(r=>r.remind&&isRoutineDueNow(r,td,hm)&&!isRoutineDoneFor(r,td));
-  const fresh=pending.some(r=>!notifiedRoutines.has(r.id));
-  if(pending.length&&(fresh||Date.now()-lastRoutineNagAt>=5*60*1000)){
-    lastRoutineNagAt=Date.now();
-    notifiedRoutines=new Set(pending.map(r=>r.id));
-    const names=pending.slice(0,2).map(x=>x.title).join(", ");
-    notifyUser("Diario Salute · Routine",`Routine da completare (${pending.length}): ${names}`);
-    if(S.tab==="routine")render();
+  // Una sola notifica per ogni routine, nei 30 minuti dopo il suo orario (niente ripetizioni ogni 5 minuti).
+  const nowMin=now.getHours()*60+now.getMinutes();
+  let changed=false;
+  for(const r of arr(S.profile.routines)){
+    const key=r.id+"|"+td;
+    if(!r.remind||notifiedRoutines.has(key)||!isRoutineDueNow(r,td,hm)||isRoutineDoneFor(r,td))continue;
+    const diff=nowMin-minOf(r.time);
+    if(diff<0||diff>30)continue;
+    notifiedRoutines.add(key);changed=true;
+    notifyUser(String(r.title||"Routine"),String(r.note||"").trim()||"È ora di farla.","r-"+r.id);
   }
+  if(changed&&S.tab==="routine")render();
 },15000);
 
 window.addEventListener("pagehide",flush);
