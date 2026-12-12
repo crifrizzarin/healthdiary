@@ -1765,6 +1765,64 @@ const GOAL_RULES={
   diet:{kcalMult:1,prot:1.6,fat:0.8,steps:8000}
 };
 
+/* ---------- Adattamento all'andamento (solo adulti, solo calorie calcolate in automatico) ----------
+   Stima il tuo mantenimento reale dalle calorie registrate e da come si muove il peso (finestra di 21 giorni) e porta le calorie
+   verso la velocita' di peso giusta per l'obiettivo. Serve almeno: 3 pesate su 10+ giorni e 10 giorni con i pasti registrati. */
+const TREND_DAYS=21,KCAL_PER_KG=7700;
+function weightTrend(id){
+  const from=addDays(id,-(TREND_DAYS-1)),pts=[];
+  for(const k of Object.keys(S.days).sort()){
+    if(k<from||k>id)continue;
+    const wv=S.days[k].weight;
+    if(wv>0)pts.push([Math.round((parse(k)-parse(from))/864e5),wv]);
+  }
+  if(pts.length<3)return null;
+  const span=pts[pts.length-1][0]-pts[0][0];
+  if(span<10)return null;
+  const n=pts.length,mx=pts.reduce((a,q)=>a+q[0],0)/n,my=pts.reduce((a,q)=>a+q[1],0)/n;
+  let sxx=0,sxy=0;for(const[x,y]of pts){sxx+=(x-mx)*(x-mx);sxy+=(x-mx)*(y-my);}
+  return sxx>0?{n,span,perWeek:sxy/sxx*7,mean:my}:null;
+}
+function goalRate(goal,w){   // kg/settimana desiderati
+  if(goal==="cut")return-0.005*w;
+  if(goal==="bulk")return 0.0025*w;
+  if(goal==="diet"&&S.profile.goalWeight>0&&Math.abs(S.profile.goalWeight-w)>=1)return(S.profile.goalWeight<w?-1:1)*0.004*w;
+  return 0;
+}
+function progressAdjust(id,base,goal,w){
+  const out={kcal:0,state:"none",why:"",rate:0,obs:null,maint:0};
+  const tr=weightTrend(id);
+  const from=addDays(id,-(TREND_DAYS-1)),logged=[];
+  for(const k of Object.keys(S.days)){
+    if(k<from||k>=id)continue;                 // il giorno in corso e' incompleto
+    const d=S.days[k];if(!d.items.length&&!(d.whey&&S.profile.wheyG>0))continue;
+    const kc=totals(k).kcal;
+    if(kc>=base*0.5)logged.push(kc);           // giorni con meno della meta' delle kcal: registrazione incompleta
+  }
+  if(!tr||logged.length<10){
+    out.why=!tr?"Per adattare le calorie al tuo andamento pesati almeno 3 volte in 2 settimane.":"Per adattare le calorie al tuo andamento registra i pasti per almeno 10 giorni.";
+    return out;
+  }
+  const avg=logged.reduce((a,b)=>a+b,0)/logged.length;
+  const maint=avg-tr.perWeek/7*KCAL_PER_KG;         // mantenimento stimato = quanto mangi - quanto il peso ha accumulato
+  const rate=goalRate(goal,w);
+  const desired=maint+rate*KCAL_PER_KG/7;
+  const cap=Math.round(base*0.12);
+  let delta=Math.max(-cap,Math.min(cap,(desired-base)*0.6));
+  delta=Math.round(delta/25)*25;
+  const f1=v=>(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),1);
+  out.rate=rate;out.obs=tr.perWeek;out.maint=Math.round(maint);
+  if(Math.abs(delta)<50){
+    out.state="ok";out.why=`In linea: il peso si muove come previsto per il tuo obiettivo (${f1(tr.perWeek)} kg/sett.).`;
+    return out;
+  }
+  out.kcal=delta;out.state=delta>0?"up":"down";
+  out.why=`Adattate ${delta>0?"+":"−"}${Math.abs(delta)} kcal al tuo andamento: ${Math.abs(tr.perWeek)<0.05?"il peso è fermo":"il peso fa "+f1(tr.perWeek)+" kg/sett."}, contro ${f1(rate)} kg/sett. previsti per ${({cut:"il cut",bulk:"il bulk",recomp:"la ricomposizione",diet:"la dieta"})[goal]}.`;
+  return out;
+}
+
+/* Minorenni: stesse calorie per ogni obiettivo; cambia solo la quota di [proteine, grassi] (il resto sono carboidrati). */
+const MINOR_SPLIT={cut:[0.24,0.28],recomp:[0.22,0.30],diet:[0.20,0.30],bulk:[0.22,0.28]};
 function targets(id){
   const p=S.profile,d=day(id),w=latestWeight(id);
   const h=p.height>0?p.height:175,age=ageOf(),minor=isMinor(),female=p.sex==="f";
@@ -1775,11 +1833,19 @@ function targets(id){
   const goal=p.goal==="maintain"?"diet":(GOAL_RULES[p.goal]?p.goal:"diet");
   const rule=GOAL_RULES[goal];
   let kcal=tdee,steps=8000;
+  const floor=Math.min(tdee,female?1200:1500);
   if(!minor){
     kcal=Math.round(tdee*rule.kcalMult);
     // Un deficit non porta mai sotto 1200 kcal (donna) / 1500 kcal (uomo), a meno che il mantenimento sia gia' piu' basso.
-    if(rule.kcalMult<1)kcal=Math.max(kcal,Math.min(tdee,female?1200:1500));
+    if(rule.kcalMult<1)kcal=Math.max(kcal,floor);
     steps=rule.steps;
+  }
+  const manual=p.kcal>0||(p.p>0&&p.c>0&&p.f>0);
+  const baseKcal=kcal;
+  let adj={kcal:0,state:"none",why:"",rate:0,obs:null,maint:0};
+  if(!minor&&!manual&&p.adapt!==false){
+    adj=progressAdjust(id,kcal,goal,w);
+    kcal=Math.max(kcal+adj.kcal,floor);
   }
   // Se imposti a mano tutti e tre i macro, le kcal sono quelle che risultano dai macro.
   if(!(p.kcal>0)&&p.p>0&&p.c>0&&p.f>0)kcal=Math.round(p.p*4+p.c*4+p.f*9);
@@ -1787,8 +1853,10 @@ function targets(id){
   let prot,fat;
   if(minor){
     // In crescita niente deficit/surplus automatici: macro in % sulle kcal di mantenimento.
-    prot=Math.round(kcal*0.20/4);
-    fat=Math.round(kcal*0.30/9);
+    // Le calorie non cambiano con l'obiettivo, ma la quota di proteine e grassi si'.
+    const split=MINOR_SPLIT[goal];
+    prot=Math.round(kcal*split[0]/4);
+    fat=Math.round(kcal*split[1]/9);
   }else{
     const pMult=goal==="diet"&&act<1.375?1.2:rule.prot;
     prot=Math.round(Math.min(w*pMult,kcal*0.35/4));   // proteine al massimo il 35% delle kcal
@@ -1796,7 +1864,7 @@ function targets(id){
   }
   if(p.p>0)prot=p.p;
   if(p.f>0)fat=p.f;
-  const carb=p.c>0?p.c:(minor?Math.round(kcal*0.50/4):Math.max(50,Math.round((kcal-prot*4-fat*9)/4)));
+  const carb=p.c>0?p.c:(minor?Math.round(kcal*(1-MINOR_SPLIT[goal][0]-MINOR_SPLIT[goal][1])/4):Math.max(50,Math.round((kcal-prot*4-fat*9)/4)));
   // Acqua da bere (il cibo ne apporta altra): ~30 ml/kg per gli adulti, tabella per eta' e sesso per i minorenni.
   let water;
   if(minor)water=age<14?(female?1400:1600):(female?1600:1800);
@@ -1808,7 +1876,7 @@ function targets(id){
   const recoveryAdd=prevDebt>0?Math.min(1.5,Math.round((prevDebt*0.5)*2)/2):0;
   const sleep=Math.round((baseSleep+recoveryAdd)*10)/10;
   const sleepCycles=Math.round((sleep/1.5)*10)/10;
-  return{w,kcal,p:prot,c:carb,f:fat,water,steps,baseSleep,sleep,sleepCycles,prevDebt,tdee,bmr,goal};
+  return{w,kcal,p:prot,c:carb,f:fat,water,steps,baseSleep,sleep,sleepCycles,prevDebt,tdee,bmr,goal,manual,minor,baseKcal,adj};
 }
 
 function totals(id){
@@ -2806,6 +2874,7 @@ function cleanProfile(p){
     pushOn:!!p.pushOn,
     pushTopic:/^diario-rt-[a-z0-9]{24}$/.test(String(p.pushTopic||""))?p.pushTopic:"",
     remindTime:String(p.remindTime||"20:30"),
+    adapt:p.adapt!==false,
     eveningOn:!!p.eveningOn,
     eveningTime:/^\d{2}:\d{2}$/.test(String(p.eveningTime||""))?String(p.eveningTime):"21:00",
     theme:["auto","light","dark"].includes(p.theme)?p.theme:"auto",
@@ -4742,6 +4811,22 @@ function renderDietCoachCard(id){
   </details>`;
 }
 
+/* Avvisi sui target: spiega quando l'obiettivo non cambia le calorie e come l'app si e' adattata al tuo andamento. */
+function renderTargetNotes(t,where){
+  const p=S.profile,notes=[];
+  if(!(p.age>0))notes.push({txt:"Manca la tua età: finché non la inserisci uso valori prudenti da under 19 e l'obiettivo (cut, bulk, dieta) non cambia le calorie.",btn:["goProfile","Inserisci l'età"]});
+  else if(t.minor)notes.push({txt:"Sotto i 19 anni le calorie non vanno in deficit né in surplus: l'obiettivo cambia solo la quota di proteine e grassi, non le calorie."});
+  if(t.manual)notes.push({txt:"Hai calorie o macro scritti a mano nel Profilo: hanno la precedenza su obiettivo, peso e andamento.",btn:["resetManual","Torna al calcolo automatico"]});
+  else if(!t.minor&&p.age>0&&p.adapt!==false&&t.adj.why&&(where==="profilo"||t.adj.state!=="none"))notes.push({txt:t.adj.why,good:t.adj.state!=="none"});
+  if(!notes.length)return"";
+  return`<div class="subcard stack target-notes" style="gap:8px">${notes.map(n=>`<div class="xs"${n.good?' style="color:var(--accent);font-weight:600"':""}>${esc(n.txt)}${n.btn?` <button type="button" class="small soft" data-tn="${n.btn[0]}" style="margin-top:6px">${esc(n.btn[1])}</button>`:""}</div>`).join("")}</div>`;
+}
+function setGoal(g){
+  editProfile(p=>{p.goal=g;});
+  const p=S.profile;
+  if(p.kcal>0||p.p>0||p.c>0||p.f>0)
+    confirmSheet("Calorie e macro impostati a mano","Hanno la precedenza sull'obiettivo che hai scelto, quindi le calorie non cambiano. Vuoi tornare al calcolo automatico?","Sì, calcolo automatico",()=>editProfile(q=>{q.kcal=0;q.p=0;q.c=0;q.f=0;}));
+}
 function viewOggi(){
   const id=cur(),d=day(id),t=targets(id),tot=totals(id);
   const rem=Math.max(0,t.kcal-tot.kcal);
@@ -4787,6 +4872,7 @@ function viewOggi(){
     <button type="button" class="pri block" id="btnAddFood">+ Aggiungi cibo</button>
   </section>
 
+  ${renderTargetNotes(t,"oggi")}
   ${renderEveningCard(id)}
 
   <section class="water-panel stack">
@@ -5883,7 +5969,7 @@ function bindCoach(){
   const dietDet=$("#dietCoachCard");
   if(dietDet)dietDet.ontoggle=()=>{dietCoach.open=dietDet.open;};
   const dietGoal=$("#dietCoachGoal");
-  if(dietGoal)dietGoal.onchange=e=>editProfile(p=>{p.goal=e.target.value;});
+  if(dietGoal)dietGoal.onchange=e=>setGoal(e.target.value);
   const dietPrefs=$("#dietCoachPrefs");
   if(dietPrefs)dietPrefs.oninput=()=>{dietCoachPrefs=dietPrefs.value;};
   const dietBtn=$("#btnDietCoach");
@@ -6100,6 +6186,8 @@ function viewProfilo(){
         <option value="bulk" ${p.goal==="bulk"?"selected":""}>Bulk (Aumentare massa)</option>
       </select>
     </label>
+    ${!isMinor()?`<label class="row between"><span>Adatta le calorie al mio andamento</span><input type="checkbox" id="pAdapt" ${p.adapt!==false?"checked":""}></label>`:""}
+    ${renderTargetNotes(t,"profilo")}
     <div class="subcard stack" style="gap:8px">
       <div class="row between">
         <span class="xs muted">Target giornalieri (lascia vuoto per calcolo automatico)</span>
@@ -6305,6 +6393,10 @@ function bindViewEvents(){
   if(next)next.onclick=()=>go(addDays(cur(),1));
   if(goTd)goTd.onclick=()=>go(today());
   v.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>go(b.dataset.day));
+  v.querySelectorAll("[data-tn]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.tn==="goProfile")setTab("profilo");
+    else if(b.dataset.tn==="resetManual")editProfile(p=>{p.kcal=0;p.p=0;p.c=0;p.f=0;});
+  });
 
   if(S.tab==="oggi"){
     v.querySelectorAll("[data-openinvite]").forEach(b=>b.onclick=()=>openInvite(b.dataset.openinvite));
@@ -6450,7 +6542,8 @@ function bindViewEvents(){
       p.sleepTarget=v>0?Math.min(16,Math.max(3,Math.round(v*2)/2)):0;
     }));
     $("#pAct").onchange=e=>editProfile(p=>{p.act=+e.target.value;});
-    $("#pGoal").onchange=e=>editProfile(p=>{p.goal=e.target.value;});
+    $("#pGoal").onchange=e=>setGoal(e.target.value);
+    const pAd=$("#pAdapt");if(pAd)pAd.onchange=e=>editProfile(p=>{p.adapt=e.target.checked;});
     bindInp("#pKcal",e=>editProfile(p=>{p.kcal=num(e.value);}));
     bindInp("#pProt",e=>editProfile(p=>{p.p=num(e.value);}));
     bindInp("#pCarb",e=>editProfile(p=>{p.c=num(e.value);}));
@@ -6678,6 +6771,7 @@ function healthSnapshot(n=7){
     sonno_target_ore:t.baseSleep,bilancio_sonno_7gg_ore:sw.nights?sw.balance:null,
     target:minor?{acqua_ml:t.water,passi:t.steps}:{kcal:t.kcal,proteine_g:t.p,carboidrati_g:t.c,grassi_g:t.f,acqua_ml:t.water,passi:t.steps}
   };
+  if(!minor&&t.adj&&t.adj.why&&t.adj.state!=="none")profile.adattamento_calorie=t.adj.why;
   if(!minor){
     if(p.goalWeight>0)profile.peso_obiettivo_kg=p.goalWeight;
     profile.peso_attuale_kg=t.w;
