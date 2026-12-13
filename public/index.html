@@ -570,17 +570,17 @@ Ravioli ricotta e spinaci (crudi)|255|10|37|6.8|2.5|150
 Agnolotti / cappelletti di carne|285|11.5|41|8|2|125
 Lasagne alla bolognese|175|9.5|15|8.5|1.2|250
 Cannelloni ricotta e spinaci|160|8.5|14|7.5|1.5|250
-Pasta al pomodoro|135|4.2|24|2.2|1.8|250
-Pasta al ragù|165|8.5|21|5.2|1.5|250
-Pasta alla carbonara|245|11|24|11.5|1|250
-Pasta all'amatriciana|195|7.5|24|7.5|1.5|250
-Pasta cacio e pepe|220|9.5|25|8.8|1.2|250
-Pasta al pesto|225|6|23|12|1.8|250
-Pasta con tonno e pomodoro|155|9.5|23|2.5|1.6|250
-Pasta allo scoglio / frutti di mare|145|8.5|22|2.2|1.2|280
-Pasta e fagioli|125|5.8|19|2.5|3.8|300
-Pasta e ceci|135|5.5|21|2.8|3.5|300
-Pasta e lenticchie|128|6.2|20|2.4|3.6|300
+Pasta al pomodoro (pasta cruda + passata, olio, grana)|457|15.2|76.5|9|4.2|80
+Pasta al ragù (pasta cruda + ragù, grana)|522|22.5|77|13.1|3.9|80
+Pasta alla carbonara (pasta cruda + guanciale, uova, pecorino)|735|29.8|73.4|35.4|2.7|80
+Pasta all'amatriciana (pasta cruda + guanciale, pomodoro, pecorino)|596|19.1|75.8|23.2|3.9|80
+Pasta cacio e pepe (pasta cruda + pecorino)|488|21.1|72.2|12.2|2.7|80
+Pasta al pesto (pasta cruda + pesto, grana)|537|15.4|73.8|19.3|3.4|80
+Pasta con tonno e pomodoro (pasta cruda + tonno, passata, olio)|499|24.4|75.6|10.1|3.9|80
+Pasta allo scoglio / frutti di mare (pasta cruda + pesce, pomodoro, olio)|563|33.6|78.7|11.8|3.6|80
+Pasta e fagioli (pasta cruda + fagioli, pomodoro, olio)|650|26.8|108.2|10.5|17.4|80
+Pasta e ceci (pasta cruda + ceci, pomodoro, olio)|700|26.8|110.2|14.5|15.4|80
+Pasta e lenticchie (pasta cruda + lenticchie, pomodoro, olio)|630|27.1|103.2|10.5|14.4|80
 Minestrone di verdure|42|1.8|6.5|0.8|2.2|300
 Passato di verdure|38|1.4|6|0.7|2|300
 Vellutata di zucca|48|1.2|7.5|1.4|1.5|250
@@ -595,10 +595,10 @@ Riso venere / nero (crudo)|346|8.8|71|2.8|4.5|80
 Riso rosso (crudo)|348|8|73|2.5|4|80
 Riso parboiled (crudo)|352|7.4|78|0.7|1.4|80
 Riso per sushi (condito, cotto)|145|2.6|32|0.3|0.5|180
-Risotto allo zafferano / milanese|165|4|25|5.2|0.8|250
-Risotto ai funghi|145|3.8|23|4|1.4|250
-Risotto ai frutti di mare|135|7.5|21|2.2|0.8|280
-Risotto alla zucca|138|3.2|22|3.8|1.5|250
+Risotto alla milanese (riso crudo + burro, grana)|506|12|79.1|14.9|1|80
+Risotto ai funghi (riso crudo + funghi, olio, burro, grana)|541|16.3|80.6|15.8|4.8|80
+Risotto ai frutti di mare (riso crudo + pesce, olio)|547|27.7|83|10.9|1|80
+Risotto alla zucca (riso crudo + zucca, burro, grana)|521|13.4|91.2|10.9|3.7|80
 Farro (crudo)|340|15|67|2.5|6.8|80
 Orzo perlato (crudo)|338|10|71|1.4|9|80
 Cous cous (crudo)|356|12.8|72|1.6|5|80
@@ -1958,6 +1958,24 @@ function allExercises(){
     seen.add(key);out.push(ex);
   }
   return out;
+}
+// Alimenti presenti in DB solo "cotti" ma che l'utente pesa a crudo: corrispondenza col gemello crudo (+ eventuale olio assorbito per 100 g crudi)
+const COOK_RAW={
+  "Petto di pollo ai ferri / piastra":["Petto di pollo (crudo)",0],
+  "Fesa di tacchino arrosto":["Petto di tacchino (crudo)",0],
+  "Patate lesse / al vapore":["Patate (crude)",0],
+  "Patate al forno":["Patate (crude)",4],
+  "Patate dolci al forno":["Patate dolci / americane (crude)",0],
+  "Zucchine grigliate (senza olio)":["Zucchine",0],
+  "Melanzane grigliate (senza olio)":["Melanzane",0]
+};
+function rawTwin(f){
+  const m=COOK_RAW[f.name];if(!m)return f;
+  const db=allFoods(),t=db.find(x=>x.name===m[0]),o=db.find(x=>x.name==="Olio extravergine di oliva");
+  if(!t)return f;
+  const r=m[1]/100,oo=o&&r?o:{kcal:0,p:0,c:0,f:0,fi:0};
+  const q=k=>Math.round(((t[k]||0)+(oo[k]||0)*r)*10)/10;
+  return{...f,name:f.name.replace(/ \(senza olio\)| \/ piastra| \/ al vapore/,"")+" (peso crudo"+(m[1]?", con olio":"")+")",kcal:Math.round(q("kcal")),p:q("p"),c:q("c"),f:q("f"),fi:q("fi"),g:t.g};
 }
 function allFoods(){
   return[...FOODS,...arr(S.profile.customFoods)];
@@ -3925,7 +3943,7 @@ const foodPrevHtml=(f,g)=>{const a=foodAt({k:f.kcal,p:f.p,c:f.c,f:f.f},g);return
 const foodRow=f=>{
   const a=foodAt({k:f.kcal,p:f.p,c:f.c,f:f.f},f.g);
   return`<button type="button" class="item" data-pick="${esc(f.name)}">
-  <span class="grow"><b>${esc(f.name)}</b><br><span class="xs muted">Porzione ${f.g} g · P ${fmt(a.p,1)} · C ${fmt(a.c,1)} · G ${fmt(a.f,1)} g</span><br><span class="xs muted">Per 100 g: ${fmt(f.kcal)} kcal · P ${fmt(f.p,1)} · C ${fmt(f.c,1)} · G ${fmt(f.f,1)}</span></span>
+  <span class="grow"><b>${esc(f.name)}</b><br><span class="xs muted">Porzione ${f.g} g · P ${fmt(a.p,1)} · C ${fmt(a.c,1)} · G ${fmt(a.f,1)} g</span><br><span class="xs muted">Per 100 g${/(cruda|crudo) \+/.test(f.name)?" di "+(/Risotto/.test(f.name)?"riso":"pasta")+" CRUDA (condimento incluso)":COOK_RAW[f.name]?" cotti (scegli «peso a crudo» dopo)":""}: ${fmt(f.kcal)} kcal · P ${fmt(f.p,1)} · C ${fmt(f.c,1)} · G ${fmt(f.f,1)}</span></span>
   <span class="kcal">${a.kcal} <small class="xs muted">kcal</small></span>
 </button>`;
 };
@@ -3963,8 +3981,9 @@ function prepareFoodImage(file,opts){
 }
 
 function openAddFood(defaultMeal="Pranzo"){
-  let mode="search",selMeal=MEALS.includes(defaultMeal)?defaultMeal:"Pranzo",q="",picked=null,grams=100,aiItems=[],aiPreviewUrl="",aiErrMsg="";
+  let mode="search",selMeal=MEALS.includes(defaultMeal)?defaultMeal:"Pranzo",q="",picked=null,grams=100,rawMode=true,aiItems=[],aiPreviewUrl="",aiErrMsg="";
   const cleanupPreview=()=>{if(aiPreviewUrl){try{URL.revokeObjectURL(aiPreviewUrl);}catch(e){}aiPreviewUrl="";}};
+  const effFood=()=>picked&&rawMode&&COOK_RAW[picked.name]?rawTwin(picked):picked;
   function draw(bd){
     const foodsDb=allFoods();
     const list=foodsDb.filter(f=>foodMatches(f,q)).slice(0,60);
@@ -3984,10 +4003,11 @@ function openAddFood(defaultMeal="Pranzo"){
           ${picked?`
             <div class="subcard stack">
               <div class="row between"><b>${esc(picked.name)}</b><button type="button" class="small ghost" id="fBack">Cambia</button></div>
+              ${COOK_RAW[picked.name]?`<div class="seg"><button type="button" data-raw="1" aria-pressed="${rawMode}">Peso a crudo</button><button type="button" data-raw="0" aria-pressed="${!rawMode}">Peso da cotto</button></div>`:""}
               <label class="field">Quantità (grammi / ml)
                 <input id="fGrams" type="number" inputmode="decimal" value="${grams}">
               </label>
-              <div class="row between sm muted" id="fPrev">${foodPrevHtml(picked,grams)}</div>
+              <div class="row between sm muted" id="fPrev">${foodPrevHtml(effFood(),grams)}</div>
               <button type="button" class="pri block" id="fConfirm">Aggiungi a ${selMeal}</button>
             </div>
           `:`
@@ -4040,7 +4060,7 @@ function openAddFood(defaultMeal="Pranzo"){
       const inp=bd.querySelector("#fSearch");
       const bindPicks=()=>bd.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
         picked=allFoods().find(x=>x.name===b.dataset.pick);
-        grams=picked?picked.g:100;
+        rawMode=true;grams=picked?effFood().g:100;
         draw(bd);
       });
       inp.oninput=()=>{
@@ -4055,15 +4075,16 @@ function openAddFood(defaultMeal="Pranzo"){
       bindPicks();
       if(picked){
         bd.querySelector("#fBack").onclick=()=>{picked=null;draw(bd);};
+        bd.querySelectorAll("[data-raw]").forEach(b=>b.onclick=()=>{rawMode=b.dataset.raw==="1";draw(bd);});
         const fg=bd.querySelector("#fGrams");
         fg.oninput=()=>{
           grams=num(fg.value);
-          bd.querySelector("#fPrev").innerHTML=foodPrevHtml(picked,grams);
+          bd.querySelector("#fPrev").innerHTML=foodPrevHtml(effFood(),grams);
         };
         bd.querySelector("#fConfirm").onclick=()=>{
           if(!grams){toast("Inserisci la quantità");return;}
-          const base={k:picked.kcal,p:picked.p,c:picked.c,f:picked.f,fi:picked.fi||0},a=foodAt(base,grams);
-          editDay(cur(),d=>d.items.push(cleanItem({meal:selMeal,name:picked.name,g:grams,...a,b:base})));
+          const ef=effFood(),base={k:ef.kcal,p:ef.p,c:ef.c,f:ef.f,fi:ef.fi||0},a=foodAt(base,grams);
+          editDay(cur(),d=>d.items.push(cleanItem({meal:selMeal,name:ef.name,g:grams,...a,b:base})));
           closeSheet();
           toast(`Aggiunto a ${selMeal}`);
         };
