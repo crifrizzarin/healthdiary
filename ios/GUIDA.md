@@ -166,14 +166,19 @@ Sul telefono:
 
 ## Fase 6 — Compila e installa
 
-Nella finestra Ubuntu:
+Nella finestra Ubuntu, scarica il progetto da GitHub (il repository è pubblico, non serve login):
 
 ```
-cp -r /mnt/c/Users/TUONOME/PERCORSO/healthdiary ~/healthdiary
+git clone -b freebuff/37f83d6106e5781f23c37d07 https://github.com/crifrizzarin/healthdiary.git ~/healthdiary
 cd ~/healthdiary/ios
 ```
 
-Sostituisci il percorso con quello vero della cartella del progetto.
+Se un giorno modifico il codice, in Ubuntu basta:
+
+```
+cd ~/healthdiary
+git pull
+```
 
 Login Apple:
 
