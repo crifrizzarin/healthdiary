@@ -1,0 +1,4 @@
+Info.generated.plist
+*.xcodeproj
+build/
+.xtool/

@@ -1,0 +1,79 @@
+# Diario Salute — app iOS
+
+Guscio nativo intorno alla web app. Aggiunge Apple Health (HealthKit).
+
+**Guida passo passo per il tuo PC: [GUIDA.md](GUIDA.md).**
+
+## Cosa c'è
+- `Sources/DiarioSalute/App.swift`: app SwiftUI con WKWebView e ponte JavaScript.
+- `Sources/DiarioSalute/HealthKitManager.swift`: legge i dati di Salute e li pubblica.
+- `Info.plist` + `App.entitlements`: testo del permesso e entitlement HealthKit.
+- `xtool.yml` + `Package.swift`: build sul tuo PC con xtool.
+- `project.yml`: progetto Xcode generato da XcodeGen, usato in CI.
+- `../.github/workflows/ios.yml`: build e caricamento su TestFlight da GitHub.
+
+## 1. Provarla sul tuo iPhone (Windows, senza Mac)
+
+1. Installa WSL 2 con Ubuntu: PowerShell come amministratore, `wsl --install`, riavvia.
+2. Dentro Ubuntu installa Swift, `usbmuxd` e `usbipd-win` su Windows (serve per passare la porta USB).
+3. Installa xtool: segui `https://xtool.sh/documentation/xtool/installation-linux`.
+4. Prepara l'SDK Darwin: `xtool setup` e `xtool sdk`.
+5. Accedi con il tuo Apple ID: `xtool auth`.
+   - Con l'account a pagamento scegli **API Key**. Usa l'API pubblica di App Store Connect.
+   - Con l'account gratis scegli **Password**. xtool usa API private di Apple per il login.
+     In questo caso usa un Apple ID separato, non il tuo personale.
+6. Collega l'iPhone con il cavo e sbloccalo.
+7. Da questa cartella: `xtool dev`.
+8. Sul telefono: accetta il profilo dello sviluppatore in Impostazioni › Generali › VPN e gestione dispositivi.
+9. Apri l'app e concedi l'accesso a Salute.
+
+Con l'Apple ID gratis l'app scade dopo 7 giorni. Con l'account a pagamento dura un anno.
+
+## 2. Pubblicarla sull'App Store
+
+Serve l'Apple Developer Program (99 $/anno). Questi passaggi li puoi fare solo tu, perché servono il tuo account e le tue chiavi.
+
+1. **App ID.** In Certificates, Identifiers & Profiles crea un App ID `com.cristian.diariosalute` e attiva la capability **HealthKit**.
+2. **App Store Connect.** Crea una nuova app: nome "Diario Salute", bundle ID uguale, categoria Salute e fitness.
+3. **Chiave API.** In App Store Connect › Utenti e accesso › Integrazioni crea una chiave. Scarica il file `.p8`. Segna Key ID e Issuer ID.
+4. **Secret su GitHub.** Nel repository, Settings › Secrets and variables › Actions, aggiungi:
+   - `APPLE_TEAM_ID`: il Team ID (10 caratteri).
+   - `ASC_KEY_ID`: il Key ID della chiave.
+   - `ASC_ISSUER_ID`: l'Issuer ID.
+   - `ASC_KEY_P8`: il contenuto del file `.p8`.
+5. **Build.** Metti un tag `ios-v1.0` e fai push. Oppure lancia il workflow "iOS TestFlight" a mano.
+6. **TestFlight.** Quando la build è pronta, installala dal TestFlight e prova Salute.
+7. **Revisione.** Compila la scheda: screenshot, descrizione, privacy policy, età. Spiega nella nota per la revisione come usi HealthKit.
+
+## 3. Cosa legge HealthKit
+
+Passi, calorie attive, minuti di esercizio, frequenza cardiaca, frequenza a riposo, HRV, peso, sonno (totale, profondo, REM, tempo a letto).
+
+I dati arrivano alla pagina come oggetto JavaScript:
+
+```js
+window.diarioHealth
+// { steps: 8420, hrv: 62, sleep: { asleepHours: 7.2, deepHours: 1.3, ... }, ... }
+```
+
+La pagina riceve anche un evento:
+
+```js
+window.addEventListener('diariohealth', (e) => {
+  console.log(e.detail);
+});
+```
+
+Per chiedere un aggiornamento: `window.DiarioHealth.refresh()`.
+
+## 4. Cosa non ho potuto provare
+
+- Il codice Swift non è compilato: qui non ho Swift, Xcode né un iPhone.
+- La firma e il caricamento su App Store Connect non sono stati eseguiti: servono il tuo account e le tue chiavi.
+- La web app non legge ancora `window.diarioHealth`: va collegata alla Home.
+
+## 5. Avvertenze
+
+- L'app carica il sito online `https://health-diary-4004a.web.app`. Se il sito non è pubblicato, l'app mostra una pagina bianca.
+- Per l'App Store un'app che è solo un sito dentro un guscio può essere rifiutata (linea guida 4.2). HealthKit aiuta, ma conviene aggiungere funzioni native: notifiche, widget, riepilogo salute.
+- HealthKit richiede un motivo chiaro e dati veri. Non inventare dati.
