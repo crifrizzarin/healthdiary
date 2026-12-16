@@ -88,7 +88,7 @@ Sul sito normale (browser) resta tutto come prima: ntfy o server personale.
 
 - Il codice Swift (HealthKit e notifiche locali) non è compilato: qui non ho Swift, Xcode né un iPhone. Le notifiche vanno provate sul telefono con il pulsante "Prova ad app chiusa".
 - La firma e il caricamento su App Store Connect non sono stati eseguiti: servono il tuo account e le tue chiavi.
-- La web app legge `window.diarioHealth.body` e mette i valori nei giorni (Progressi › Andamento corporeo). I valori modificati a mano non vengono sovrascritti. Le altre voci del payload (passi, HRV, sonno) non sono ancora usate dalla pagina.
+- La web app legge `window.diarioHealth.body` e mette i valori nei giorni (Progressi › Andamento corporeo). Il primo import puo' sostituire valori gia' presenti in quei giorni; dopo, i valori modificati a mano non vengono sovrascritti. Le altre voci del payload (passi, HRV, sonno) non sono ancora usate dalla pagina.
 
 ## 5. Avvertenze
 

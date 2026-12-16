@@ -246,7 +246,7 @@ Dentro l'app le notifiche sono locali: le programma l'iPhone, senza ntfy e senza
 3. Attiva **Notifiche con l'app chiusa**.
 4. Tocca **Prova ad app chiusa**, chiudi l'app e aspetta 10 secondi. La notifica deve arrivare.
 
-Cosa arriva: promemoria delle routine, promemoria giornaliero e consiglio della sera. L'app li riprogramma ogni volta che la apri (per 14 giorni). Se non apri l'app per più di 14 giorni, i promemoria si fermano finché non la riapri.
+Cosa arriva: promemoria delle routine, promemoria giornaliero e consiglio della sera. L'app li riprogramma ogni volta che la apri, per i prossimi 14 giorni e al massimo 60 avvisi (iOS tiene al massimo 64 notifiche in attesa). Se non apri l'app per più di 14 giorni (o prima, se hai molte routine), i promemoria si fermano finché non la riapri.
 
 Limite: se hai attivato il consiglio AI della sera, la notifica arriva all'orario scelto, ma il testo completo lo leggi aprendo l'app.
 

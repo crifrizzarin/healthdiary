@@ -4,7 +4,7 @@ import Foundation
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         NotificationManager.shared.configure()
         return true
     }
@@ -111,6 +111,9 @@ struct WebView: UIViewRepresentable {
             };
             """
             webView.evaluateJavaScript(script, completionHandler: nil)
+            NotificationManager.shared.flushPendingOpen(webView: webView)
+            // Rilegge i dati di Salute ora che la pagina e' pronta: se erano arrivati prima della fine del caricamento, la pagina non li avrebbe ricevuti.
+            NotificationCenter.default.post(name: .diarioHealthRefresh, object: nil)
         }
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {

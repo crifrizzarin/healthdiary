@@ -5,7 +5,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Diario Salute</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Diario Salute legge passi, sonno, frequenza cardiaca, HRV e allenamenti per mostrarti i tuoi dati nella Home. I dati restano sul telefono e nel tuo account.</string>
+	<string>Diario Salute legge passi, sonno, frequenza cardiaca, HRV, allenamenti, peso, massa grassa, massa magra e BMI per mostrarti i tuoi dati nella Home e in Progressi. I dati restano sul telefono e nel tuo account.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

@@ -12,6 +12,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     private let testPrefix = "diario-test-"
     private weak var webView: WKWebView?
     private var configured = false
+    private var pendingOpenURL: String?
 
     /// Da chiamare all'avvio, prima che l'app finisca di partire.
     func configure() {
@@ -144,12 +145,25 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         guard let url = info["url"] as? String, !url.isEmpty else { return }
+        await MainActor.run {
+            self.pendingOpenURL = url
+            if let webView = self.webView { self.deliverOpen(url: url, to: webView) }
+        }
+    }
+
+    /// Chiamata quando la pagina ha finito di caricare: apre la pagina chiesta dalla notifica
+    /// anche se l'app era spenta quando l'utente ha toccato la notifica.
+    func flushPendingOpen(webView: WKWebView) {
+        guard let url = pendingOpenURL else { return }
+        pendingOpenURL = nil
+        deliverOpen(url: url, to: webView)
+    }
+
+    private func deliverOpen(url: String, to webView: WKWebView) {
         guard let data = try? JSONSerialization.data(withJSONObject: ["url": url]),
               let json = String(data: data, encoding: .utf8) else { return }
-        await MainActor.run {
-            let js = "window.dispatchEvent(new CustomEvent('diarionotifyopen',{detail:\(json)}));"
-            self.webView?.evaluateJavaScript(js, completionHandler: nil)
-        }
+        let js = "window.dispatchEvent(new CustomEvent('diarionotifyopen',{detail:\(json)}));"
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
 }
 
