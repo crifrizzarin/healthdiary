@@ -47,13 +47,14 @@ Serve l'Apple Developer Program (99 $/anno). Questi passaggi li puoi fare solo t
 
 ## 3. Cosa legge HealthKit
 
-Passi, calorie attive, minuti di esercizio, frequenza cardiaca, frequenza a riposo, HRV, peso, sonno (totale, profondo, REM, tempo a letto).
+Passi, calorie attive, minuti di esercizio, frequenza cardiaca, frequenza a riposo, HRV, peso, sonno (totale, profondo, REM, tempo a letto) e lo storico delle misurazioni corporee degli ultimi 2 anni (dal campo `body`: peso, massa grassa in %, massa grassa in kg, massa magra, BMI).
 
 I dati arrivano alla pagina come oggetto JavaScript:
 
 ```js
 window.diarioHealth
-// { steps: 8420, hrv: 62, sleep: { asleepHours: 7.2, deepHours: 1.3, ... }, ... }
+// { steps: 8420, hrv: 62, sleep: { asleepHours: 7.2, deepHours: 1.3, ... },
+//   body: [{ date: "2026-12-15", weight: 76.2, bodyFat: 17.1, fatMass: 13.03, leanMass: 58.3, bmi: 24.7 }], ... }
 ```
 
 La pagina riceve anche un evento:
@@ -70,7 +71,7 @@ Per chiedere un aggiornamento: `window.DiarioHealth.refresh()`.
 
 - Il codice Swift non è compilato: qui non ho Swift, Xcode né un iPhone.
 - La firma e il caricamento su App Store Connect non sono stati eseguiti: servono il tuo account e le tue chiavi.
-- La web app non legge ancora `window.diarioHealth`: va collegata alla Home.
+- La web app legge `window.diarioHealth.body` e mette i valori nei giorni (Progressi › Andamento corporeo). I valori modificati a mano non vengono sovrascritti. Le altre voci del payload (passi, HRV, sonno) non sono ancora usate dalla pagina.
 
 ## 5. Avvertenze
 

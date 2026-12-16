@@ -525,6 +525,13 @@ body.resting #toast{bottom:calc(138px + env(safe-area-inset-bottom,0px))}
 .chart{position:relative;min-height:170px}
 .chart svg{display:block;width:100%;touch-action:pan-y}
 .chart text{fill:var(--muted);font:11px var(--body)}
+.body-chart svg{max-height:230px}
+.body-mcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 11px;border-radius:14px;background:var(--sunk);border:1.5px solid transparent;min-height:0;box-shadow:none;color:var(--ink);font:inherit;line-height:1.2}
+.body-mcard b{font:700 19px var(--head);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.body-mcard b small{font:600 11px var(--body);color:var(--muted)}
+.body-mcard .xs{font-weight:600}
+.body-mcard.sel{border-color:var(--accent);background:var(--soft)}
+.body-mcard.sel b{color:var(--accent)}
 .chart .tt{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;border-radius:8px;padding:5px 9px;white-space:nowrap;box-shadow:var(--shadow-md)}
 table{border-collapse:collapse;width:100%;font-size:13px}
 td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left}
@@ -1497,7 +1504,7 @@ function bindPasswordToggles(root){
 }
 
 const STORE_KEY="diario_salute_v1";
-const S={days:{},profile:{},sel:null,tab:"oggi",range:90,exSel:null,ready:false,openHist:new Set()};
+const S={days:{},profile:{},sel:null,tab:"oggi",range:90,exSel:null,bodyMetric:"weight",ready:false,openHist:new Set()};
 let dietCoachPrefs="";
 let dietCoach={busy:false,result:null,error:"",open:false};
 let saveTimer=null,saveFailed=false;
@@ -2853,6 +2860,11 @@ function cleanAdvice(a){
   if(!a.headline){const m=String(a.summary).match(/^.*?[.!?](?=\s|$)/);a={...a,headline:m?m[0]:String(a.summary)};}
   return{ts:num(a.ts),headline:t(a.headline,160),summary:t(a.summary,700),training:t(a.training,500),food:t(a.food,500),sleep:t(a.sleep,500),tomorrow:t(a.tomorrow,400)};
 }
+function cleanHkBody(v){
+  const o=obj(v),r={};
+  for(const k of ["weight","bodyFat","fatMass","leanMass","bmi"]){const n=num(o[k]);if(n>0)r[k]=n;}
+  return r;
+}
 function cleanDay(d){
   d=obj(d);
   const sessions=arr(d.sessions).map(cleanSession);
@@ -2878,6 +2890,8 @@ function cleanDay(d){
     visceralFat:num(d.visceralFat),
     metabolicAge:num(d.metabolicAge),
     bmrScale:num(d.bmrScale),
+    bmi:num(d.bmi),
+    hkBody:cleanHkBody(d.hkBody),
     sleep:sleepSet?sleepVal:0,
     sleepSet,
     advice:cleanAdvice(d.advice),
@@ -3628,6 +3642,42 @@ function applyScaleReading(id,r){
   scaleScan={day:id,prev,read:keys.map(k=>`${SCALE_LABELS[k][0]} ${fmt(r[k],1)}${SCALE_LABELS[k][1]?(SCALE_LABELS[k][1]==="%"?"%":" "+SCALE_LABELS[k][1]):""}`)};
   editDay(id,d=>{for(const k of keys)d[k]=r[k];});   // editDay ridisegna la pagina: il riquadro di controllo e' gia' pronto
   return keys.length;
+}
+
+/* ---------- Apple Health (app iOS): porta in Diario Salute i dati della bilancia ---------- */
+function applyHealthKit(h){
+  const rows=arr(h&&h.body);
+  if(!rows.length)return false;
+  let changed=false;
+  for(const row of rows){
+    const date=String(obj(row).date||"");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
+    const dd=day(date),prev=cleanHkBody(dd.hkBody),nowHk={};
+    for(const k of ["weight","bodyFat","fatMass","leanMass","bmi"]){
+      const v=num(row[k]);
+      if(!(v>0))continue;
+      const rv=Math.round(v*100)/100;
+      nowHk[k]=rv;
+      // Se quel giorno il valore e' stato cambiato a mano, non lo sovrascrivere.
+      if(prev[k]!==undefined&&num(dd[k])>0&&Math.abs(num(dd[k])-prev[k])>0.001)continue;
+      if(Math.abs(num(dd[k])-rv)>0.001){dd[k]=rv;changed=true;}
+    }
+    if(Object.keys(nowHk).length)dd.hkBody=nowHk;
+  }
+  return changed;
+}
+function healthKitIncoming(h){
+  if(!h||typeof h!=="object")return;
+  window.diarioHealth=h;
+  if(applyHealthKit(h)){
+    touch();
+    if(S.ready)render();
+  }
+}
+window.addEventListener("diariohealth",e=>healthKitIncoming(e.detail||window.diarioHealth));
+if(window.diarioHealth)healthKitIncoming(window.diarioHealth);
+function refreshHealthKit(){
+  try{if(window.DiarioHealth&&typeof window.DiarioHealth.refresh==="function")window.DiarioHealth.refresh();}catch(e){}
 }
 function dietCoachSignature(id){
   const d=day(id),t=targets(id),tot=totals(id);
@@ -5128,6 +5178,9 @@ function viewBilancia(){
       <label class="field">Peso corporeo (kg)
         <input id="scWeight" type="number" step="0.1" inputmode="decimal" placeholder="${t.w}" value="${d.weight||""}">
       </label>
+      <label class="field">BMI
+        <input id="scBmi" type="number" step="0.1" inputmode="decimal" placeholder="Es. 22.0" value="${d.bmi||""}">
+      </label>
       <label class="field">Massa grassa (%)
         <input id="scBodyFat" type="number" step="0.1" inputmode="decimal" placeholder="Es. 16.5" value="${d.bodyFat||""}">
       </label>
@@ -5730,21 +5783,77 @@ function exSearchResults(q){
   return exSearchNames().filter(n=>{const t=normTxt(n)+" "+normTxt(exInfo(n).muscle);return toks.every(k=>t.includes(k));})
     .sort((a,b)=>(hist.has(b)?1:0)-(hist.has(a)?1:0)||a.localeCompare(b,"it")).slice(0,10).map(n=>({name:n,done:hist.has(n),muscle:exInfo(n).muscle}));
 }
+/* ---------- Andamento corporeo: metriche e grafico ---------- */
+const BODY_METRICS=[
+  {id:"weight",label:"Peso",field:"weight",color:"var(--accent)",unit:"kg",dec:1},
+  {id:"bodyFat",label:"Grasso %",field:"bodyFat",color:"var(--c)",unit:"%",dec:1},
+  {id:"fatMass",label:"Grasso kg",field:"fatMass",color:"var(--c)",unit:"kg",dec:1},
+  {id:"leanMass",label:"Massa magra",field:"leanMass",color:"var(--p)",unit:"kg",dec:1},
+  {id:"muscleMass",label:"Muscolo",field:"muscleMass",color:"var(--p)",unit:"kg",dec:1},
+  {id:"bmi",label:"BMI",field:"bmi",color:"var(--f)",unit:"",dec:1},
+  {id:"bodyWater",label:"Acqua",field:"bodyWater",color:"var(--water)",unit:"%",dec:1},
+  {id:"visceralFat",label:"Grasso viscerale",field:"visceralFat",color:"var(--warn)",unit:"",dec:1},
+  {id:"boneMass",label:"Ossa",field:"boneMass",color:"var(--muted)",unit:"kg",dec:1},
+  {id:"metabolicAge",label:"Età metabolica",field:"metabolicAge",color:"var(--p)",unit:"anni",dec:0},
+  {id:"bmrScale",label:"Metabolismo basale",field:"bmrScale",color:"var(--f)",unit:"kcal",dec:0}
+];
+function bodyChartSvg(pts,color,unit,dec){
+  if(!pts.length)return `<p class="xs muted">Nessun dato.</p>`;
+  if(pts.length===1){
+    return `<div class="subcard row between"><span class="xs muted">${esc(long(pts[0].d))}</span><b>${fmt(pts[0].v,dec)}${unit?" "+unit:""}</b></div>`;
+  }
+  const vals=pts.map(x=>x.v);
+  const min=Math.min(...vals),max=Math.max(...vals);
+  const pad=Math.max((max-min)*0.14,Math.pow(10,-dec)*2);
+  const lo=min-pad,hi=max+pad,span=Math.max(0.1,hi-lo);
+  const W=340,H=196,padL=42,padR=14,padT=18,padB=26;
+  const x=i=>padL+i*(W-padL-padR)/(pts.length-1);
+  const y=v=>H-padB-(v-lo)/span*(H-padT-padB);
+  const coords=pts.map((p,i)=>[x(i),y(p.v)]);
+  let path=`M${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+  for(let i=0;i<coords.length-1;i++){
+    const p0=coords[Math.max(0,i-1)],p1=coords[i],p2=coords[i+1],p3=coords[Math.min(coords.length-1,i+2)];
+    const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+    const c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+    path+=` C${c1x.toFixed(1)} ${c1y.toFixed(1)},${c2x.toFixed(1)} ${c2y.toFixed(1)},${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  const last=coords[coords.length-1],first=coords[0];
+  const area=`${path} L${last[0].toFixed(1)} ${(H-padB).toFixed(1)} L${first[0].toFixed(1)} ${(H-padB).toFixed(1)} Z`;
+  const gid="bg"+Math.random().toString(36).slice(2,8);
+  const mid=(min+max)/2;
+  const gridLines=[[max,""],[mid,"3 4"],[min,""]].map(([g,dash])=>{
+    const gy=y(g);
+    return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="var(--grid)" ${dash?`stroke-dasharray="${dash}"`: ""}/><text x="${padL-6}" y="${(gy+3.5).toFixed(1)}" text-anchor="end">${fmt(g,dec)}</text>`;
+  }).join("");
+  const step=Math.max(1,Math.ceil(pts.length/12));
+  const dots=coords.filter((_,i)=>i===0||i===coords.length-1||(pts.length<=30&&i%step===0));
+  return `<div class="chart body-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.3"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs>
+    ${gridLines}
+    <path d="${area}" fill="url(#${gid})"/>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots.map(c=>`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.7" fill="var(--surface)" stroke="${color}" stroke-width="2"/>`).join("")}
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" fill="${color}" stroke="var(--surface)" stroke-width="2.5"/>
+    <text x="${padL}" y="${H-7}">${esc(short(pts[0].d))}</text>
+    <text x="${W-padR}" y="${H-7}" text-anchor="end">${esc(short(pts[pts.length-1].d))}</text>
+  </svg></div>`;
+}
+
 function viewProgressi(){
   const allKeys=Object.keys(S.days).sort();
   const cutoff=S.range>0?addDays(today(),-S.range+1):"0000-00-00";
   const keys=allKeys.filter(k=>k>=cutoff);
 
-  const wPts=keys.filter(k=>S.days[k].weight>0).map(k=>({d:k,v:S.days[k].weight}));
-  const bfPts=keys.filter(k=>S.days[k].bodyFat>0).map(k=>({d:k,v:S.days[k].bodyFat}));
-  const lmPts=keys.filter(k=>S.days[k].leanMass>0).map(k=>({d:k,v:S.days[k].leanMass}));
-  const fmPts=keys.filter(k=>S.days[k].fatMass>0).map(k=>({d:k,v:S.days[k].fatMass}));
-  const mmPts=keys.filter(k=>S.days[k].muscleMass>0).map(k=>({d:k,v:S.days[k].muscleMass}));
-  const bwPts=keys.filter(k=>S.days[k].bodyWater>0).map(k=>({d:k,v:S.days[k].bodyWater}));
-  const vfPts=keys.filter(k=>S.days[k].visceralFat>0).map(k=>({d:k,v:S.days[k].visceralFat}));
-  const bmPts=keys.filter(k=>S.days[k].boneMass>0).map(k=>({d:k,v:S.days[k].boneMass}));
-  const maPts=keys.filter(k=>S.days[k].metabolicAge>0).map(k=>({d:k,v:S.days[k].metabolicAge}));
-  const bmrPts=keys.filter(k=>S.days[k].bmrScale>0).map(k=>({d:k,v:S.days[k].bmrScale}));
+  const bodyVals=(d,f)=>{
+    if(f==="bmi")return d.bmi>0?d.bmi:(d.weight>0&&S.profile.height>0?Math.round(d.weight/Math.pow(S.profile.height/100,2)*10)/10:0);
+    if(f==="fatMass")return d.fatMass>0?d.fatMass:(d.weight>0&&d.bodyFat>0?Math.round(d.weight*d.bodyFat/10)/10:0);
+    if(f==="leanMass")return d.leanMass>0?d.leanMass:(d.weight>0&&d.bodyFat>0?Math.round((d.weight-d.weight*d.bodyFat/100)*10)/10:0);
+    return num(d[f]);
+  };
+  const bodyPts=f=>keys.map(k=>({d:k,v:bodyVals(S.days[k],f)})).filter(x=>x.v>0);
+  const bodySeries=BODY_METRICS.map(m=>({m,pts:bodyPts(m.field)})).filter(x=>x.pts.length>0);
+  const selBody=bodySeries.find(x=>x.m.id===S.bodyMetric)||bodySeries[0]||null;
+  const hkDays=Object.keys(S.days).filter(k=>S.days[k].hkBody&&Object.keys(S.days[k].hkBody).length).length;
 
   const kPts=keys.map(k=>({d:k,v:totals(k).kcal})).filter(x=>x.v>0);
   const waterPts=keys.filter(k=>S.days[k].water>0).map(k=>({d:k,v:S.days[k].water}));
@@ -5766,9 +5875,37 @@ function viewProgressi(){
   const sleepBalanceTxt=sleepWinP.nights?(sleepBalance>0?`+${fmt(sleepBalance,1)} h`:sleepBalance<0?`${fmt(sleepBalance,1)} h`:`0 h`):"—";
   const sleepBalanceColor=sleepBalance>0?"var(--accent)":sleepBalance<0?"var(--bad)":"var(--muted)";
 
-  const curW=latestWeight();
-  const deltaW=wPts.length>=2?Math.round((wPts[wPts.length-1].v-wPts[0].v)*10)/10:0;
   const goalW=S.profile.goalWeight||0;
+  const deltaTxt=(dl,unit,dec)=>dl===0?"invariato":`${dl>0?"+":"−"}${fmt(Math.abs(dl),dec)}${unit?" "+unit:""}`;
+  const bodyCards=bodySeries.map(({m,pts})=>{
+    const last=pts[pts.length-1].v,first=pts[0].v;
+    const dl=Math.round((last-first)*Math.pow(10,m.dec))/Math.pow(10,m.dec);
+    const on=selBody&&selBody.m.id===m.id;
+    return `<button type="button" class="body-mcard${on?" sel":""}" data-bodymetric="${m.id}" aria-pressed="${on}">
+      <span class="xs muted">${m.label}</span>
+      <b>${fmt(last,m.dec)}${m.unit?`<small> ${m.unit}</small>`:""}</b>
+      <span class="xs muted">${pts.length<2?esc(short(pts[0].d)):deltaTxt(dl,m.unit,m.dec)}</span>
+    </button>`;
+  }).join("");
+  let bodyDetail="";
+  if(selBody){
+    const m=selBody.m,bpts=selBody.pts,vals=bpts.map(x=>x.v);
+    const bmin=Math.min(...vals),bmax=Math.max(...vals),bavg=vals.reduce((a,b)=>a+b,0)/vals.length;
+    const dl=Math.round((vals[vals.length-1]-vals[0])*Math.pow(10,m.dec))/Math.pow(10,m.dec);
+    bodyDetail=`<div class="subcard stack" style="gap:8px">
+      <div class="row between">
+        <div><b>${m.label}</b>${m.unit?` <span class="xs muted">${m.unit}</span>`:""}</div>
+        <span class="xs muted">${bpts.length} ${bpts.length===1?"valore":"valori"} · ${esc(short(bpts[0].d))}${bpts.length>1?" → "+esc(short(bpts[bpts.length-1].d)):""}</span>
+      </div>
+      ${bodyChartSvg(bpts,m.color,m.unit,m.dec)}
+      <div class="grid3">
+        <div class="kpi-box"><span>Minimo</span><b>${fmt(bmin,m.dec)}</b></div>
+        <div class="kpi-box"><span>Media</span><b>${fmt(bavg,m.dec)}</b></div>
+        <div class="kpi-box"><span>Massimo</span><b>${fmt(bmax,m.dec)}</b></div>
+      </div>
+      ${bpts.length>1?`<div class="row between"><span class="xs muted">Variazione nel periodo</span><b style="color:${dl<0?"var(--accent)":dl>0?"var(--c)":"var(--muted)"}">${deltaTxt(dl,m.unit,m.dec)}</b></div>`:""}
+    </div>`;
+  }
 
   const sessions=allSessions(true);
   const allExNames=[...new Set(sessions.flatMap(x=>x.ex.map(e=>e.name)))];
@@ -5827,18 +5964,6 @@ function viewProgressi(){
     </svg></div>`;
   }
 
-  const extraCharts=[
-    [bfPts,"Massa Grassa","var(--c)","%",1],
-    [fmPts,"Massa Grassa (kg)","var(--c)","kg",1],
-    [lmPts,"Massa Magra","var(--p)","kg",1],
-    [mmPts,"Massa Muscolare","var(--p)","",1],
-    [bwPts,"Acqua Corporea","var(--water)","%",1],
-    [vfPts,"Grasso Viscerale","var(--warn)","",1],
-    [bmPts,"Massa Ossea","var(--muted)","kg",1],
-    [maPts,"Età Metabolica","var(--p)","anni",0],
-    [bmrPts,"Metabolismo Basale (BMR)","var(--f)","kcal",0]
-  ].filter(([pts])=>pts.length>0);
-
   const ranges=[[7,"7 gg"],[30,"30 gg"],[90,"90 gg"],[0,"Tutto"]];
   const tNow=targets(cur());
 
@@ -5863,22 +5988,12 @@ function viewProgressi(){
 
   <section class="panel stack">
     <div class="row between">
-      <div><h3>Andamento Peso Corporeo</h3><span class="xs muted">${goalW>0?`Obiettivo: ${goalW} kg`:"Peso e composizione corporea"}</span></div>
-      <div style="text-align:right">
-        <b>${curW} kg</b>
-        ${deltaW!==0?`<br><span class="xs" style="color:${deltaW<0?"var(--accent)":"var(--c)"}">${deltaW>0?"+":""}${deltaW} kg nel periodo</span>`:""}
-      </div>
+      <div><h3>Andamento corporeo</h3><span class="xs muted">${goalW>0?`Obiettivo: ${goalW} kg · `:""}${bodySeries.length?`${bodySeries.length} ${bodySeries.length===1?"parametro":"parametri"} corporei`:"Nessuna misurazione"}</span></div>
+      ${hkDays?`<span class="tag" title="Dati importati da Apple Health">Apple Health</span>`:""}
     </div>
-    ${chartSvg(wPts,"var(--accent)","kg",1,goalW)}
-    ${extraCharts.map(([pts,label,col,unit,dec])=>`
-      <div class="stack" style="gap:6px;padding-top:10px;border-top:1px solid var(--line)">
-        <div class="row between">
-          <b>${label}</b>
-          <span class="tag">${fmt(pts[pts.length-1].v,dec)} ${unit}</span>
-        </div>
-        ${chartSvg(pts,col,unit,dec,0)}
-      </div>
-    `).join("")}
+    ${bodySeries.length?`
+      <div class="grid2">${bodyCards}</div>
+      ${bodyDetail}`:`<p class="xs muted">Nessun dato corporeo in questo periodo. Attiva la sincronizzazione con Apple Health nell'app iPhone oppure inserisci i valori da Oggi › Bilancia smart.</p>`}
   </section>
 
   <section class="panel stack">
@@ -6628,9 +6743,10 @@ function bindViewEvents(){
         d.boneMass=num($("#scBoneMass").value);
         d.metabolicAge=num($("#scMetabolicAge").value);
         d.bmrScale=num($("#scBmr").value);
+        d.bmi=num($("#scBmi").value);
       });
     };
-    ["#scWeight","#scBodyFat","#scLeanMass","#scFatMass","#scMuscleMass","#scBodyWater","#scVisceralFat","#scBoneMass","#scMetabolicAge","#scBmr"].forEach(sel=>{
+    ["#scWeight","#scBmi","#scBodyFat","#scLeanMass","#scFatMass","#scMuscleMass","#scBodyWater","#scVisceralFat","#scBoneMass","#scMetabolicAge","#scBmr"].forEach(sel=>{
       const inp=$(sel);
       if(inp)inp.onchange=saveScale;
     });
@@ -6675,6 +6791,7 @@ function bindViewEvents(){
     });
   }else if(S.tab==="progressi"){
     v.querySelectorAll("[data-rng]").forEach(b=>b.onclick=()=>{S.range=+b.dataset.rng;render();});
+    v.querySelectorAll("[data-bodymetric]").forEach(b=>b.onclick=()=>{S.bodyMetric=b.dataset.bodymetric;render();});
     const exSel=$("#progExSel");
     if(exSel)exSel.onchange=()=>{S.exSel=exSel.value;render();};
     const exQ=$("#progExSearch"),exRes=$("#progExResults");
@@ -7260,6 +7377,7 @@ showStatus();
 render();
 renderAuthGate();
 handleInviteLink();
+refreshHealthKit();
 startNetwork();
 initCloud();
 queuePush(3000);
@@ -7272,7 +7390,7 @@ if(/[?&]open=advice\b/.test(location.search)){
   },1200);
 }else setTimeout(()=>maybeAutoEveningAdvice(),4000);
 setInterval(()=>maybeAutoEveningAdvice(),60*1000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(()=>maybeAutoEveningAdvice(),1500);});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshHealthKit();setTimeout(()=>maybeAutoEveningAdvice(),1500);}});
 if(hasUnlockedSession()&&NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
 
 const peerScript=document.createElement("script");

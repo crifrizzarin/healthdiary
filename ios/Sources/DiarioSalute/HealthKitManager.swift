@@ -14,7 +14,7 @@ final class HealthKitManager: ObservableObject {
         let quantities: [HKQuantityTypeIdentifier] = [
             .stepCount, .activeEnergyBurned, .appleExerciseTime,
             .heartRate, .restingHeartRate, .heartRateVariabilitySDNN,
-            .bodyMass, .height
+            .bodyMass, .bodyFatPercentage, .leanBodyMass, .bodyMassIndex, .height
         ]
         for id in quantities {
             if let type = HKQuantityType.quantityType(forIdentifier: id) { types.insert(type) }
@@ -57,6 +57,7 @@ final class HealthKitManager: ObservableObject {
         payload["restingHeartRate"] = await latest(.restingHeartRate, unit: bpm) ?? 0
         payload["hrv"] = await latest(.heartRateVariabilitySDNN, unit: .secondUnit(with: .milli)) ?? 0
         payload["weight"] = await latest(.bodyMass, unit: .gramUnit(with: .kilo)) ?? 0
+        payload["body"] = await bodyHistory()
         payload["sleep"] = await sleepLastNight() ?? [:]
 
         if let data = try? JSONSerialization.data(withJSONObject: payload),
@@ -94,6 +95,72 @@ final class HealthKitManager: ObservableObject {
             ) { _, samples, _ in
                 let value = (samples?.first as? HKQuantitySample)?.quantity.doubleValue(for: unit)
                 continuation.resume(returning: value)
+            }
+            store.execute(query)
+        }
+    }
+
+    // MARK: - Misurazioni corporee (bilancia smart, per esempio Renpho Health)
+
+    /// Storico degli ultimi 2 anni, un valore per giorno e per tipo.
+    private func bodyHistory() async -> [[String: Any]] {
+        let calendar = Calendar.current
+        let start = calendar.date(byAdding: .year, value: -2, to: Date()) ?? Date()
+        let weights = await samples(.bodyMass, unit: .gramUnit(with: .kilo), since: start)
+        let fats = await samples(.bodyFatPercentage, unit: .percent(), since: start)
+        let leans = await samples(.leanBodyMass, unit: .gramUnit(with: .kilo), since: start)
+        let bmis = await samples(.bodyMassIndex, unit: .count(), since: start)
+
+        func dayKey(_ date: Date) -> String {
+            let c = calendar.dateComponents([.year, .month, .day], from: date)
+            return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        }
+
+        var days: [String: [String: Double]] = [:]
+        func put(_ list: [(date: Date, value: Double)], _ key: String, transform: (Double) -> Double = { $0 }) {
+            for sample in list {
+                let value = transform(sample.value)
+                guard value.isFinite, value > 0 else { continue }
+                days[dayKey(sample.date), default: [:]][key] = value
+            }
+        }
+        put(weights, "weight")
+        // HealthKit salva le percentuali tra 0 e 1: qui diventano 0-100.
+        put(fats, "bodyFat") { $0 <= 1.5 ? $0 * 100 : $0 }
+        put(leans, "leanMass")
+        put(bmis, "bmi")
+
+        var out: [[String: Any]] = []
+        for key in days.keys.sorted() {
+            var entry = days[key] ?? [:]
+            if let weight = entry["weight"], let fat = entry["bodyFat"] {
+                entry["fatMass"] = weight * fat / 100
+            }
+            var row: [String: Any] = ["date": key]
+            for (name, value) in entry {
+                row[name] = (value * 100).rounded() / 100
+            }
+            out.append(row)
+        }
+        return out
+    }
+
+    /// Tutti i campioni di un tipo, dal piu' vecchio al piu' recente.
+    private func samples(_ id: HKQuantityTypeIdentifier, unit: HKUnit, since: Date) async -> [(date: Date, value: Double)] {
+        guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return [] }
+        let predicate = HKQuery.predicateForSamples(withStart: since, end: Date(), options: .strictStartDate)
+        let sort = [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)]
+        return await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: type,
+                predicate: predicate,
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: sort
+            ) { _, result, _ in
+                let list = (result as? [HKQuantitySample])?.map {
+                    (date: $0.endDate, value: $0.quantity.doubleValue(for: unit))
+                } ?? []
+                continuation.resume(returning: list)
             }
             store.execute(query)
         }
