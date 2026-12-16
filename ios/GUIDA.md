@@ -3,7 +3,17 @@
 Questa guida porta l'app sul tuo iPhone, con Apple Health, senza Mac e senza App Store.
 Segui i passi in ordine. I comandi si copiano e si incollano.
 
-Tempo: circa 1 ora la prima volta. Serve una connessione veloce: scarichi Xcode (circa 10 GB).
+Tempo: circa 1 ora la prima volta. Serve una connessione veloce: scarichi Xcode (circa 2 GB).
+
+---
+
+## Dove sono i file (leggi prima)
+
+- **Cartella del progetto in Ubuntu**: `~/healthdiary`, cioè `/home/crifr/healthdiary`. Qui fai `git pull`.
+- **Cartella dell'app iPhone**: `~/healthdiary/ios`, cioè `/home/crifr/healthdiary/ios`. Qui lanci `xtool dev`.
+- **`public/index.html`**: la pagina che vedi (grafica, grafici, calcoli, AI). È scritta in **HTML, CSS e JavaScript**. È la stessa pagina sia sul sito `https://health-diary-4004a.web.app` sia dentro l'app iPhone.
+- **`ios/`**: l'app iPhone vera e propria. È scritta in **Swift** (SwiftUI, WebKit, HealthKit, notifiche). È quella che xtool compila e installa.
+- **GitHub**: repository `crifrizzarin/healthdiary`. Le mie modifiche vanno sul ramo `freebuff/37f83d6106e5781f23c37d07` (quello che xtool usa con `git clone -b`). Firebase pubblica il sito quando arriva un push sul ramo `main`: finché le modifiche restano sul mio ramo, il sito online non cambia.
 
 ---
 
@@ -173,11 +183,15 @@ git clone -b freebuff/37f83d6106e5781f23c37d07 https://github.com/crifrizzarin/h
 cd ~/healthdiary/ios
 ```
 
+Il progetto finisce in `~/healthdiary` (cioè `/home/crifr/healthdiary`). I comandi `git` si fanno in `~/healthdiary`; `xtool` si usa in `~/healthdiary/ios`.
+
 Se un giorno modifico il codice, in Ubuntu basta:
 
 ```
 cd ~/healthdiary
 git pull
+cd ~/healthdiary/ios
+xtool dev
 ```
 
 Login Apple:
@@ -197,7 +211,7 @@ xtool setup
 Alla domanda sul file Xcode, incolla:
 
 ```
-/mnt/c/Users/TUONOME/Downloads/Xcode_27.1.xip
+/mnt/c/Users/crifr/Downloads/Xcode_27.1.xip
 ```
 
 Attendi. Estrae l'SDK. Può durare 10-20 minuti.
@@ -223,13 +237,32 @@ Se la pillola compare, HealthKit funziona. Se non compare, il permesso è negato
 
 ---
 
+## Fase 8 — Notifiche dell'app
+
+Dentro l'app le notifiche sono locali: le programma l'iPhone, senza ntfy e senza server TrueNAS.
+
+1. Nell'app: **Profilo** › sezione Notifiche.
+2. Tocca **Attiva**. L'iPhone chiede il permesso: tocca **Consenti**.
+3. Attiva **Notifiche con l'app chiusa**.
+4. Tocca **Prova ad app chiusa**, chiudi l'app e aspetta 10 secondi. La notifica deve arrivare.
+
+Cosa arriva: promemoria delle routine, promemoria giornaliero e consiglio della sera. L'app li riprogramma ogni volta che la apri (per 14 giorni). Se non apri l'app per più di 14 giorni, i promemoria si fermano finché non la riapri.
+
+Limite: se hai attivato il consiglio AI della sera, la notifica arriva all'orario scelto, ma il testo completo lo leggi aprendo l'app.
+
+Il sito nel browser continua a usare ntfy o il server come prima. Il blocco nuovo compare solo dentro l'app iPhone.
+
+---
+
 ## Ogni 7 giorni
 
 Con l'Apple ID gratis la firma scade. L'app non si apre più. Non perdere i dati: sono nel tuo account.
 
-Ricollega il telefono, `usbipd attach --wsl --busid 4-4`, poi:
+Ricollega il telefono. In PowerShell (amministratore): `usbipd attach --wsl --busid 3-1`. Poi in Ubuntu:
 
 ```
+cd ~/healthdiary
+git pull
 cd ~/healthdiary/ios
 xtool dev
 ```
@@ -254,3 +287,11 @@ Impostazioni › Generali › VPN e gestione dispositivi › fidati dello svilup
 
 **Salute non chiede il permesso**
 L'entitlement non è stato applicato. Controlla `App.entitlements` e `xtool.yml`. Con l'account gratis può non funzionare: in quel caso servono i 99 $/anno oppure i Comandi Rapidi.
+
+**Le notifiche dell'app non arrivano**
+1. Controlla il permesso: Impostazioni › Diario Salute › Notifiche › Consenti notifiche.
+2. Nell'app: Profilo › Notifiche con l'app chiusa attivo, poi riapri l'app per riprogrammare gli avvisi.
+3. Se hai rifatto la firma dopo 7 giorni, riapri l'app almeno una volta.
+
+**Il sito online non cambia dopo un push**
+Firebase pubblica solo il ramo `main`. Se le modifiche sono sul ramo `freebuff/37f83d6106e5781f23c37d07`, il sito resta com'è finché non le unisci a `main`.

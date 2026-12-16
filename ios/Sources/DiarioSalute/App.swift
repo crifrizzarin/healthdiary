@@ -1,9 +1,18 @@
 import SwiftUI
 import WebKit
 import Foundation
+import UIKit
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        NotificationManager.shared.configure()
+        return true
+    }
+}
 
 @main
 struct DiarioSaluteApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var health = HealthKitManager()
 
     var body: some Scene {
@@ -65,8 +74,10 @@ struct WebView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(context.coordinator, name: "health")
+        config.userContentController.add(NotificationBridge.shared, name: "notify")
 
         let webView = WKWebView(frame: .zero, configuration: config)
+        NotificationManager.shared.attach(webView: webView)
         webView.navigationDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.scrollView.contentInsetAdjustmentBehavior = .never

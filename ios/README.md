@@ -7,6 +7,7 @@ Guscio nativo intorno alla web app. Aggiunge Apple Health (HealthKit).
 ## Cosa c'è
 - `Sources/DiarioSalute/App.swift`: app SwiftUI con WKWebView e ponte JavaScript.
 - `Sources/DiarioSalute/HealthKitManager.swift`: legge i dati di Salute e li pubblica.
+- `Sources/DiarioSalute/NotificationManager.swift`: notifiche locali (permesso, programmazione, ponte `window.webkit.messageHandlers.notify`).
 - `Info.plist` + `App.entitlements`: testo del permesso e entitlement HealthKit.
 - `xtool.yml` + `Package.swift`: build sul tuo PC con xtool.
 - `project.yml`: progetto Xcode generato da XcodeGen, usato in CI.
@@ -67,9 +68,25 @@ window.addEventListener('diariohealth', (e) => {
 
 Per chiedere un aggiornamento: `window.DiarioHealth.refresh()`.
 
+## 3b. Notifiche (locali, senza server)
+
+Dentro l'app la pagina non usa ntfy ne' il server TrueNAS. Se trova il ponte nativo (`window.webkit.messageHandlers.notify`), manda a Swift i promemoria dei prossimi 14 giorni e Swift li programma con `UNUserNotificationCenter`. Funzionano anche con l'app chiusa.
+
+Comandi dal ponte:
+
+```js
+window.webkit.messageHandlers.notify.postMessage({ id: "1", action: "request" });                              // permesso
+window.webkit.messageHandlers.notify.postMessage({ id: "2", action: "sync", items: [{ id, at, title, body, url }] }); // promemoria (at in secondi Unix)
+window.webkit.messageHandlers.notify.postMessage({ id: "3", action: "test", title: "Diario Salute", body: "...", delay: 10 }); // prova
+```
+
+Swift risponde chiamando `window.__diarioNotifyReply(id, json)`. Al tocco di una notifica con `url`, la pagina riceve l'evento `diarionotifyopen`.
+
+Sul sito normale (browser) resta tutto come prima: ntfy o server personale.
+
 ## 4. Cosa non ho potuto provare
 
-- Il codice Swift non è compilato: qui non ho Swift, Xcode né un iPhone.
+- Il codice Swift (HealthKit e notifiche locali) non è compilato: qui non ho Swift, Xcode né un iPhone. Le notifiche vanno provate sul telefono con il pulsante "Prova ad app chiusa".
 - La firma e il caricamento su App Store Connect non sono stati eseguiti: servono il tuo account e le tue chiavi.
 - La web app legge `window.diarioHealth.body` e mette i valori nei giorni (Progressi › Andamento corporeo). I valori modificati a mano non vengono sovrascritti. Le altre voci del payload (passi, HRV, sonno) non sono ancora usate dalla pagina.
 

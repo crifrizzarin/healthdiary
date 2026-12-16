@@ -1635,6 +1635,10 @@ function registerRoutineServiceWorker(){
     .catch(()=>null);
 }
 async function requestNotifyPerm(){
+  if(NATIVE_NOTIFY){
+    const r=await nativeNotifyCall("request");
+    return r&&r.granted?"granted":(r&&r.status==="denied"?"denied":"default");
+  }
   try{
     if(!("Notification" in window))return "unsupported";
     if(Notification.permission==="default")return await Notification.requestPermission();
@@ -1645,6 +1649,7 @@ async function requestNotifyPerm(){
    la manda gia' il server, e se la mostrasse anche l'app aperta arriverebbe doppia. */
 function pushIsActive(){
   const p=S.profile,cfg=pushSrvCfg();
+  if(NATIVE_NOTIFY)return !!p.pushOn;
   if(!p.pushOn)return false;
   return cfg.mode==="server"?(cfg.registered&&!!cfg.url&&!!cfg.token):!!p.pushTopic;
 }
@@ -3679,6 +3684,52 @@ if(window.diarioHealth)healthKitIncoming(window.diarioHealth);
 function refreshHealthKit(){
   try{if(window.DiarioHealth&&typeof window.DiarioHealth.refresh==="function")window.DiarioHealth.refresh();}catch(e){}
 }
+
+/* ---------- Notifiche native dell'app iOS (niente ntfy, niente server) ---------- */
+const NATIVE_NOTIFY=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.notify);
+const nativeNotifyPending=new Map();
+let nativeNotifySeq=0;
+let nativePushInfo={error:false,count:0,granted:false,msg:""};
+function nativeNotifyCall(action,payload){
+  return new Promise(resolve=>{
+    if(!NATIVE_NOTIFY){resolve(null);return;}
+    const id="n"+(++nativeNotifySeq);
+    nativeNotifyPending.set(id,resolve);
+    try{window.webkit.messageHandlers.notify.postMessage(Object.assign({id,action},payload||{}));}
+    catch(e){nativeNotifyPending.delete(id);resolve(null);return;}
+    setTimeout(()=>{if(nativeNotifyPending.has(id)){nativeNotifyPending.delete(id);resolve(null);}},8000);
+  });
+}
+window.__diarioNotifyReply=function(id,json){
+  const fn=nativeNotifyPending.get(String(id));
+  if(!fn)return;
+  nativeNotifyPending.delete(String(id));
+  let data=null;
+  try{data=json?JSON.parse(json):null;}catch(e){}
+  fn(data);
+};
+/* Manda a Swift i promemoria dei prossimi 14 giorni; l'app li trasforma in notifiche locali. */
+async function nativeNotifySync(){
+  if(!NATIVE_NOTIFY)return null;
+  const active=!!S.profile.pushOn;
+  const items=active?Object.entries(plannedEvents(14,14*86400e3)).map(([id,e])=>({
+    id,at:Math.floor(e.at/1000),title:e.title,body:e.body,url:e.url||""
+  })).sort((a,b)=>a.at-b.at).slice(0,60):[];
+  const r=await nativeNotifyCall("sync",{items});
+  if(r){
+    nativePushInfo={error:!!r.error,count:num(r.count),granted:!!r.granted,msg:String(r.msg||"")};
+  }else{
+    nativePushInfo={error:true,count:0,granted:nativePushInfo.granted,msg:""};
+  }
+  return r;
+}
+window.addEventListener("diarionotifyopen",e=>{
+  const url=String(obj(e&&e.detail).url||"");
+  if(/open=advice\b/.test(url)){
+    S.tab="oggi";S.sel=null;render();
+    setTimeout(()=>{maybeAutoEveningAdvice(true);const card=$("#eveningCard");if(card)card.scrollIntoView({behavior:"smooth",block:"start"});},400);
+  }
+});
 function dietCoachSignature(id){
   const d=day(id),t=targets(id),tot=totals(id);
   return JSON.stringify({id,goal:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",age:S.profile.age||18,kcal:t.kcal,p:t.p,c:t.c,f:t.f,tot,items:d.items.map(x=>[x.name,x.g,x.meal])});
@@ -6381,7 +6432,23 @@ function renderEveningSettings(p){
   </div>`;
 }
 
+function renderNativePushSettings(p){
+  const perm=nativePushInfo.granted;
+  return `<div class="subcard stack" style="gap:8px">
+    <div class="row between"><span>Notifiche dell'app</span>
+      <button type="button" class="small soft" id="btnNotifPerm">${perm?"Attive ✓":"Attiva"}</button>
+    </div>
+    <span class="xs muted">Le notifiche arrivano direttamente dall'app iPhone: niente ntfy, niente server TrueNAS. L'app le programma ogni volta che la apri.</span>
+    <label class="row between"><span>Notifiche con l'app chiusa</span><input type="checkbox" id="pPushOn" ${p.pushOn?"checked":""}></label>
+    ${p.pushOn?`
+      <button type="button" class="pri block" id="btnNativeTest">Prova ad app chiusa</button>
+      <span class="xs">Premi Prova, chiudi l'app e aspetta 10 secondi: la notifica arriva lo stesso.</span>
+      <span class="xs muted" id="pushStatus" role="status">${esc(pushStatusText())}</span>
+      ${p.eveningOn?`<span class="xs muted">Consiglio della sera: la notifica arriva all'orario scelto. Il testo completo lo vedi aprendo l'app.</span>`:""}`:""}
+  </div>`;
+}
 function renderPushSettings(p){
+  if(NATIVE_NOTIFY)return renderNativePushSettings(p);
   const cfg=pushSrvCfg(),server=cfg.mode==="server";
   const perm="Notification" in window&&Notification.permission==="granted";
   const serverBlock=`
@@ -6900,11 +6967,22 @@ function bindViewEvents(){
     $("#btnNotifPerm").onclick=async()=>{
       const permission=await requestNotifyPerm();
       if(permission==="granted")notifyUser("Diario Salute","Notifiche attive");
-      else toast(permission==="denied"?"Notifiche bloccate: abilitale nelle impostazioni del browser.":"Qui il browser non le supporta: su iPhone aggiungi prima il sito alla schermata Home.");
+      else toast(permission==="denied"?(NATIVE_NOTIFY?"Notifiche disattivate: abilitale in Impostazioni › Diario Salute › Notifiche.":"Notifiche bloccate: abilitale nelle impostazioni del browser."):"Qui il browser non le supporta: su iPhone aggiungi prima il sito alla schermata Home.");
+      if(NATIVE_NOTIFY&&permission==="granted")syncPush();
       render();
     };
-    $("#pPushOn").onchange=e=>{
-      editProfile(p=>{p.pushOn=e.target.checked;if(p.pushOn&&pushSrvCfg().mode==="ntfy"&&!p.pushTopic)p.pushTopic=makePushTopic();});
+    const nativeTest=$("#btnNativeTest");
+    if(nativeTest)nativeTest.onclick=async()=>{
+      const r=await nativeNotifyCall("test",{title:"Diario Salute",body:"Prova riuscita: le notifiche dell'app arrivano.",delay:10});
+      toast(r&&r.ok?"Fatto: chiudi l'app e aspetta 10 secondi.":"Non riesco a programmare la notifica: controlla il permesso.");
+      if(r&&!r.ok)render();
+    };
+    $("#pPushOn").onchange=async e=>{
+      editProfile(p=>{p.pushOn=e.target.checked;if(p.pushOn&&!NATIVE_NOTIFY&&pushSrvCfg().mode==="ntfy"&&!p.pushTopic)p.pushTopic=makePushTopic();});
+      if(NATIVE_NOTIFY&&e.target.checked){
+        const permission=await requestNotifyPerm();
+        if(permission!=="granted")toast(permission==="denied"?"Notifiche disattivate: abilitale in Impostazioni › Diario Salute › Notifiche.":"Devi dare il permesso alle notifiche.");
+      }
       syncPush();
     };
     const pushMode=$("#pushMode");
@@ -7288,6 +7366,13 @@ async function syncServerPush(){
 }
 
 function pushStatusText(){
+  if(NATIVE_NOTIFY){
+    if(!S.profile.pushOn)return "Notifiche con l'app chiusa disattivate.";
+    if(nativePushInfo.msg)return nativePushInfo.msg;
+    if(!nativePushInfo.granted)return "Permesso notifiche non concesso: tocca “Attiva”.";
+    if(nativePushInfo.error)return "Alcuni avvisi non sono stati programmati: riprovo tra poco.";
+    return nativePushInfo.count?`${nativePushInfo.count} avvisi programmati nell'app.`:"Nessun avviso in programma nei prossimi 14 giorni.";
+  }
   const cfg=pushSrvCfg();
   if(cfg.mode==="server"){
     if(!cfg.registered)return"Dispositivo non ancora collegato al server.";
@@ -7325,8 +7410,12 @@ async function syncPush(){
   if(pushBusy){pushAgain=true;return;}
   pushBusy=true;
   try{
-    await syncNtfyPush();      // con il server attivo svuota gli avvisi ntfy rimasti, con ntfy li programma
-    await syncServerPush();    // con ntfy attivo svuota gli avvisi rimasti sul server, col server li programma
+    if(NATIVE_NOTIFY){
+      await nativeNotifySync();       // l'app nativa usa solo notifiche locali: niente ntfy, niente server
+    }else{
+      await syncNtfyPush();      // con il server attivo svuota gli avvisi ntfy rimasti, con ntfy li programma
+      await syncServerPush();    // con ntfy attivo svuota gli avvisi rimasti sul server, col server li programma
+    }
   }catch(e){pushInfo={error:true,count:0,msg:""};}
   const el=$("#pushStatus");if(el)el.textContent=pushStatusText();
   pushBusy=false;
