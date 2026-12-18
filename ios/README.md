@@ -48,14 +48,16 @@ Serve l'Apple Developer Program (99 $/anno). Questi passaggi li puoi fare solo t
 
 ## 3. Cosa legge HealthKit
 
-Passi, calorie attive, minuti di esercizio, frequenza cardiaca, frequenza a riposo, HRV, peso, sonno (totale, profondo, REM, tempo a letto) e lo storico delle misurazioni corporee degli ultimi 2 anni (dal campo `body`: peso, massa grassa in %, massa grassa in kg, massa magra, BMI).
+Passi, calorie attive, minuti di esercizio, frequenza cardiaca, frequenza a riposo, HRV, peso, sonno (totale, profondo, REM, tempo a letto), lo storico delle misurazioni corporee degli ultimi 2 anni (dal campo `body`: peso, massa grassa in %, massa grassa in kg, massa magra, BMI) e lo storico giornaliero degli ultimi 12 mesi di passi (`stepsDaily`) e sonno (`sleepDaily`), usato dai grafici in Progressi.
 
 I dati arrivano alla pagina come oggetto JavaScript:
 
 ```js
 window.diarioHealth
 // { steps: 8420, hrv: 62, sleep: { asleepHours: 7.2, deepHours: 1.3, ... },
-//   body: [{ date: "2026-12-15", weight: 76.2, bodyFat: 17.1, fatMass: 13.03, leanMass: 58.3, bmi: 24.7 }], ... }
+//   body: [{ date: "2026-12-15", weight: 76.2, bodyFat: 17.1, fatMass: 13.03, leanMass: 58.3, bmi: 24.7 }],
+//   stepsDaily: [{ date: "2026-12-15", steps: 8420 }],
+//   sleepDaily: [{ date: "2026-12-15", asleepHours: 7.2, deepHours: 1.3, remHours: 1.6, inBedHours: 8.1 }], ... }
 ```
 
 La pagina riceve anche un evento:
@@ -88,7 +90,7 @@ Sul sito normale (browser) resta tutto come prima: ntfy o server personale.
 
 - Il codice Swift (HealthKit e notifiche locali) non è compilato: qui non ho Swift, Xcode né un iPhone. Le notifiche vanno provate sul telefono con il pulsante "Prova ad app chiusa".
 - La firma e il caricamento su App Store Connect non sono stati eseguiti: servono il tuo account e le tue chiavi.
-- La web app legge `window.diarioHealth.body` e mette i valori nei giorni (Progressi › Andamento corporeo). Il primo import puo' sostituire valori gia' presenti in quei giorni; dopo, i valori modificati a mano non vengono sovrascritti. Le altre voci del payload (passi, HRV, sonno) non sono ancora usate dalla pagina.
+- La web app legge `window.diarioHealth.body` (Progressi › Andamento corporeo), `stepsDaily` (grafico Passi giornalieri) e `sleepDaily` (grafico Qualità & Debito sonno). I grafici si riempiono in automatico da Apple Health; nella Home non ci sono piu' inserimento manuale di passi, sonno, bilancia o "Come ti senti". Per il corpo il primo import puo' sostituire valori gia' presenti in quei giorni; dopo, i valori modificati a mano non vengono sovrascritti.
 
 ## 5. Avvertenze
 

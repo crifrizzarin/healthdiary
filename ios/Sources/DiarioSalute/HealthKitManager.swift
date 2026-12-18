@@ -59,6 +59,8 @@ final class HealthKitManager: ObservableObject {
         payload["weight"] = await latest(.bodyMass, unit: .gramUnit(with: .kilo)) ?? 0
         payload["body"] = await bodyHistory()
         payload["sleep"] = await sleepLastNight() ?? [:]
+        payload["stepsDaily"] = await stepsHistory(days: 365)
+        payload["sleepDaily"] = await sleepHistory(days: 365)
 
         if let data = try? JSONSerialization.data(withJSONObject: payload),
            let text = String(data: data, encoding: .utf8) {
@@ -67,6 +69,100 @@ final class HealthKitManager: ObservableObject {
     }
 
     // MARK: - Query
+
+    private static func dayKey(_ date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// Passi totali di ogni giorno (ultimo anno), per il grafico in Progressi.
+    private func stepsHistory(days: Int) async -> [[String: Any]] {
+        guard let type = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return [] }
+        let calendar = Calendar.current
+        let end = Date()
+        let startOfToday = calendar.startOfDay(for: end)
+        let start = calendar.date(byAdding: .day, value: -days, to: startOfToday) ?? startOfToday
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+
+        return await withCheckedContinuation { continuation in
+            let query = HKStatisticsCollectionQuery(
+                quantityType: type,
+                quantitySamplePredicate: predicate,
+                options: .cumulativeSum,
+                anchorDate: startOfToday,
+                intervalComponents: DateComponents(day: 1)
+            )
+            query.initialResultsHandler = { _, collection, _ in
+                var out: [[String: Any]] = []
+                collection?.enumerateStatistics(from: start, to: end) { stats, _ in
+                    if let sum = stats.sumQuantity()?.doubleValue(for: .count()), sum > 0 {
+                        out.append(["date": Self.dayKey(stats.startDate), "steps": sum.rounded()])
+                    }
+                }
+                continuation.resume(returning: out)
+            }
+            store.execute(query)
+        }
+    }
+
+    /// Sonno di ogni notte (ultimo anno), assegnato al giorno in cui ci si sveglia.
+    private func sleepHistory(days: Int) async -> [[String: Any]] {
+        guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [] }
+        let calendar = Calendar.current
+        let end = Date()
+        let startOfToday = calendar.startOfDay(for: end)
+        let start = calendar.date(byAdding: .day, value: -days, to: startOfToday) ?? startOfToday
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+        let sort = [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)]
+
+        let samples: [HKCategorySample] = await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: type,
+                predicate: predicate,
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: sort
+            ) { _, result, _ in
+                continuation.resume(returning: (result as? [HKCategorySample]) ?? [])
+            }
+            store.execute(query)
+        }
+
+        var nights: [String: [String: Double]] = [:]
+        for sample in samples {
+            let hours = sample.endDate.timeIntervalSince(sample.startDate) / 3600
+            guard hours > 0, hours < 24,
+                  let value = HKCategoryValueSleepAnalysis(rawValue: sample.value) else { continue }
+            let key = Self.dayKey(sample.endDate)
+            var entry = nights[key] ?? ["asleepHours": 0, "deepHours": 0, "remHours": 0, "inBedHours": 0]
+            switch value {
+            case .inBed:
+                entry["inBedHours"] = (entry["inBedHours"] ?? 0) + hours
+            case .asleepDeep:
+                entry["deepHours"] = (entry["deepHours"] ?? 0) + hours
+                entry["asleepHours"] = (entry["asleepHours"] ?? 0) + hours
+            case .asleepREM:
+                entry["remHours"] = (entry["remHours"] ?? 0) + hours
+                entry["asleepHours"] = (entry["asleepHours"] ?? 0) + hours
+            case .asleepCore, .asleepUnspecified:
+                entry["asleepHours"] = (entry["asleepHours"] ?? 0) + hours
+            default:
+                break
+            }
+            nights[key] = entry
+        }
+
+        var out: [[String: Any]] = []
+        for key in nights.keys.sorted() {
+            guard let entry = nights[key] else { continue }
+            guard (entry["asleepHours"] ?? 0) > 0 || (entry["inBedHours"] ?? 0) > 0 else { continue }
+            var row: [String: Any] = ["date": key]
+            for (name, value) in entry {
+                row[name] = (value * 100).rounded() / 100
+            }
+            out.append(row)
+        }
+        return out
+    }
 
     private func sum(_ id: HKQuantityTypeIdentifier, unit: HKUnit, since: Date) async -> Double? {
         guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return nil }
