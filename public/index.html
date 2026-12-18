@@ -3651,9 +3651,9 @@ function applyScaleReading(id,r){
 
 /* ---------- Apple Health (app iOS): porta in Diario Salute i dati della bilancia ---------- */
 function applyHealthKit(h){
-  const rows=arr(h&&h.body);
-  if(!rows.length)return false;
+  if(!h||typeof h!=="object")return false;
   let changed=false;
+  const rows=arr(h.body);
   for(const row of rows){
     const date=String(obj(row).date||"");
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
@@ -3669,6 +3669,33 @@ function applyHealthKit(h){
       if(Math.abs(num(dd[k])-rv)>0.001){dd[k]=rv;changed=true;}
     }
     if(Object.keys(nowHk).length)dd.hkBody=nowHk;
+  }
+  // Passi e sonno giornalieri: arrivano da Apple Health (app iPhone + modalita' Sonno).
+  const applySteps=(date,value)=>{
+    const n=Math.round(num(value));
+    if(!(n>0)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    const dd=day(date);
+    if(Math.round(num(dd.steps))!==n){dd.steps=n;changed=true;}
+  };
+  const stepsRows=arr(h.stepsDaily);
+  for(const row of stepsRows){const r=obj(row);applySteps(String(r.date||""),r.steps);}
+  if(!stepsRows.length&&num(h.steps)>0)applySteps(today(),h.steps);
+
+  const applySleep=(date,hours)=>{
+    const v=Math.round(num(hours)*10)/10;
+    if(!(v>0)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    const dd=day(date);
+    if(!dd.sleepSet||Math.abs(num(dd.sleep)-v)>0.05){dd.sleep=v;dd.sleepSet=true;changed=true;}
+  };
+  const sleepRows=arr(h.sleepDaily);
+  for(const row of sleepRows){
+    const r=obj(row);
+    const hrs=num(r.asleepHours)>0?num(r.asleepHours):num(r.inBedHours);
+    applySleep(String(r.date||""),hrs);
+  }
+  if(!sleepRows.length&&h.sleep&&typeof h.sleep==="object"){
+    const hrs=num(h.sleep.asleepHours)>0?num(h.sleep.asleepHours):num(h.sleep.inBedHours);
+    applySleep(today(),hrs);
   }
   return changed;
 }
@@ -5080,20 +5107,7 @@ function viewOggi(){
   const pct=Math.min(100,Math.round(tot.kcal/Math.max(1,t.kcal)*100));
   const circ=2*Math.PI*46,off=circ*(1-pct/100);
   const wPct=Math.min(100,Math.round(d.water/Math.max(1,t.water)*100));
-  const sPct=Math.min(100,Math.round(d.steps/Math.max(1,t.steps)*100));
   const adv=advice(),streak=creatineStreak();
-  const optimalSleep=t.baseSleep;
-  const sleepWin=sleepBalanceWindow(id),totalSleepBalance=sleepWin.balance;
-  const isManualSleep=S.profile.sleepTarget>0;
-
-  const extraScaleItems=[];
-  if(d.weight>0)extraScaleItems.push(`Peso ${d.weight} kg`);
-  if(d.bodyFat>0)extraScaleItems.push(`Grasso ${d.bodyFat}%`);
-  if(d.leanMass>0)extraScaleItems.push(`Magra ${fmt(d.leanMass,1)} kg`);
-  if(d.fatMass>0)extraScaleItems.push(`Grassa ${fmt(d.fatMass,1)} kg`);
-  if(d.muscleMass>0)extraScaleItems.push(`Muscolo ${d.muscleMass}`);
-  if(d.bodyWater>0)extraScaleItems.push(`Acqua ${d.bodyWater}%`);
-  if(d.visceralFat>0)extraScaleItems.push(`Viscerale ${d.visceralFat}`);
 
   return `${renderWeekBar()}
   <section class="hero-panel stack">
@@ -5109,7 +5123,6 @@ function viewOggi(){
       <div class="kpi-grid">
         <div class="kpi-box"><span>Assunte</span><b>${fmt(tot.kcal)} kcal</b></div>
         <div class="kpi-box"><span>Obiettivo</span><b>${fmt(t.kcal)} kcal</b></div>
-        <div class="kpi-box"><span>Passi oggi</span><b>${fmt(d.steps)} / ${fmt(t.steps)}</b></div>
         <div class="kpi-box"><span>Strategia</span><b>${esc(adv.badge.split("·")[0])}</b></div>
       </div>
     </div>
@@ -5161,48 +5174,6 @@ function viewOggi(){
     </div>
     ${d.train==="skip"?`<input id="skipReason" placeholder="Motivo del salto (opzionale)…" value="${esc(d.skipReason)}">`:""}
     ${d.train==="yes"?`<button type="button" class="soft block" id="goTrainTab">${activeEntry()?"Continua allenamento attivo →":"Apri schede e allenati →"}</button>`:""}
-  </section>
-
-  <section class="panel stack">
-    <h3>Corpo e Recupero</h3>
-    <div class="grid2">
-      <div class="subcard stack" style="gap:6px">
-        <div class="row between"><span class="xs muted">Sonno stanotte</span><b>${d.sleepSet?fmt(d.sleep,1)+" h":"—"}</b></div>
-        <span class="xs muted">Target (${isManualSleep?"manuale":`${S.profile.age||28} anni`}): <b>${fmt(optimalSleep,1)} h</b>${t.prevDebt>0?` · Consigliate <b>${fmt(t.sleep,1)} h</b>`:""}</span>
-        ${!sleepWin.nights?`<span class="xs muted">Registra il sonno per vedere il bilancio degli ultimi 7 giorni</span>`:totalSleepBalance<0?`<span class="xs" style="color:var(--bad);font-weight:700">Debito sonno (7 gg): ${fmt(totalSleepBalance,1)} h</span>`:totalSleepBalance>0?`<span class="xs" style="color:var(--accent);font-weight:700">Surplus sonno (7 gg): +${fmt(totalSleepBalance,1)} h</span>`:`<span class="xs" style="color:var(--accent);font-weight:600">Sonno in equilibrio negli ultimi 7 giorni</span>`}
-        <div class="grid2">
-          <button type="button" class="small" id="slpMinus">−0.5</button>
-          <button type="button" class="small" id="slpPlus">+0.5</button>
-        </div>
-        ${d.sleepSet?`<button type="button" class="small ghost" id="slpClear" style="min-height:26px">Azzera</button>`:`<span class="xs muted">Tocca − / + per registrare (parte dal target)</span>`}
-      </div>
-      <div class="subcard stack" style="gap:6px">
-        <div class="row between"><span class="xs muted">Energia fisica</span><b>${d.energy?d.energy+" / 5":"—"}</b></div>
-        <span class="xs muted">${d.energy>=4?"Recupero ottimo, pronto a spingere":d.energy===3?"Livello nella norma":d.energy>0?"Recupero basso: cura sonno e idratazione":"Valuta il recupero mattutino"}</span>
-        <div class="row" style="gap:4px;margin-top:auto">
-          ${[1,2,3,4,5].map(n=>`<button type="button" class="small ${d.energy===n?"pri":""}" data-energy="${n}" style="flex:1;padding:0;min-height:34px">${n}</button>`).join("")}
-        </div>
-      </div>
-    </div>
-    <button type="button" class="soft block" id="btnOpenScaleExtra" style="display:flex;justify-content:space-between;align-items:center">
-      <span>⚖️ Bilancia smart e composizione corporea →</span>
-      ${extraScaleItems.length?`<span class="xs">${esc(extraScaleItems.join(" · "))}</span>`:""}
-    </button>
-    <div class="subcard stack" style="gap:8px">
-      <div class="row between"><span class="xs muted">Passi giornalieri</span><b>${fmt(d.steps)} / ${fmt(t.steps)}</b></div>
-      <div class="bar"><i style="width:${sPct}%"></i></div>
-      <div class="grid2">
-        <button type="button" class="small soft" id="stp1000">+ 1.000 passi</button>
-        <button type="button" class="small" id="stpOther">± Altro</button>
-      </div>
-    </div>
-    <div class="stack" style="gap:6px">
-      <span class="xs muted">Come ti senti oggi?</span>
-      <div class="row">
-        ${FEELS.map(([v,lbl])=>`<button type="button" class="feel-btn" data-feel="${v}" aria-pressed="${d.feel===v}"><b>${lbl}</b></button>`).join("")}
-      </div>
-    </div>
-    <textarea id="dayNote" placeholder="Note del giorno (energia, digestione, sensazioni)…">${esc(d.note)}</textarea>
   </section>`;
 }
 
@@ -6044,7 +6015,7 @@ function viewProgressi(){
     </div>
     ${bodySeries.length?`
       <div class="grid2">${bodyCards}</div>
-      ${bodyDetail}`:`<p class="xs muted">Nessun dato corporeo in questo periodo. Attiva la sincronizzazione con Apple Health nell'app iPhone oppure inserisci i valori da Oggi › Bilancia smart.</p>`}
+      ${bodyDetail}`:`<p class="xs muted">Nessun dato corporeo in questo periodo. I valori arrivano in automatico dalla bilancia collegata ad Apple Health.</p>`}
   </section>
 
   <section class="panel stack">
@@ -6783,20 +6754,6 @@ function bindViewEvents(){
     v.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>editDay(cur(),d=>{d.train=b.dataset.tr;}));
     const sr=$("#skipReason");if(sr)sr.onchange=()=>editDay(cur(),d=>{d.skipReason=sr.value;});
     const gt=$("#goTrainTab");if(gt)gt.onclick=()=>{const a=activeEntry();if(a)S.sel=a.id===today()?null:a.id;setTab("allena");};
-    v.querySelectorAll("[data-energy]").forEach(b=>b.onclick=()=>editDay(cur(),d=>{d.energy=d.energy===+b.dataset.energy?0:+b.dataset.energy;}));
-    $("#btnOpenScaleExtra").onclick=()=>setTab("bilancia");
-    const stepSleep=delta=>editDay(cur(),d=>{
-      const base=d.sleepSet?d.sleep:baseSleepOf(cur());
-      d.sleep=Math.min(24,Math.max(0.5,Math.round((base+delta)*10)/10));
-      d.sleepSet=true;
-    });
-    $("#slpMinus").onclick=()=>stepSleep(-0.5);
-    $("#slpPlus").onclick=()=>stepSleep(0.5);
-    const slpClr=$("#slpClear");if(slpClr)slpClr.onclick=()=>editDay(cur(),d=>{d.sleep=0;d.sleepSet=false;});
-    $("#stp1000").onclick=()=>editDay(cur(),d=>{d.steps+=1000;});
-    $("#stpOther").onclick=openCustomSteps;
-    v.querySelectorAll("[data-feel]").forEach(b=>b.onclick=()=>editDay(cur(),d=>{d.feel=+b.dataset.feel;}));
-    const dn=$("#dayNote");if(dn)dn.oninput=()=>{day(cur()).note=dn.value;touch();};
   }else if(S.tab==="bilancia"){
     const saveScale=()=>{
       editDay(cur(),d=>{
