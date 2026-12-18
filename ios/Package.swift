@@ -5,10 +5,11 @@ let package = Package(
     name: "DiarioSalute",
     platforms: [.iOS(.v17)],
     products: [
-        .executable(name: "DiarioSalute", targets: ["DiarioSalute"])
+        // xtool vuole un solo prodotto "library": e' l'app principale.
+        .library(name: "DiarioSalute", targets: ["DiarioSalute"])
     ],
     targets: [
-        .executableTarget(
+        .target(
             name: "DiarioSalute",
             path: "Sources/DiarioSalute"
         )
