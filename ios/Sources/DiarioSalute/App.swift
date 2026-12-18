@@ -83,7 +83,9 @@ struct WebView: UIViewRepresentable {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
 
         if let url = WebSource.startURL {
-            webView.load(URLRequest(url: url))
+            // Ignora la cache: la pagina online puo' essere cambiata (Firebase mette max-age=3600).
+            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+            webView.load(request)
         }
         return webView
     }
