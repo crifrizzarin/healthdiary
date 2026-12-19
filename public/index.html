@@ -455,6 +455,22 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
 .chat-input{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:7px 7px 7px 12px;display:flex;gap:8px;align-items:flex-end;box-shadow:var(--shadow-md);margin-top:12px}
 .chat-input textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;max-height:140px;min-height:40px;outline:none;padding:9px 0;line-height:1.4}
 .chat-input button{min-height:40px;border-radius:14px;flex:0 0 auto}
+.chat-input .chat-mic{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--soft);border-color:transparent;color:var(--accent)}
+.chat-input .chat-mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chat-input .chat-mic[aria-pressed=true]{background:var(--bad);color:#fff;animation:micPulse 1.15s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.38)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
+.chat-voice{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:14px;padding:9px 12px;margin-top:10px}
+.chat-voice i{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:chatblink 1s steps(2) infinite}
+.msg-applied{margin-top:9px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.msg-applied .row{gap:8px}
+.msg-applied button{min-height:28px;padding:2px 8px;font-size:12px}
+
+/* Scorrimento orizzontale tra le schermate principali */
+#view.swipe-next{animation:viewSwipeNext .24s cubic-bezier(.22,.8,.22,1)}
+#view.swipe-prev{animation:viewSwipePrev .24s cubic-bezier(.22,.8,.22,1)}
+@keyframes viewSwipeNext{from{opacity:.55;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes viewSwipePrev{from{opacity:.55;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#view.swipe-next,#view.swipe-prev{animation:none}}
 
 #sheet{
   position:fixed;inset:0;background:var(--scrim);z-index:80;
@@ -3739,9 +3755,16 @@ window.__diarioNotifyReply=function(id,json){
 async function nativeNotifySync(){
   if(!NATIVE_NOTIFY)return null;
   const active=!!S.profile.pushOn;
-  const items=active?Object.entries(plannedEvents(14,14*86400e3)).map(([id,e])=>({
-    id,at:Math.floor(e.at/1000),title:e.title,body:e.body,url:e.url||""
-  })).sort((a,b)=>a.at-b.at).slice(0,60):[];
+  let items=[];
+  if(active){
+    const horizon=14*86400e3;
+    const toItem=([id,e])=>({id,at:Math.floor(e.at/1000),title:e.title,body:e.body,url:e.url||""});
+    // Prima gli avvisi normali dei prossimi giorni (max 46), poi i promemoria persistenti (ogni 15 min) nei posti rimasti (max 60 totali).
+    const base=Object.entries(plannedEvents(14,horizon,0)).map(toItem).sort((a,b)=>a.at-b.at).slice(0,46);
+    const room=Math.max(0,60-base.length);
+    const repeats=room?Object.entries(routineRepeatEvents(14,horizon)).map(toItem).sort((a,b)=>a.at-b.at).slice(0,room):[];
+    items=[...base,...repeats].sort((a,b)=>a.at-b.at);
+  }
   const r=await nativeNotifyCall("sync",{items});
   if(r){
     nativePushInfo={error:!!r.error,count:num(r.count),granted:!!r.granted,msg:String(r.msg||"")};
@@ -4581,6 +4604,8 @@ function isRoutineDoneFor(r,dateStr){
   return false;
 }
 function toggleRoutineDone(r,dateStr,checked){
+  routineAlertAt.delete(String(r.id)+"|"+today());
+  routineAlertAt.delete(String(r.id)+"|"+String(dateStr||""));
   const[from,to]=routinePeriodBounds(r,dateStr);
   for(const k of Object.keys(S.days)){
     if(k>=from&&k<=to){
@@ -4815,7 +4840,7 @@ function openRoutineTaskEditor(existing){
         </div>
         <label class="supp-row ${remind?"checked":""}">
           <input type="checkbox" id="rtRemind" ${remind?"checked":""}>
-          <span class="grow"><b>Promemoria persistente</b><br><span class="xs muted">Continua ad avvisarti finché non spunti l'attività</span></span>
+          <span class="grow"><b>Promemoria persistente</b><br><span class="xs muted">Ti avvisa all'orario scelto e poi ogni 15 minuti finché non spunti l'attività</span></span>
         </label>
         <label class="field">Note (opzionale)
           <input id="rtNote" placeholder="Es. A stomaco pieno…" value="${esc(noteDraft)}">
@@ -5255,7 +5280,7 @@ function viewRoutine(){
                 <b style="${done?"text-decoration:line-through;opacity:.75":""}">${esc(r.title)}</b>
                 ${overdue?`<span class="tag" style="background:var(--warn);color:#fff;font-size:10px;padding:2px 7px">Da spuntare</span>`:""}
               </div>
-              <span class="xs muted">${esc(routineScheduleLabel(r))}${r.remind?" · 🔔":""}</span>
+              <span class="xs muted">${esc(routineScheduleLabel(r))}${r.remind?" · 🔔 ogni 15 min":""}</span>
               ${r.note?`<div class="xs muted" style="margin-top:2px">${esc(r.note)}</div>`:""}
             </div>
             ${hasVideo?`<button type="button" class="small soft" data-rtvid="${esc(r.id)}" aria-label="Guarda video guida">▶ Video</button>`:""}
@@ -6168,15 +6193,195 @@ async function aiGenerateJSON(prompt,system){
 
 /* ---------- Coach AI (chat) ---------- */
 const CHAT_KEY="diario_chat_v1";
-const chat={msgs:[],busy:false,error:"",draft:"",stop:false,loaded:false,scrolled:false};
+const chat={msgs:[],busy:false,error:"",draft:"",stop:false,loaded:false,scrolled:false,listening:false};
+const MIC_SVG='<svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>';
+const STOP_SVG='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>';
+let voiceRec=null,voiceCancel=false,voiceFinal="",voiceInterim="";
+function cleanCoachApplied(a){
+  a=obj(a);
+  const foods=arr(a.foods).map(f=>obj(f)).filter(f=>f.id&&f.name).map(f=>({id:String(f.id),name:String(f.name).slice(0,80),g:num(f.g),meal:MEALS.includes(f.meal)?f.meal:"Spuntini"}));
+  const waterMl=Math.min(5000,Math.round(Math.max(0,num(a.waterMl))));
+  if(!foods.length&&!waterMl)return null;
+  const rawOff=Number(a.dayOffset);
+  const dayOffset=Number.isFinite(rawOff)?Math.max(-7,Math.min(0,Math.round(rawOff))):0;
+  return{date:/^\d{4}-\d{2}-\d{2}$/.test(String(a.date||""))?String(a.date):addDays(today(),dayOffset),dayOffset,foods,waterMl,undone:!!a.undone};
+}
 function chatLoad(){
   if(chat.loaded)return;
   chat.loaded=true;
   try{
-    chat.msgs=arr(JSON.parse(localStorage.getItem(CHAT_KEY)||"[]")).filter(m=>m&&(m.role==="user"||m.role==="model")&&typeof m.text==="string").map(m=>({role:m.role,text:m.text.slice(0,8000),ts:num(m.ts)||Date.now()})).slice(-60);
+    chat.msgs=arr(JSON.parse(localStorage.getItem(CHAT_KEY)||"[]")).filter(m=>m&&(m.role==="user"||m.role==="model")&&typeof m.text==="string").map(m=>{
+      const msg={role:m.role,text:m.text.slice(0,8000),ts:num(m.ts)||Date.now()};
+      if(m.role==="model"&&m.applied){const a=cleanCoachApplied(m.applied);if(a)msg.applied=a;}
+      return msg;
+    }).slice(-60);
   }catch(e){chat.msgs=[];}
 }
 function chatSave(){try{localStorage.setItem(CHAT_KEY,JSON.stringify(chat.msgs.slice(-60)));}catch(e){}}
+
+/* ---------- Voce: dettatura nel browser (Web Speech API) ---------- */
+function speechRecognitionCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+function updateVoiceUI(){
+  const mic=$("#chatMic"),st=$("#voiceStatus"),inp=$("#chatInput");
+  if(mic){
+    mic.setAttribute("aria-pressed",chat.listening?"true":"false");
+    mic.setAttribute("aria-label",chat.listening?"Ferma dettatura":"Parla con il coach");
+    mic.setAttribute("title",chat.listening?"Ferma dettatura":"Parla con il coach");
+    mic.innerHTML=chat.listening?STOP_SVG:MIC_SVG;
+  }
+  if(st)st.hidden=!chat.listening;
+  if(inp)inp.placeholder=chat.listening?"Ti ascolto…":"Scrivi o parla al coach…";
+}
+function stopVoice(cancel){
+  voiceCancel=!!cancel;
+  chat.listening=false;
+  const rec=voiceRec;
+  if(rec){try{if(cancel&&rec.abort)rec.abort();else rec.stop();}catch(e){}}
+  updateVoiceUI();
+}
+function startVoice(){
+  if(chat.busy)return;
+  if(chat.listening){stopVoice(true);return;}
+  const Ctor=speechRecognitionCtor();
+  if(!Ctor){toast("Il microfono per parlare non è disponibile in questo browser. Scrivi il messaggio oppure usa l'app iPhone.");return;}
+  chatLoad();
+  voiceCancel=false;voiceFinal="";voiceInterim="";
+  try{
+    const rec=new Ctor();
+    rec.lang="it-IT";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+    rec.onstart=()=>{chat.listening=true;updateVoiceUI();};
+    rec.onresult=e=>{
+      let fin="",int="";
+      for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else int+=r[0].transcript;}
+      if(fin)voiceFinal=(voiceFinal+" "+fin).trim();
+      voiceInterim=int;
+      const txt=(voiceFinal+" "+voiceInterim).trim();
+      if(txt){const inp=$("#chatInput");if(inp){inp.value=txt;inp.style.height="auto";inp.style.height=Math.min(140,inp.scrollHeight)+"px";}chat.draft=txt;}
+    };
+    rec.onerror=e=>{
+      const code=e&&e.error||"";
+      if(code==="aborted")return;
+      if(code==="no-speech"&&!voiceFinal&&!voiceInterim){toast("Non ho sentito nulla. Riprova.");return;}
+      const messages={"not-allowed":"Permesso microfono negato: abilitalo nelle impostazioni del browser.","service-not-allowed":"Permesso microfono negato: abilitalo nelle impostazioni del browser.","audio-capture":"Microfono non trovato.","network":"Riconoscimento vocale non disponibile: controlla la connessione."};
+      if(messages[code])toast(messages[code]);
+      voiceCancel=true;
+    };
+    rec.onend=()=>{
+      if(voiceRec===rec)voiceRec=null;
+      chat.listening=false;updateVoiceUI();
+      const text=(voiceFinal+" "+voiceInterim).trim();
+      const cancelled=voiceCancel;
+      voiceFinal="";voiceInterim="";voiceCancel=false;
+      if(!cancelled&&text)coachSend(text);
+    };
+    voiceRec=rec;
+    chat.listening=true;updateVoiceUI();
+    rec.start();
+  }catch(err){
+    voiceRec=null;chat.listening=false;updateVoiceUI();
+    toast("Non riesco ad avviare il microfono. Riprova.");
+  }
+}
+
+/* ---------- Registrazione automatica dal testo del coach ---------- */
+function coachVisibleText(text){
+  let s=String(text||"");
+  const i=s.indexOf(COACH_MARK);
+  if(i>=0)s=s.slice(0,i);
+  else{
+    for(let n=Math.min(COACH_MARK.length-1,s.length);n>=4;n--){
+      if(s.slice(-n)===COACH_MARK.slice(0,n)){s=s.slice(0,-n);break;}
+    }
+  }
+  return s.trimEnd();
+}
+function parseCoachActions(text){
+  const s=String(text||""),i=s.lastIndexOf(COACH_MARK);
+  if(i<0)return null;
+  let raw=s.slice(i+COACH_MARK.length).trim();
+  raw=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+  const end=raw.lastIndexOf("}");
+  if(end>=0)raw=raw.slice(0,end+1);
+  try{const o=JSON.parse(raw);return o&&typeof o==="object"?o:null;}catch(e){return null;}
+}
+function normalizeMealName(raw,fallback=""){
+  const s=normTxt(raw);
+  if(s.includes("colazione"))return"Colazione";
+  if(s.includes("pranzo"))return"Pranzo";
+  if(s.includes("cena"))return"Cena";
+  if(/spunt|snack|merenda/.test(s))return"Spuntini";
+  return MEALS.includes(fallback)?fallback:mealForNow();
+}
+function normalizeCoachActions(raw){
+  raw=obj(raw);
+  const rawOff=Number(raw.dayOffset);
+  const dayOffset=Number.isFinite(rawOff)?Math.max(-7,Math.min(0,Math.round(rawOff))):0;
+  const pos=v=>{const m=String(v??"").replace(",",".").match(/\d+(?:\.\d+)?/);const n=m?Number(m[0]):0;return Number.isFinite(n)&&n>0?n:0;};
+  const foods=[];
+  for(const item of arr(raw.foods).slice(0,12)){
+    const f=obj(item);
+    const name=String(f.name||f.food||"").trim().slice(0,80);
+    if(!name)continue;
+    const gRaw=pos(f.g??f.grams??f.ml);
+    const g=gRaw>0?Math.min(5000,Math.round(gRaw)):100;
+    const kcal=Math.min(5000,Math.round(pos(f.kcal??f.calories)));
+    const p=Math.min(500,Math.round(pos(f.p)*10)/10);
+    const c=Math.min(1000,Math.round(pos(f.c)*10)/10);
+    const fat=Math.min(500,Math.round(pos(f.f)*10)/10);
+    const fi=Math.min(200,Math.round(pos(f.fi)*10)/10);
+    if(!kcal&&!p&&!c&&!fat)continue;
+    const base={k:kcal/g*100,p:p/g*100,c:c/g*100,f:fat/g*100,fi:fi/g*100};
+    foods.push(cleanItem({meal:normalizeMealName(f.meal,""),name,g,kcal,p,c,f:fat,fi,b:base}));
+  }
+  const waterMl=Math.min(5000,Math.round(pos(raw.waterMl??raw.water)));
+  return{dayOffset,foods,waterMl};
+}
+function looksLikeDiaryLog(text){
+  return /\b(?:ho|abbiamo)\s+(?:mangiato|bevuto|preso|pranzato|cenato|fatto\s+colazione|spuntinato|merendato)\b|\b(?:mangiato|bevuto)\b|^(?:colazione|pranzo|cena|spuntini|spuntino|merenda)\b/i.test(String(text||""));
+}
+async function extractDiaryActions(text){
+  const now=new Date();
+  const when=now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", ore "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+  const prompt=`Estrai le voci che la persona dichiara di aver già mangiato o bevuto in questo messaggio, per registrarle nel diario di Diario Salute. Oggi è ${when}; il pasto probabile adesso è ${mealForNow()}. Regole: registra solo cibi e bevande dichiarati come già consumati (non domande, consigli, ipotesi o cibi che dice di voler mangiare); per ieri o prima usa dayOffset -1/-2 fino a -7, non usare giorni futuri; l'acqua semplice va solo in waterMl (ml interi), non in foods; bibite, succhi, caffè e alcolici vanno in foods con g uguale ai ml; foods: name, g, kcal, p, c, f, fi, meal (Colazione, Pranzo, Cena o Spuntini). Se non c'è nulla di dichiarato come consumato, restituisci foods vuoto e waterMl 0. Rispondi SOLO con JSON valido: {"dayOffset":0,"foods":[{"name":"...","g":100,"kcal":0,"p":0,"c":0,"f":0,"fi":0,"meal":"Pranzo"}],"waterMl":0}. Messaggio: ${JSON.stringify(String(text||"").slice(0,1500))}`;
+  return await aiGenerateJSON(prompt,"Estrai solo dati di diario dal messaggio. Non rispondere a domande e non inventare cibi non nominati.");
+}
+function applyCoachActions(raw){
+  const a=normalizeCoachActions(raw);
+  if(!a.foods.length&&!a.waterMl)return null;
+  const date=addDays(today(),a.dayOffset);
+  const foods=[];
+  editDay(date,d=>{
+    for(const it of a.foods){d.items.push(it);foods.push({id:it.id,name:it.name,g:it.g,meal:it.meal});}
+    if(a.waterMl>0)d.water=num(d.water)+a.waterMl;
+  });
+  return cleanCoachApplied({date,dayOffset:a.dayOffset,foods,waterMl:a.waterMl,undone:false});
+}
+function undoCoachApplied(ts){
+  const m=chat.msgs.find(x=>String(x.ts)===String(ts)&&x.applied&&!x.applied.undone);
+  if(!m)return;
+  const a=m.applied,ids=new Set(arr(a.foods).map(f=>f.id));
+  editDay(a.date,d=>{
+    d.items=arr(d.items).filter(it=>!ids.has(it.id));
+    if(a.waterMl)d.water=Math.max(0,num(d.water)-a.waterMl);
+  });
+  a.undone=true;chatSave();toast("Registrazione annullata");render();
+}
+function coachAppliedSummary(a){
+  const bits=[];
+  if(a.foods.length)bits.push(`${a.foods.length} ${a.foods.length===1?"alimento":"alimenti"}`);
+  if(a.waterMl)bits.push(`${fmt(a.waterMl)} ml d'acqua`);
+  return bits.join(" e ")+(a.dayOffset<0?` (${long(a.date)})`:"");
+}
+function coachAppliedHtml(m){
+  const a=m&&m.applied;if(!a||a.undone)return"";
+  const bits=[];
+  for(const f of arr(a.foods))bits.push(`${f.meal}: ${f.name}${f.g?` (${fmt(f.g)} g)`:""}`);
+  if(a.waterMl)bits.push(`Acqua +${fmt(a.waterMl)} ml`);
+  return `<div class="msg-applied">
+    <div class="row between"><span class="xs"><b>✓ Aggiunto in automatico</b>${a.dayOffset<0?` · ${esc(long(a.date))}`:""}</span><button type="button" class="small ghost" data-undo-applied="${esc(m.ts)}">Annulla</button></div>
+    <span class="xs muted">${esc(bits.join(" · "))}</span>
+  </div>`;
+}
 
 /* Markdown minimo e sicuro: prima si fa l'escape dell'HTML, poi grassetto, corsivo, elenchi e titoletti. */
 function mdLite(text){
@@ -6205,6 +6410,8 @@ function recentTraining(n=5){
   }
   return out;
 }
+const COACH_MARK="@@DIARIO_AZIONI@@";
+function mealForNow(){const h=new Date().getHours();return h<11?"Colazione":h<15?"Pranzo":h<18?"Spuntini":"Cena";}
 function coachSystemPrompt(){
   const minor=isMinor(),now=new Date();
   const when=now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+", ore "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
@@ -6212,6 +6419,10 @@ function coachSystemPrompt(){
     "Sei il coach AI di Diario Salute, un'app per tenere traccia di pasti, allenamento, sonno, acqua e routine. Rispondi sempre in italiano, dando del tu, con tono amichevole e diretto.",
     "Puoi rispondere a qualsiasi domanda della persona, anche non legata a salute e sport. Quando la domanda riguarda alimentazione, allenamento, sonno, recupero o abitudini, basati sui dati reali qui sotto: cita numeri e giorni veri, non inventare dati che non ci sono e dì chiaramente quando mancano (invitando a registrarli nell'app).",
     "Stile: risposte brevi e pratiche (di solito 3-8 righe) con almeno un'azione concreta. Usa elenchi solo se aiutano. Se la domanda è vaga, rispondi con la tua migliore ipotesi e fai al massimo una domanda di chiarimento.",
+    "REGISTRAZIONE AUTOMATICA NEL DIARIO: quando la persona racconta cosa ha mangiato o bevuto (per esempio «ho mangiato 100 g di pasta», «ho bevuto 500 ml d'acqua», «a cena ho preso pizza e birra»), aggiungi quelle voci al diario con il blocco azioni qui sotto. Registra SOLO ciò che dichiara di aver consumato in questo messaggio: non registrare suggerimenti, domande, ipotesi o cibi già presenti che menziona soltanto. Usa dayOffset 0 per oggi (predefinito), -1 per ieri, -2 per l'altro ieri, fino a -7; non registrare giorni futuri. Se chiede di modificare o eliminare voci, non aggiungere nulla e rispondi che può farlo dalla scheda Pasti.",
+    "Blocco azioni: foods è una lista con un oggetto per ogni alimento o bevanda consumata: name (nome breve e preciso in italiano), g (grammi interi della porzione; per le bevande ml interi), kcal (calorie della porzione), p, c, f (proteine, carboidrati e grassi in grammi della porzione), fi (fibre, opzionale), meal (esattamente uno tra Colazione, Pranzo, Cena, Spuntini; se non è indicato deducilo dall'ora e dal tipo di cibo). L'acqua semplice va SOLO in waterMl (millilitri totali, intero), non in foods. Bibite, succhi, caffè, alcolici e altre bevande vanno in foods con g uguale ai ml e i loro valori. Se manca la quantità, stima una porzione standard e dillo nel testo.",
+    "Se e solo se ci sono voci da registrare, metti in fondo alla risposta, su una riga nuova, senza markdown e senza testo dopo, esattamente: "+COACH_MARK+"{\"dayOffset\":0,\"foods\":[{\"name\":\"...\",\"g\":100,\"kcal\":0,\"p\":0,\"c\":0,\"f\":0,\"fi\":0,\"meal\":\"Pranzo\"}],\"waterMl\":0} — con JSON valido e i valori reali stimati. Non menzionare mai il blocco nel testo. Se non c'è nulla da registrare, non aggiungere il blocco.",
+    "Nel testo conferma in una frase breve cosa hai aggiunto al diario (per esempio «Ho aggiunto 100 g di pasta al pranzo») e poi rispondi come coach. I valori numerici del blocco servono solo all'app: non ripeterli nel testo, soprattutto se la persona ha meno di 19 anni. Ora attuale: "+now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+"; pasto probabile adesso: "+mealForNow()+".",
     "Limiti: non sei un medico. Niente diagnosi, niente dosi di farmaci o integratori, niente consigli su sostanze dopanti, digiuni prolungati o diete estreme. Se emergono dolori forti o persistenti, sintomi preoccupanti, segnali di disturbi alimentari o forte disagio, rispondi con empatia e consiglia di parlarne con un medico o un professionista; in caso di pericolo immediato indica il 112.",
     isYoung()
       ?"La persona ha meno di 14 anni: non indicare calorie, grammi di macronutrienti, deficit o surplus, obiettivi di peso o di grasso corporeo e non suggerire restrizioni alimentari. Parla di varietà, porzioni complete, tecnica, sonno, idratazione e divertimento; per dubbi sul peso consiglia di parlarne con un medico e con i genitori."
@@ -6233,7 +6444,7 @@ const COACH_CHIPS=["Come sto andando questa settimana?","Cosa mangio stasera?","
 function chatBubble(m,live){
   return m.role==="user"
     ?`<div class="msg user">${esc(m.text)}</div>`
-    :`<div class="msg model${live&&m.text?" typing":""}" data-ts="${m.ts}">${m.text?mdLite(m.text):live?`<span class="thinking">Sto pensando</span>`:""}</div>`;
+    :`<div class="msg model${live&&m.text?" typing":""}" data-ts="${m.ts}">${m.text?mdLite(m.text):live?`<span class="thinking">Sto pensando</span>`:""}${coachAppliedHtml(m)}</div>`;
 }
 function viewCoach(){
   chatLoad();
@@ -6243,18 +6454,20 @@ function viewCoach(){
   return`${renderDietCoachCard(cur())}
   <section class="panel stack">
     <div class="row between">
-      <div><h3>Coach AI</h3><span class="xs muted">Chiedimi qualsiasi cosa. Per salute e allenamento uso i tuoi dati degli ultimi 14 giorni.</span></div>
+      <div><h3>Coach AI</h3><span class="xs muted">Chiedimi qualsiasi cosa: se mi dici cosa hai mangiato o bevuto, lo segno nel diario. Per salute e allenamento uso i tuoi dati degli ultimi 14 giorni.</span></div>
       ${chat.msgs.length?`<button type="button" class="small ghost" id="chatClear" ${chat.busy?"disabled":""}>Nuova chat</button>`:""}
     </div>
     <div class="chat-list" id="chatList" aria-live="polite">
-      ${chat.msgs.length?chat.msgs.map((m,i)=>chatBubble(m,chat.busy&&i===chat.msgs.length-1&&m.role==="model")).join(""):`<div class="chat-empty">Ciao${S.profile.name?" "+esc(S.profile.name):""}! Sono il tuo coach: posso aiutarti con allenamento, cibo, sonno, motivazione o qualsiasi altra domanda.</div>`}
+      ${chat.msgs.length?chat.msgs.map((m,i)=>chatBubble(m,chat.busy&&i===chat.msgs.length-1&&m.role==="model")).join(""):`<div class="chat-empty">Ciao${S.profile.name?" "+esc(S.profile.name):""}! Sono il tuo coach: posso aiutarti con allenamento, cibo, sonno, motivazione o qualsiasi altra domanda. Se mi racconti cosa hai mangiato o bevuto, lo aggiungo al diario.</div>`}
     </div>
     ${chat.error?`<div class="note" role="alert">${esc(chat.error)}</div>`:""}
     ${retry?`<button type="button" class="soft block" id="chatRetry">Riprova</button>`:""}
     ${showChips?`<div class="chat-chips" id="chatChips">${COACH_CHIPS.map(c=>`<button type="button" class="soft" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
+    <div class="chat-voice" id="voiceStatus" ${chat.listening?"":"hidden"}><i></i> Ti ascolto… parla ora</div>
   </section>
   <div class="chat-input">
-    <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Scrivi al coach…" aria-label="Messaggio per il coach">${esc(chat.draft)}</textarea>
+    <button type="button" class="chat-mic" id="chatMic" aria-label="${chat.listening?"Ferma dettatura":"Parla con il coach"}" title="${chat.listening?"Ferma dettatura":"Parla con il coach"}" aria-pressed="${chat.listening?"true":"false"}">${chat.listening?STOP_SVG:MIC_SVG}</button>
+    <textarea id="chatInput" rows="1" maxlength="2000" placeholder="${chat.listening?"Ti ascolto…":"Scrivi o parla al coach…"}" aria-label="Messaggio per il coach">${esc(chat.draft)}</textarea>
     ${chat.busy?`<button type="button" id="chatStop">Stop</button>`:`<button type="button" class="pri" id="chatSend" aria-label="Invia">Invia</button>`}
   </div>`;
 }
@@ -6264,28 +6477,47 @@ function chatUpdateLive(m){
   if(!el)return;
   const nearEnd=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-160;
   el.classList.add("typing");
-  el.innerHTML=mdLite(m.text);
+  el.innerHTML=mdLite(coachVisibleText(m.text));
   if(nearEnd)chatScrollEnd();
 }
 async function coachSend(text,retry=false){
   if(chat.busy)return;
+  if(chat.listening)stopVoice(true);
   chatLoad();
+  let userText="";
   if(!retry){
     text=String(text||"").trim().slice(0,2000);
     if(!text)return;
+    userText=text;
     chat.msgs.push({role:"user",text,ts:Date.now()});
-  }else if(!chat.msgs.length||chat.msgs[chat.msgs.length-1].role!=="user")return;
+  }else{
+    if(!chat.msgs.length||chat.msgs[chat.msgs.length-1].role!=="user")return;
+    const lastUser=[...chat.msgs].reverse().find(m=>m.role==="user");
+    userText=lastUser?lastUser.text:"";
+  }
   const reply={role:"model",text:"",ts:Date.now()+1};
   const contents=chatContents();
   chat.msgs.push(reply);
   chat.busy=true;chat.error="";chat.draft="";chat.stop=false;
   chatSave();render();chatScrollEnd();
   try{
-    reply.text=await aiStreamChat(contents,coachSystemPrompt(),t=>{reply.text=t;chatUpdateLive(reply);},()=>chat.stop);
+    const full=await aiStreamChat(contents,coachSystemPrompt(),t=>{reply.text=t;chatUpdateLive(reply);},()=>chat.stop);
+    reply.text=coachVisibleText(full);
+    let actions=parseCoachActions(full);
+    if(!actions&&!chat.stop&&full.trim()&&looksLikeDiaryLog(userText)){
+      try{actions=await extractDiaryActions(userText);}catch(e){actions=null;}
+    }
+    if(actions){
+      try{
+        const applied=applyCoachActions(actions);
+        if(applied){reply.applied=applied;toast(`Aggiunto in automatico: ${coachAppliedSummary(applied)}`);}
+      }catch(e){console.warn("Azioni diario non applicate:",e);}
+    }
+    if(!reply.text.trim()&&reply.applied)reply.text="Fatto: ho registrato tutto nel diario.";
   }catch(err){
     chat.error=err&&err.message?err.message:"Non riesco a rispondere in questo momento.";
   }finally{
-    if(!reply.text.trim())chat.msgs.splice(chat.msgs.indexOf(reply),1);
+    if(!reply.text.trim()&&!reply.applied)chat.msgs.splice(chat.msgs.indexOf(reply),1);
     chat.busy=false;chatSave();render();
   }
 }
@@ -6324,10 +6556,13 @@ function bindCoach(){
   const send=$("#chatSend");if(send)send.onclick=()=>coachSend(input?input.value:"");
   const stop=$("#chatStop");if(stop)stop.onclick=()=>{chat.stop=true;};
   const retry=$("#chatRetry");if(retry)retry.onclick=()=>coachSend("",true);
+  const mic=$("#chatMic");if(mic)mic.onclick=startVoice;
+  document.querySelectorAll("[data-undo-applied]").forEach(b=>b.onclick=()=>undoCoachApplied(b.dataset.undoApplied));
   document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>coachSend(b.dataset.chip));
   const clr=$("#chatClear");
-  if(clr)clr.onclick=()=>{if(chat.busy||!confirm("Cancellare questa conversazione?"))return;chat.msgs=[];chat.error="";chatSave();render();};
+  if(clr)clr.onclick=()=>{if(chat.busy||!confirm("Cancellare questa conversazione?"))return;if(chat.listening)stopVoice(true);chat.msgs=[];chat.error="";chatSave();render();};
   if(!chat.scrolled){chat.scrolled=true;if(chat.msgs.length)chatScrollEnd();}
+  if(chat.listening)updateVoiceUI();
 }
 
 /* ---------- Consiglio della sera ---------- */
@@ -6671,13 +6906,72 @@ function morph(from,to){
   }
 }
 
-function setTab(tab){
+function setTab(tab,slide){
   if(tab!==S.tab)chat.scrolled=false;
+  if(chat.listening)stopVoice(true);
   if(tab!=="bilancia")scaleScan=null;
   S.tab=tab;
   render();
+  const v=$("#view");
+  if(v&&slide){
+    v.classList.remove("swipe-next","swipe-prev");
+    void v.offsetWidth;
+    v.classList.add(slide>0?"swipe-next":"swipe-prev");
+    clearTimeout(setTab._t);
+    setTab._t=setTimeout(()=>v.classList.remove("swipe-next","swipe-prev"),340);
+  }
   window.scrollTo(0,0);
 }
+
+/* Scorri a sinistra/destra per passare tra Oggi, Pasti, Progressi e Routine (l'assistente AI si apre dal tasto centrale). */
+const SWIPE_TABS=["oggi","pasti","progressi","routine"];
+let swipeStart=null;
+function canSwipeNow(){
+  if(!S.ready||!SWIPE_TABS.includes(S.tab))return false;
+  const sheet=$("#sheet"),gate=$("#authGate"),rest=$("#rest");
+  if(sheet&&!sheet.hidden)return false;
+  if(gate&&!gate.hidden)return false;
+  if(rest&&!rest.hidden)return false;
+  return true;
+}
+function swipeTargetAllowed(target){
+  if(!target||typeof target.closest!=="function")return false;
+  if(target.closest('input,textarea,select,button,a,label,[contenteditable="true"],video,iframe,audio,[data-noswipe],.chat-chips,.week,.seg,.qty-control,.sets,.plan-ex-list,.chat-input,#toast,#sheet,#rest'))return false;
+  for(let el=target;el&&el!==document.body;el=el.parentElement){
+    const st=getComputedStyle(el);
+    if(/(auto|scroll)/.test(st.overflowX)&&el.scrollWidth>el.clientWidth+4)return false;
+  }
+  return true;
+}
+function swipeTo(dir){
+  const i=SWIPE_TABS.indexOf(S.tab),j=i+dir;
+  if(i<0||j<0||j>=SWIPE_TABS.length)return;
+  setTab(SWIPE_TABS[j],dir);
+}
+document.addEventListener("touchstart",e=>{
+  swipeStart=null;
+  if(!canSwipeNow()||e.touches.length!==1||!swipeTargetAllowed(e.target))return;
+  const t=e.touches[0];
+  swipeStart={x:t.clientX,y:t.clientY,at:Date.now()};
+},{passive:true});
+document.addEventListener("touchcancel",()=>{swipeStart=null;},{passive:true});
+document.addEventListener("touchend",e=>{
+  if(!swipeStart)return;
+  const s=swipeStart;swipeStart=null;
+  if(!canSwipeNow()||!e.changedTouches||!e.changedTouches.length)return;
+  const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.at;
+  if(dt>900||Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  swipeTo(dx<0?1:-1);
+},{passive:true});
+document.addEventListener("keydown",e=>{
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+  const tag=(e.target&&e.target.tagName)||"";
+  if(/INPUT|TEXTAREA|SELECT/.test(tag)||(e.target&&e.target.isContentEditable))return;
+  if(!canSwipeNow())return;
+  e.preventDefault();
+  swipeTo(e.key==="ArrowRight"?1:-1);
+});
 
 function renderTabs(){
   const items=[
@@ -7153,8 +7447,32 @@ function healthSnapshot(n=7,strict=false){
     profilo:profile,routine_oggi:{totali:routines.filter(r=>routineOccursOn(r,td)).length,completate:todayDone},giorni:rows};
 }
 
-/* ---------- Avvisi programmati (comuni a ntfy e al server personale) ---------- */
-function plannedEvents(horizonDays,windowMs){
+/* ---------- Avvisi programmati (comuni a ntfy, al server personale e all'app) ---------- */
+const ROUTINE_REPEAT_MIN=15;
+/* Dopo l'orario dell'attività, promemoria ogni 15 minuti finché non viene spuntata (stesso giorno). */
+function routineRepeatEvents(horizonDays,windowMs,maxPerDay=Infinity){
+  const out={},p=S.profile,now=Date.now();
+  for(let i=0;i<=horizonDays;i++){
+    const date=addDays(today(),i);
+    const endOfDay=parse(date);endOfDay.setHours(23,59,59,999);
+    for(const r of arr(p.routines)){
+      if(!r.remind||!routineOccursOn(r,date)||isRoutineDoneFor(r,date))continue;
+      const m=/^(\d{1,2}):(\d{2})$/.exec(String(r.time||""));if(!m)continue;
+      const at=parse(date);at.setHours(+m[1],+m[2],0,0);
+      const rid=String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
+      const title=String(r.title||"Routine").slice(0,80);
+      const note=String(r.note||"").trim();
+      const body=note?`${note} · Ancora da spuntare`:"Ancora da spuntare: è ora di farla.";
+      let k=1;
+      for(let t=at.getTime()+ROUTINE_REPEAT_MIN*60000;t<=endOfDay.getTime()&&t<=now+windowMs&&k<=maxPerDay;t+=ROUTINE_REPEAT_MIN*60000,k++){
+        if(t<=now+15000)continue;
+        out[`rp-${rid}-${date}-${k}`]={at:t,title,body,kind:"notify",url:"",routineId:r.id,parent:`r-${rid}-${date}`};
+      }
+    }
+  }
+  return out;
+}
+function plannedEvents(horizonDays,windowMs,repeatLimit=0){
   const out={},p=S.profile,now=Date.now();
   if(!p.pushOn)return out;
   const add=(id,date,time,ev)=>{
@@ -7167,7 +7485,7 @@ function plannedEvents(horizonDays,windowMs){
     const date=addDays(today(),i);
     for(const r of arr(p.routines)){
       if(r.remind&&routineOccursOn(r,date)&&!isRoutineDoneFor(r,date))
-        add("r-"+String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40),date,r.time,{title:String(r.title||"Routine").slice(0,80),body:String(r.note||"").trim()||"È ora di farla."});
+        add("r-"+String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40),date,r.time,{title:String(r.title||"Routine").slice(0,80),body:String(r.note||"").trim()||"È ora di farla.",routineId:r.id});
     }
     if(p.remindOn)add("daily",date,p.remindTime||"20:30",{title:"Registra la giornata",body:"Pasti, allenamento e acqua di oggi."});
     if(p.eveningOn){
@@ -7175,12 +7493,13 @@ function plannedEvents(horizonDays,windowMs){
       add("evening",date,p.eveningTime||"21:00",{kind:"advice",title:"Consiglio della sera",body:have||"È pronto: allenamento, cibo e sonno.",url:"./?open=advice"});
     }
   }
+  if(repeatLimit>0)Object.assign(out,routineRepeatEvents(horizonDays,windowMs,repeatLimit));
   return out;
 }
 function plannedPushes(){
   const out={},cfg=pushSrvCfg();
   if(cfg.mode!=="ntfy"||!S.profile.pushTopic)return out;
-  for(const[k,e]of Object.entries(plannedEvents(3,PUSH_WINDOW)))out[k]={topic:S.profile.pushTopic,at:Math.floor(e.at/1000),title:e.title,body:e.body};
+  for(const[k,e]of Object.entries(plannedEvents(3,PUSH_WINDOW,4)))out[k]={topic:S.profile.pushTopic,at:Math.floor(e.at/1000),title:e.title,body:e.body};
   return out;
 }
 async function publishPush(topic,seq,body,at,title){
@@ -7312,7 +7631,7 @@ async function syncServerPush(){
     return;
   }
   if(!sub){pushInfo={error:true,count:0,msg:"Iscrizione push non trovata: premi “Collega dispositivo”."};return;}
-  const items=Object.entries(plannedEvents(7,SRV_WINDOW)).map(([id,e])=>({
+  const items=Object.entries(plannedEvents(7,SRV_WINDOW,4)).map(([id,e])=>({
     id,at:e.at,title:e.title,body:e.body,kind:e.kind,url:e.url||"",tag:id.replace(/-\d{4}-\d{2}-\d{2}$/,"")
   }));
   const digest=p.eveningOn&&cfg.ai?JSON.stringify(healthSnapshot(7,true)):"";
@@ -7390,7 +7709,8 @@ document.addEventListener("visibilitychange",()=>{clearTimeout(pushTimer);syncPu
 window.addEventListener("online",()=>queuePush());
 setInterval(syncPush,15*60*1000);
 
-let notifiedRoutines=new Set();
+let routineAlertAt=new Map();
+const ROUTINE_REPEAT_MS=ROUTINE_REPEAT_MIN*60000;
 let lastAlarmMin="";
 const minOf=hm=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(hm||""));return m?+m[1]*60+ +m[2]:-1;};
 setInterval(()=>{
@@ -7401,16 +7721,22 @@ setInterval(()=>{
       lastAlarmMin=key;notifyUser("Registra la giornata","Pasti, allenamento e acqua di oggi.","daily");
     }
   }
-  // Una sola notifica per ogni routine, nei 30 minuti dopo il suo orario (niente ripetizioni ogni 5 minuti).
+  // Promemoria persistente: all'orario scelto e poi ogni 15 minuti finché non spunti l'attività (fino a fine giornata).
   const nowMin=now.getHours()*60+now.getMinutes();
   let changed=false;
   for(const r of arr(S.profile.routines)){
+    if(!r.remind)continue;
     const key=r.id+"|"+td;
-    if(!r.remind||notifiedRoutines.has(key)||!isRoutineDueNow(r,td,hm)||isRoutineDoneFor(r,td))continue;
+    if(isRoutineDoneFor(r,td)){routineAlertAt.delete(key);continue;}
+    if(!isRoutineDueNow(r,td,hm))continue;
     const diff=nowMin-minOf(r.time);
-    if(diff<0||diff>30)continue;
-    notifiedRoutines.add(key);changed=true;
-    notifyUser(String(r.title||"Routine"),String(r.note||"").trim()||"È ora di farla.","r-"+r.id);
+    if(diff<0)continue;
+    const last=routineAlertAt.get(key)||0;
+    if(last&&now.getTime()-last<ROUTINE_REPEAT_MS)continue;
+    routineAlertAt.set(key,now.getTime());
+    changed=true;
+    const note=String(r.note||"").trim()||"È ora di farla.";
+    notifyUser(String(r.title||"Routine"),last?`${note} · Ancora da spuntare`:note,"r-"+r.id);
   }
   if(changed&&S.tab==="routine")render();
 },15000);
