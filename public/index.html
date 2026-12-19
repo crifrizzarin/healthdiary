@@ -604,6 +604,190 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
 .health-card .tag{white-space:nowrap}
 .itimer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:35;width:min(360px,calc(100% - 24px));background:var(--surface);border:1.5px solid var(--accent);border-radius:20px;padding:12px 14px 14px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
 body.itimer-on .wrap{padding-bottom:250px}
+/* Catalogo sport e pulsanti extra */
+.sport-more-row{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
+.sport-more{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:11px 12px;min-height:56px;box-shadow:var(--shadow-sm);font-weight:700;cursor:pointer}
+.sport-more:hover{border-color:var(--accent);background:var(--soft)}
+.sport-more .sm-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none}
+.sport-more b{display:block;font-size:13px;line-height:1.2}
+.sport-more small{display:block;font-size:10px;font-weight:600;color:var(--muted);line-height:1.25;margin-top:1px}
+.sport-more .sm-arrow{margin-left:auto;color:var(--muted);font-weight:800}
+.cat-search{margin-bottom:2px}
+.cat-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cat-chips::-webkit-scrollbar{display:none}
+.cat-chip{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.cat-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cat-sport{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:10px 5px 9px;min-height:92px;box-shadow:var(--shadow-sm);cursor:pointer}
+.cat-sport:hover{border-color:var(--accent);background:var(--soft)}
+.cat-sport .sport-ico{width:36px;height:36px;font-size:19px;border-radius:12px}
+.cat-sport b{font-size:11.5px;line-height:1.15;overflow-wrap:anywhere}
+.cat-sport small{font-size:9.5px;font-weight:700;color:var(--muted);line-height:1.15}
+.cat-sport .cat-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--bad);font-size:11px;font-weight:800;display:grid;place-items:center;cursor:pointer}
+.cat-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;font-weight:600;padding:16px 8px}
+.cat-custom-head{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.cs-icons{display:flex;flex-wrap:wrap;gap:6px}
+.cs-icon{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:19px;display:grid;place-items:center;cursor:pointer}
+.cs-icon.on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 2px var(--accent)}
+.cs-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cs-mode{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px;cursor:pointer;font-weight:700;font-size:12px;color:var(--ink)}
+.cs-mode span{font-size:18px}
+.cs-mode small{display:block;font-size:10px;font-weight:600;color:var(--muted);margin-top:1px}
+.cs-mode.on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 1px var(--accent)}
+/* Intestazione sport nel foglio di avvio */
+.sp-start-head{display:flex;align-items:center;gap:10px;border-radius:18px;padding:10px 12px;border:1px solid var(--line)}
+.sp-start-head h3{margin:0;font-size:19px}
+.sp-start-head .sp-ico{width:40px;height:40px;font-size:21px;background:var(--surface)}
+/* Schermata live per sport */
+.sp-screen{position:relative;background:linear-gradient(165deg,var(--surface) 30%,var(--sp-soft,var(--soft)) 160%);border:1px solid var(--line);border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-md);overflow:hidden;--mb-base:#dfe5ea;--mb-on:var(--sp,#10b981)}
+.sp-screen::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--sp,#10b981)}
+.sp-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:2px}
+.sp-id{display:flex;align-items:center;gap:10px;min-width:0}
+.sp-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:var(--sp-soft,var(--soft));border:1px solid var(--line);flex:none}
+.sp-id b{display:block;font:800 17px/1.2 var(--head);overflow-wrap:anywhere}
+.sp-id small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.sp-map{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#e8eef2;min-height:220px}
+.sp-map svg{display:block;width:100%;height:230px}
+.sp-map-row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.sp-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.sp-gps-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--sp,#fc4c02);background:var(--sp-soft,var(--soft));border-radius:999px;padding:5px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-gps-chip.off{color:var(--muted);background:var(--surface);border:1px solid var(--line)}
+.sp-hero-num{display:flex;align-items:baseline;gap:7px;padding:2px 2px 0}
+.sp-hero-num b{font:800 58px/.95 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sp-hero-num span{font-size:15px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sp-stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sp-stat{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:10px 6px;text-align:center;min-width:0}
+.sp-stat b{display:block;font:800 18px/1.15 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-stat span{display:block;font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.sp-splits{display:flex;flex-direction:column;gap:6px}
+.sp-splits-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;padding:0 2px}
+.sp-split{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700}
+.sp-split-km{width:42px;height:26px;display:grid;place-items:center;border-radius:8px;background:var(--sp-soft,var(--soft));color:var(--sp,#fc4c02);font-weight:900;font-size:11px}
+.sp-split b{font-variant-numeric:tabular-nums}
+.sp-split span:last-child{color:var(--muted)}
+.sp-empty{font-size:12px;color:var(--muted);font-weight:600;padding:8px 4px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.sp-controls{display:grid;grid-template-columns:.85fr 1.3fr;gap:8px}
+.sp-controls button{min-height:50px;font-size:15px;border-radius:15px}
+.sp-controls #actFinish{background:var(--sp,#10b981);border-color:var(--sp,#10b981);color:#fff}
+.sp-controls #actFinish:hover{filter:brightness(1.06)}
+.sp-hint{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding:0 4px;line-height:1.4}
+.sp-screen .subcard{background:var(--surface)}
+/* Nuoto: vasche */
+.sp-pool-clock{text-align:center;padding:2px 0}
+.sp-pool-clock b{display:block;font:800 60px/1 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sp-pool-clock span{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.pool-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:13px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pool-laps{display:flex;align-items:center;gap:18px}
+.pool-step{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-size:26px;font-weight:800;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.pool-step.plus{background:var(--sp,#0891b2);color:#fff;border-color:var(--sp,#0891b2)}
+.pool-count b{font:800 46px/1 var(--head);display:block;text-align:center;font-variant-numeric:tabular-nums}
+.pool-count span{display:block;text-align:center;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.pool-opts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pool-opt{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:12px;cursor:pointer}
+.pool-opt.on{background:var(--sp,#0891b2);color:#fff;border-color:var(--sp,#0891b2)}
+/* Segnapunti: racchetta, squadra, combattimento, arrampicata */
+.score-clock{text-align:center}
+.score-clock b{font:800 44px/1 var(--head);font-variant-numeric:tabular-nums;display:block;letter-spacing:-.02em}
+.score-clock>span{display:block;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.score-clock>span [data-act-kcal]{display:inline;margin:0}
+.scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px;align-items:stretch}
+.score-side{position:relative;overflow:hidden;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:12px 6px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.score-side::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--sp,#10b981)}
+.score-side.b::before{background:var(--ink);opacity:.55}
+.score-side>span{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-side>b{font:800 54px/1 var(--head);font-variant-numeric:tabular-nums}
+.score-btns{display:flex;gap:6px}
+.score-btns button{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:19px;font-weight:800;color:var(--ink);cursor:pointer}
+.score-btns button.plus{background:var(--sp,#10b981);border-color:var(--sp,#10b981);color:#fff}
+.score-side.b .score-btns button.plus{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.score-vs{display:grid;place-items:center;font:800 22px var(--head);color:var(--muted);padding-top:20px}
+.sp-sets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp-sets>div{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:11px;font-weight:800;min-width:0}
+.sp-sets>div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-size:10px}
+.sp-sets b{font-size:17px;margin-left:auto}
+.sp-sets button{width:28px;height:28px;border-radius:9px;background:var(--soft);border:1px solid var(--line);font-weight:900;color:var(--ink);cursor:pointer;flex:none}
+/* Golf */
+.golf-top{display:flex;gap:8px}
+.golf-hole{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;min-width:0}
+.golf-hole span{display:block;font-size:9.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.golf-hole b{display:block;font:800 30px/1.05 var(--head);margin-top:3px;font-variant-numeric:tabular-nums}
+.golf-hole.hl{border-color:var(--sp,#22c55e);background:var(--sp-soft,var(--soft))}
+.golf-scorecard{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.golf-cell{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8.5px;font-weight:800;color:var(--muted);line-height:1.1}
+.golf-cell b{font-size:11.5px;color:var(--ink)}
+.golf-cell.done{background:var(--sp-soft,var(--soft));border-color:transparent;color:var(--muted)}
+.golf-cell.now{border-color:var(--sp,#22c55e);box-shadow:0 0 0 1.5px var(--sp,#22c55e)}
+/* Contatore: arrampicata, round, ripetizioni */
+.sp-counter{display:flex;align-items:center;justify-content:center;gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px}
+.sp-counter .pool-step{width:52px;height:52px;font-size:24px}
+.sp-counter-val{min-width:92px;text-align:center}
+.sp-counter-val b{display:block;font:800 40px/1 var(--head);font-variant-numeric:tabular-nums}
+.sp-counter-val span{display:block;font-size:10px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+/* Timer e stili per sotto-tipo */
+.sp-timer .sp-clock-wrap{text-align:center;padding:8px 0 2px}
+.sp-timer .sp-clock{font:800 64px/1 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sp-timer .sp-clock-sub{display:block;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:5px}
+.sp-timer.flavor-fire{background:linear-gradient(165deg,#190c0b 0%,#3a120d 58%,#1a0d0c 100%);color:#fff;border-color:rgba(255,255,255,.12);--muted:#fca5a5;--ink:#fff;--line:rgba(255,255,255,.15);--surface:rgba(255,255,255,.08);--soft:rgba(255,255,255,.1);--sunk:rgba(255,255,255,.06);--sp:#ff6b35;--sp-soft:rgba(255,107,53,.18)}
+.sp-timer.flavor-fire .sp-stat,.sp-timer.flavor-fire .sp-counter{background:rgba(255,255,255,.08)}
+.sp-timer.flavor-fire .sp-controls #actPause{color:#fff;border-color:rgba(255,255,255,.22)}
+.sp-timer.flavor-zen{background:radial-gradient(circle at 50% 0%,var(--sp-soft,var(--soft)),var(--surface) 68%)}
+.zen-orb{width:112px;height:112px;margin:4px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sp-soft,var(--soft)) 55%,var(--sp,#8b5cf6) 140%);opacity:.9;box-shadow:0 0 0 14px var(--sp-soft,var(--soft)),0 0 0 30px rgba(255,255,255,.06);animation:zenPulse 5s ease-in-out infinite}
+@keyframes zenPulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.04)}}
+.sp-timer.flavor-machine .sp-clock{font-size:58px}
+.sp-timer.flavor-focus .sp-clock{font-size:60px}
+/* Forza: stile Hevy con mappa muscolare */
+.hevy-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#0b0f14 0%,#111821 60%,#0c1117 100%);color:#f3f6f9;border-radius:26px;padding:15px;border:1px solid #1f2a36;box-shadow:0 18px 40px rgba(4,8,14,.28);display:flex;flex-direction:column;gap:14px;--mb-base:#26313d;--mb-on:#a3e635;--line:#24303c;--muted:#93a4b5;--surface:#151d27;--soft:#18222d;--ink:#f3f6f9}
+.hevy-hero::after{content:"";position:absolute;right:-64px;top:-64px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.17),transparent 70%);pointer-events:none}
+.hevy-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;position:relative;z-index:1}
+.hevy-top>div{min-width:0;flex:1}
+.hevy-kicker{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#a3e635;background:rgba(163,230,53,.12);padding:4px 9px;border-radius:999px}
+.hevy-hero #wTitle{font:800 21px/1.2 var(--head);color:#fff;background:transparent;border:0;padding:0;margin-top:6px;width:100%;min-width:0}
+.hevy-hero #wTitle:focus{outline:1px solid #a3e635;border-radius:6px}
+.hevy-finish{background:#a3e635;color:#0b0f14;border:0;border-radius:12px;padding:10px 15px;font-weight:900;font-size:13px;cursor:pointer;flex:none}
+.hevy-muscles{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;position:relative;z-index:1}
+.hevy-body{background:rgba(255,255,255,.04);border:1px solid #1f2a36;border-radius:18px;padding:6px}
+.hevy-body svg{display:block;width:100%;height:auto}
+.hevy-label{font-size:10px;font-weight:900;color:#8fa0b1;text-transform:uppercase;letter-spacing:.08em}
+.hevy-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.hevy-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#e7edf3;background:#18232e;border:1px solid #283746;border-radius:999px;padding:4px 9px}
+.hevy-chip i{width:6px;height:6px;border-radius:50%;background:#a3e635;display:inline-block}
+.hevy-chip em{font-style:normal;color:#93a4b5}
+.hevy-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hevy-kpis div{background:rgba(255,255,255,.04);border:1px solid #1f2a36;border-radius:12px;padding:7px 4px;text-align:center;min-width:0}
+.hevy-kpis b{display:block;font:800 14px/1.15 var(--head);color:#fff;white-space:nowrap}
+.hevy-kpis span{display:block;font-size:9px;font-weight:800;color:#8fa0b1;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.body-svg{display:block}
+.body-svg .mb-off{fill:var(--mb-base,#dbe2e8)}
+.body-svg .mb-on{fill:var(--mb-on,#2f80ed)}
+.hevy-sheet{background:#0b1015;color:#f3f6f9;border-radius:20px;padding:12px;margin:-4px;--line:#1f2a36;--muted:#8fa0b1;--surface:#111821;--soft:#18222d;--sunk:#0e141b;--ink:#f3f6f9}
+.hevy-sheet h3{color:#fff}
+.hevy-sheet .row.between>button.ghost{color:#cbd5e1;background:#18232d;border:1px solid #24303c}
+.hevy-sheet .field{color:#93a4b5}
+.hevy-plan{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:#0e141b;border:1px solid #1f2a36;color:#f3f6f9;border-radius:16px;padding:11px 12px;cursor:pointer}
+.hevy-plan:hover{border-color:#a3e635}
+.hevy-plan .grow{min-width:0}
+.hevy-plan .grow b{display:block;font-size:14px}
+.hevy-plan .grow small{display:block;font-size:10px;color:#8fa0b1;font-weight:700;margin-top:2px;line-height:1.3}
+.hevy-plan .go{color:#a3e635;font-weight:900;font-size:12px;white-space:nowrap}
+.hevy-free-ico{width:38px;height:38px;border-radius:12px;background:rgba(163,230,53,.14);color:#a3e635;display:grid;place-items:center;font-size:19px;flex:none}
+.hevy-plan-btns{display:flex;gap:4px;flex:none}
+.hevy-plan-btns button{background:#18232e;border:1px solid #283746;color:#cbd5e1;border-radius:9px;padding:6px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.hevy-plan-btns button.danger{color:#fca5a5}
+.ex-head{align-items:center}
+.ex-mini-body{width:52px;height:48px;border-radius:12px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;flex:none;--mb-base:#d8e0e8;--mb-on:#2f80ed}
+.ex-mini-body .body-svg{width:44px;height:42px}
+.ex-muscle-line b{color:var(--accent);font-weight:800}
+.sp-sheet-hevy-wrap{background:#0b1015;border-radius:22px}
+@media (max-width:420px){
+  .hevy-muscles{grid-template-columns:104px minmax(0,1fr);gap:9px}
+  .sp-hero-num b{font-size:52px}
+  .sp-timer .sp-clock{font-size:56px}
+  .sp-pool-clock b{font-size:54px}
+  .score-side>b{font-size:46px}
+  .score-btns button{width:40px}
+  .cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sport-more-row{grid-template-columns:1fr}
+}
 @media (max-width:420px){
   .train-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .train-goal{grid-template-columns:82px minmax(0,1fr) 86px;gap:7px}
@@ -2578,7 +2762,7 @@ function openInvite(room){
         closeActiveActivity("finished");
         stopActivityTracking();
         const dayId=today(),d=day(dayId),now=Date.now();
-        const sport=SPORTS[inv.snap.sport]?inv.snap.sport:"run",def=sportOf(sport);
+        const sport=sportExists(inv.snap.sport)?inv.snap.sport:"run",def=sportOf(sport);
         const members=obj(inv.members);
         members[S.profile.broCode]={name:S.profile.name||"Sport Bro",status:"accepted"};
         members[inv.from.code]={name:sender,status:"accepted"};
@@ -2998,21 +3182,93 @@ setInterval(()=>{
   if(activeShareSession()){ensurePeer();connectPeers();}
 },5000);
 
-/* ---------- Sport e attività (forza, corsa, bici, nuoto, HIIT, mobilità, altro) ---------- */
-const SPORTS={
-  strength:{label:"Forza",icon:"🏋️",bg:"rgba(13,138,106,.15)",desc:"Pesi, macchine e corpo libero",gps:false,manualKm:false,met:5.0},
-  run:{label:"Corsa",icon:"🏃",bg:"rgba(234,88,12,.15)",desc:"GPS, passo e parziali",gps:true,manualKm:true,met:9.8},
-  walk:{label:"Camminata",icon:"🚶",bg:"rgba(2,132,199,.15)",desc:"GPS, distanza e calorie",gps:true,manualKm:true,met:3.8},
-  bike:{label:"Bici",icon:"🚴",bg:"rgba(37,99,235,.15)",desc:"GPS, velocità e percorso",gps:true,manualKm:true,met:7.5},
-  swim:{label:"Nuoto",icon:"🏊",bg:"rgba(8,145,178,.15)",desc:"Durata, vasche e distanza",gps:false,manualKm:true,met:7.0},
-  hike:{label:"Trekking",icon:"🥾",bg:"rgba(101,163,13,.15)",desc:"GPS, percorso e durata",gps:true,manualKm:true,met:6.0},
-  hiit:{label:"HIIT",icon:"🔥",bg:"rgba(220,38,38,.15)",desc:"Timer, intervalli e calorie",gps:false,manualKm:false,met:8.0},
-  mobility:{label:"Mobilità",icon:"🧘",bg:"rgba(124,58,237,.15)",desc:"Stretching, yoga e recupero",gps:false,manualKm:false,met:2.8},
-  row:{label:"Vogatore",icon:"🚣",bg:"rgba(15,118,110,.15)",desc:"Tempo, distanza e ritmo",gps:false,manualKm:true,met:7.0},
-  other:{label:"Altro sport",icon:"⚽",bg:"rgba(71,85,105,.15)",desc:"Qualsiasi attività, anche con GPS",gps:true,manualKm:true,met:6.0}
+/* ---------- Sport e attività: catalogo completo, profili e schermate per sport ---------- */
+const hexSoft=(hex,a)=>{const h=String(hex||"#64748b").replace("#","");const full=h.length===3?h.split("").map(c=>c+c).join(""):h;const n=parseInt(full,16)||0;return`rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a===undefined?.14:a})`;};
+const mkSport=(label,icon,color,desc,opts)=>{
+  opts=opts||{};
+  return{label,icon,color,soft:hexSoft(color),bg:hexSoft(color),desc,gps:!!opts.gps,manualKm:!!opts.manualKm,met:opts.met||6,mode:opts.mode||"timer",cat:opts.cat||"Altro",pace:opts.pace||"pace",counter:opts.counter||null,sideA:opts.sideA||null,sideB:opts.sideB||null,flavor:opts.flavor||""};
 };
+const SPORTS={
+  strength:mkSport("Forza","🏋️","#2f80ed","Pesi, macchine, corpo libero e schede",{mode:"strength",met:5}),
+  run:mkSport("Corsa","🏃","#fc4c02","GPS, mappa, passo e parziali",{mode:"gps",gps:true,manualKm:true,met:9.8}),
+  walk:mkSport("Camminata","🚶","#0d9488","GPS, distanza e calorie",{mode:"gps",gps:true,manualKm:true,met:3.8}),
+  bike:mkSport("Bici","🚴","#2563eb","GPS, velocità e percorso",{mode:"gps",gps:true,manualKm:true,met:7.5,pace:"speed"}),
+  swim:mkSport("Nuoto","🏊","#0891b2","Vasche, distanza e ritmo",{mode:"pool",manualKm:true,met:7}),
+  hike:mkSport("Trekking","🥾","#4d7c0f","GPS, percorso e durata",{mode:"gps",gps:true,manualKm:true,met:6}),
+  hiit:mkSport("HIIT","🔥","#dc2626","Timer, round e calorie",{mode:"timer",met:8,flavor:"fire",counter:{key:"rounds",label:"Round",step:1}}),
+  mobility:mkSport("Mobilità","🧘","#7c3aed","Stretching, yoga e recupero",{mode:"timer",met:2.8,flavor:"zen"}),
+  row:mkSport("Vogatore","🚣","#0f766e","Tempo, distanza e ritmo",{mode:"timer",manualKm:true,met:7,flavor:"machine",counter:{key:"reps",label:"Colpi",step:10}}),
+  other:mkSport("Altro","✨","#64748b","Timer o GPS per qualsiasi attività",{mode:"other",gps:true,manualKm:true,met:6}),
+  tennis:mkSport("Tennis","🎾","#65a30d","Punteggio, set e durata",{mode:"racket",met:7.3,cat:"Racchetta",sideA:"Tu",sideB:"Avversario"}),
+  padel:mkSport("Padel","🎾","#0d9488","Punteggio, set e durata",{mode:"racket",met:7,cat:"Racchetta",sideA:"Tu",sideB:"Avversario"}),
+  pickleball:mkSport("Pickleball","🥎","#eab308","Punteggio, set e durata",{mode:"racket",met:6.5,cat:"Racchetta",sideA:"Tu",sideB:"Avversario"}),
+  badminton:mkSport("Badminton","🏸","#8b5cf6","Punteggio, set e durata",{mode:"racket",met:7,cat:"Racchetta",sideA:"Tu",sideB:"Avversario"}),
+  pingpong:mkSport("Tennistavolo","🏓","#ef4444","Punteggio, set e durata",{mode:"racket",met:4.5,cat:"Racchetta",sideA:"Tu",sideB:"Avversario"}),
+  squash:mkSport("Squash","🎾","#f97316","Punteggio, set e durata",{mode:"racket",met:9,cat:"Racchetta",sideA:"Tu",sideB:"Avversario"}),
+  calcio:mkSport("Calcio","⚽","#16a34a","Risultato, tempo e calorie",{mode:"team",met:8,cat:"Squadra",sideA:"Noi",sideB:"Loro"}),
+  basket:mkSport("Basket","🏀","#ea580c","Punti, tempo e calorie",{mode:"team",met:8,cat:"Squadra",sideA:"Noi",sideB:"Loro"}),
+  pallavolo:mkSport("Pallavolo","🏐","#eab308","Set, punti e durata",{mode:"team",met:6,cat:"Squadra",sideA:"Noi",sideB:"Loro"}),
+  rugby:mkSport("Rugby","🏉","#4338ca","Risultato, tempo e calorie",{mode:"team",met:8.3,cat:"Squadra",sideA:"Noi",sideB:"Loro"}),
+  baseball:mkSport("Baseball","⚾","#dc2626","Punti, tempo e calorie",{mode:"team",met:5,cat:"Squadra",sideA:"Noi",sideB:"Loro"}),
+  hockey:mkSport("Hockey","🏒","#0284c7","Risultato, tempo e calorie",{mode:"team",met:8,cat:"Squadra",sideA:"Noi",sideB:"Loro"}),
+  surf:mkSport("Surf","🏄","#0891b2","GPS, mappa e velocità",{mode:"gps",gps:true,manualKm:true,met:6,cat:"Acqua",pace:"speed"}),
+  sup:mkSport("Stand up paddle","🏄","#06b6d4","GPS, mappa e velocità",{mode:"gps",gps:true,manualKm:true,met:5.5,cat:"Acqua",pace:"speed"}),
+  kayak:mkSport("Kayak","🛶","#0e7490","GPS, mappa e velocità",{mode:"gps",gps:true,manualKm:true,met:5,cat:"Acqua",pace:"speed"}),
+  canoa:mkSport("Canoa","🛶","#0369a1","GPS, mappa e velocità",{mode:"gps",gps:true,manualKm:true,met:5,cat:"Acqua",pace:"speed"}),
+  vela:mkSport("Vela","⛵","#2563eb","GPS, mappa e velocità",{mode:"gps",gps:true,manualKm:true,met:4.5,cat:"Acqua",pace:"speed"}),
+  windsurf:mkSport("Windsurf","🏄","#0284c7","GPS, mappa e velocità",{mode:"gps",gps:true,manualKm:true,met:5.5,cat:"Acqua",pace:"speed"}),
+  snorkeling:mkSport("Snorkeling","🤿","#14b8a6","Tempo, calorie e note",{mode:"timer",met:4.5,cat:"Acqua",flavor:"cardio"}),
+  tuffi:mkSport("Tuffi","🤽","#38bdf8","Tempo, calorie e note",{mode:"timer",met:5,cat:"Acqua",flavor:"cardio"}),
+  sci:mkSport("Sci","⛷️","#0ea5e9","GPS, velocità e discese",{mode:"gps",gps:true,manualKm:true,met:7,cat:"Neve & montagna",pace:"speed"}),
+  snowboard:mkSport("Snowboard","🏂","#38bdf8","GPS, velocità e discese",{mode:"gps",gps:true,manualKm:true,met:6.5,cat:"Neve & montagna",pace:"speed"}),
+  sciAlpinismo:mkSport("Sci alpinismo","🎿","#60a5fa","Salita con pelli, GPS e velocità",{mode:"gps",gps:true,manualKm:true,met:9,cat:"Neve & montagna",pace:"speed"}),
+  sciFondo:mkSport("Sci di fondo","🎿","#7dd3fc","GPS, passo e percorso",{mode:"gps",gps:true,manualKm:true,met:9,cat:"Neve & montagna"}),
+  ciaspole:mkSport("Ciaspole","🥾","#a3e635","GPS, percorso e durata",{mode:"gps",gps:true,manualKm:true,met:6,cat:"Neve & montagna"}),
+  arrampicata:mkSport("Arrampicata","🧗","#d97706","Vie, tempo e calorie",{mode:"climb",met:7,cat:"Neve & montagna"}),
+  boxe:mkSport("Boxe","🥊","#dc2626","Round, tempo e calorie",{mode:"combat",met:9,cat:"Combattimento"}),
+  kickboxing:mkSport("Kickboxing","🥊","#ef4444","Round, tempo e calorie",{mode:"combat",met:9.5,cat:"Combattimento"}),
+  judo:mkSport("Judo","🥋","#b91c1c","Round, tempo e calorie",{mode:"combat",met:8.5,cat:"Combattimento"}),
+  mma:mkSport("MMA","🥊","#991b1b","Round, tempo e calorie",{mode:"combat",met:9.5,cat:"Combattimento"}),
+  scherma:mkSport("Scherma","🤺","#7f1d1d","Round, tempo e calorie",{mode:"combat",met:6,cat:"Combattimento"}),
+  yoga:mkSport("Yoga","🧘","#8b5cf6","Timer, respiro e calorie",{mode:"timer",met:3,cat:"Corpo & mente",flavor:"zen"}),
+  pilates:mkSport("Pilates","🤸","#a855f7","Timer, respiro e calorie",{mode:"timer",met:4,cat:"Corpo & mente",flavor:"zen"}),
+  stretching:mkSport("Stretching","🤸","#c084fc","Timer, respiro e calorie",{mode:"timer",met:2.8,cat:"Corpo & mente",flavor:"zen"}),
+  danza:mkSport("Danza","💃","#ec4899","Timer, calorie e ritmo",{mode:"timer",met:6.5,cat:"Corpo & mente"}),
+  ginnastica:mkSport("Ginnastica","🤸","#f472b6","Timer e calorie",{mode:"timer",met:5,cat:"Corpo & mente"}),
+  calisthenics:mkSport("Calisthenics","💪","#14b8a6","Ripetizioni, tempo e calorie",{mode:"timer",met:6,cat:"Corpo & mente",counter:{key:"reps",label:"Ripetizioni",step:1}}),
+  golf:mkSport("Golf","⛳","#22c55e","Buche, colpi e scorecard",{mode:"golf",met:4.8,cat:"Precisione"}),
+  tiroArco:mkSport("Tiro con l'arco","🏹","#84cc16","Timer, calorie e concentrazione",{mode:"timer",met:3.8,cat:"Precisione",flavor:"focus"}),
+  bocce:mkSport("Bocce","🎳","#16a34a","Timer e calorie",{mode:"timer",met:3,cat:"Precisione",flavor:"focus"}),
+  cyclette:mkSport("Cyclette","🚴","#3b82f6","Tempo, calorie e giri",{mode:"timer",met:7,cat:"Cardio",flavor:"machine",counter:{key:"reps",label:"Giri",step:1}}),
+  ellittica:mkSport("Ellittica","🏃","#0ea5e9","Tempo, calorie e passi",{mode:"timer",met:7,cat:"Cardio",flavor:"machine"}),
+  tapis:mkSport("Tapis roulant","🏃","#f97316","Tempo, calorie e km",{mode:"timer",met:8,cat:"Cardio",flavor:"machine",manualKm:true}),
+  stairClimber:mkSport("Stair climber","🪜","#a855f7","Tempo, piani e calorie",{mode:"timer",met:8,cat:"Cardio",flavor:"machine",counter:{key:"reps",label:"Piani",step:1}}),
+  corda:mkSport("Corda","🪢","#ef4444","Salti, tempo e calorie",{mode:"timer",met:11,cat:"Cardio",flavor:"fire",counter:{key:"reps",label:"Salti",step:10}}),
+  crossfit:mkSport("CrossFit","💪","#f59e0b","Round, tempo e calorie",{mode:"timer",met:9,cat:"Cardio",flavor:"fire",counter:{key:"rounds",label:"Round",step:1}}),
+  pattinaggio:mkSport("Pattinaggio","🛼","#a855f7","GPS, distanza e velocità",{mode:"gps",gps:true,manualKm:true,met:7,cat:"Altro",pace:"speed"}),
+  skateboard:mkSport("Skateboard","🛹","#6366f1","GPS, distanza e velocità",{mode:"gps",gps:true,manualKm:true,met:5.5,cat:"Altro",pace:"speed"}),
+  equitazione:mkSport("Equitazione","🏇","#b45309","Tempo e calorie",{mode:"timer",met:4,cat:"Altro"})
+};
+const PRIMARY_SPORTS=["strength","run","walk","bike","swim","hike","hiit","mobility","row","other"];
+const SPORT_CATS=["Racchetta","Squadra","Acqua","Neve & montagna","Combattimento","Corpo & mente","Precisione","Cardio","Altro"].map(label=>({label,keys:Object.keys(SPORTS).filter(k=>SPORTS[k].cat===label&&!PRIMARY_SPORTS.includes(k))}));
 const SPORT_KEYS=Object.keys(SPORTS);
-const sportOf=type=>SPORTS[type]||SPORTS.other;
+const SECONDARY_SPORT_KEYS=SPORT_KEYS.filter(k=>!PRIMARY_SPORTS.includes(k));
+const CUSTOM_SPORT_COLORS={gps:"#f97316",timer:"#0ea5e9",racket:"#65a30d",team:"#16a34a",golf:"#22c55e",combat:"#dc2626"};
+function cleanCustomSport(s){
+  s=obj(s);
+  const mode=["gps","timer","racket","team","golf","combat"].includes(s.mode)?s.mode:"timer";
+  const color=/^#[0-9a-f]{6}$/i.test(String(s.color||""))?String(s.color):(CUSTOM_SPORT_COLORS[mode]||"#0ea5e9");
+  const label=String(s.label||"Mio sport").trim().replace(/\s+/g," ").slice(0,26)||"Mio sport";
+  const icon=String(s.icon||"✨").trim().slice(0,8)||"✨";
+  const desc=String(s.desc||"").trim().replace(/\s+/g," ").slice(0,60)||"Sport personalizzato";
+  return{id:String(s.id||""),label,icon,color,soft:hexSoft(color),bg:hexSoft(color),desc,custom:true,mode,gps:mode==="gps",manualKm:mode==="gps",met:Math.min(16,Math.max(2,num(s.met)||6)),cat:"I tuoi sport",pace:"pace",counter:null,sideA:mode==="team"?"Noi":"Tu",sideB:mode==="team"?"Loro":"Avversario",flavor:mode==="timer"?"cardio":""};
+}
+const customSportList=()=>arr(S.profile&&S.profile.customSports);
+const sportOf=type=>SPORTS[type]||customSportList().find(x=>x.id===type)||SPORTS.other;
+const sportExists=type=>!!(SPORTS[type]||/^custom-[a-z0-9]{4,12}$/.test(String(type||"")));
+const customSportKeys=()=>customSportList().map(x=>x.id);
+const allSportKeys=()=>[...SPORT_KEYS,...customSportKeys()];
+const catalogSportKeys=()=>SECONDARY_SPORT_KEYS.slice();
 function fmtClock(ms){
   const s=Math.max(0,Math.floor(num(ms)/1000)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
   return h>0?`${h}:${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;
@@ -3033,11 +3289,21 @@ function cleanPeers(p){
 function cleanRoute(r){
   return arr(r).map(p=>{p=obj(p);return{lat:Number(p.lat)||0,lng:Number(p.lng)||0,t:num(p.t)};}).filter(p=>p.lat||p.lng).slice(-3000);
 }
+const EXTRA_NUM_KEYS=["laps","poolM","scoreA","scoreB","setsA","setsB","hole","strokes","holeTotal","routes","rounds","reps"];
+function cleanExtra(e){
+  e=obj(e);
+  const out={};
+  for(const k of EXTRA_NUM_KEYS){if(e[k]!==undefined)out[k]=Math.max(0,num(e[k]));}
+  if(out.poolM!==undefined&&out.poolM!==25&&out.poolM!==50)out.poolM=Math.min(200,Math.max(5,out.poolM));
+  if(out.hole!==undefined)out.hole=Math.min(18,Math.max(1,Math.round(out.hole)||1));
+  if(Array.isArray(e.holeScores))out.holeScores=e.holeScores.map(num).slice(0,18);
+  return out;
+}
 function cleanActivity(a){
   a=obj(a);
-  const type=SPORTS[a.type]?a.type:"other";
+  const type=(SPORTS[a.type]||/^custom-[a-z0-9]{4,12}$/.test(String(a.type||"")))?a.type:"other";
   return{
-    id:String(a.id||uid()),type,name:String(a.name||SPORTS[type].label),
+    id:String(a.id||uid()),type,name:String(a.name||SPORTS[type]&&SPORTS[type].label||"Attività"),extra:cleanExtra(a.extra),
     start:num(a.start||a.startedAt),end:num(a.end||a.endedAt),
     paused:!!a.paused,pausedMs:num(a.pausedMs),pausedAt:num(a.pausedAt),durationSec:num(a.durationSec),
     distanceKm:Math.round(num(a.distanceKm)*1000)/1000,
@@ -3240,6 +3506,7 @@ function cleanProfile(p){
     eveningTime:/^\d{2}:\d{2}$/.test(String(p.eveningTime||""))?String(p.eveningTime):"21:00",
     theme:["auto","light","dark"].includes(p.theme)?p.theme:"auto",
     trainGoals,
+    customSports:arr(p.customSports).map(cleanCustomSport).filter(s=>/^custom-[a-z0-9]{4,12}$/.test(s.id)).slice(0,30),
     removedHk:[...new Set(arr(p.removedHk).map(String))].slice(-300),
     routines:arr(p.routines).map(cleanRoutine),
     customPlans:cp,
@@ -3963,7 +4230,7 @@ function applyHealthKit(h){
     if(!hid||!/^\d{4}-\d{2}-\d{2}$/.test(date)||removedHk.has(hid))continue;
     const dd=day(date);
     if(arr(dd.activities).some(x=>x.hkId===hid))continue;
-    const type=SPORTS[r.type]?r.type:"other",def=sportOf(type);
+    const type=sportExists(r.type)?r.type:"other",def=sportOf(type);
     const startMs=num(r.start)*1000||parse(date).getTime();
     const dur=num(r.durationSec)>0?num(r.durationSec):Math.max(0,num(r.durationMin)*60);
     const endMs=num(r.end)*1000||startMs+dur*1000;
@@ -5670,8 +5937,9 @@ function exerciseCard(w,dayId,ex){
   const lastTxt=last?`${last.sets.map(s=>fmtShort(type,s)).join(" · ")} (${short(last.d)})`:"prima volta";
 
   return`<section class="panel stack" data-key="ex-${esc(ex.id)}">
-    <div class="row between">
-      <div class="grow"><h3>${esc(ex.name)}</h3><span class="xs muted">${esc(info.muscle)} · Ultima: ${esc(lastTxt)} · Max: ${esc(maxMain)}</span></div>
+    <div class="row ex-head" style="gap:10px;flex-wrap:nowrap">
+      <div class="ex-mini-body" aria-hidden="true">${muscleBodySvg(info.muscle,"ex")}</div>
+      <div class="grow" style="min-width:0"><h3 style="margin:0">${esc(ex.name)}</h3><span class="xs muted ex-muscle-line"><b>${esc(info.muscle)}</b> · Ultima: ${esc(lastTxt)} · Max: ${esc(maxMain)}</span></div>
       <button type="button" class="small ghost danger" data-rmex="${esc(ex.id)}" aria-label="Rimuovi esercizio">✕</button>
     </div>
     ${ex.note?`<div class="xs muted">${esc(ex.note)}</div>`:""}
@@ -5879,22 +6147,36 @@ function stopActivityTracking(){
 }
 function routeSvgInner(route){
   const pts=arr(route);
-  if(pts.length<2)return`<div class="route-empty">Il percorso GPS apparirà qui</div>`;
-  const lats=pts.map(p=>p.lat),lngs=pts.map(p=>p.lng);
+  const base=`<rect width="360" height="240" fill="#e9eef2"/>
+    <path d="M-10 66 C58 48 126 88 198 64 S312 40 372 60" stroke="#d3dfe6" stroke-width="12" fill="none"/>
+    <path d="M-10 190 C80 166 158 204 240 180 S332 162 372 178" stroke="#d9e4ea" stroke-width="9" fill="none"/>
+    <path d="M92 -10 C80 62 112 122 88 250" stroke="#d5e0e7" stroke-width="8" fill="none"/>
+    <path d="M262 -10 C250 70 286 140 272 250" stroke="#d5e0e7" stroke-width="7" fill="none"/>
+    <path d="M0 118 H360 M132 0 V240 M220 0 V240" stroke="#c4d2dc" stroke-width="1" stroke-dasharray="4 5" opacity=".65"/>
+    <g fill="none" stroke="#cfdce4" stroke-width="1.5"><path d="M18 24 q42 10 60 32 q14 18 0 40"/><path d="M290 22 q-30 20 -18 44 q12 20 44 22"/><path d="M40 200 q30 -24 68 -6 q22 12 24 36"/><path d="M230 204 q26 -26 62 -14"/></g>
+    <g fill="#d7e2e8"><rect x="122" y="76" width="26" height="18" rx="3"/><rect x="206" y="130" width="34" height="22" rx="3"/><rect x="26" y="128" width="28" height="20" rx="3"/></g>`;
+  if(pts.length<2){
+    return`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mappa GPS in attesa">${base}<circle cx="180" cy="118" r="28" fill="rgba(255,255,255,.78)" stroke="#c3d0d9" stroke-width="1.5" stroke-dasharray="5 5"/><circle cx="180" cy="118" r="7" fill="var(--sp,#fc4c02)"><animate attributeName="r" values="6;10;6" dur="1.8s" repeatCount="indefinite"/></circle><text x="180" y="170" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700" font-family="system-ui,sans-serif">GPS in attesa del segnale…</text></svg>`;
+  }
+  const step=Math.max(1,Math.ceil(pts.length/420));
+  const sub=pts.filter((_,i)=>i%step===0||i===pts.length-1);
+  const lats=sub.map(p=>p.lat),lngs=sub.map(p=>p.lng);
   const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLng=Math.min(...lngs),maxLng=Math.max(...lngs);
-  const W=340,H=148,P=16,spanLat=Math.max(0.0001,maxLat-minLat),spanLng=Math.max(0.0001,maxLng-minLng);
-  const xy=pts.map(p=>[P+(p.lng-minLng)/spanLng*(W-2*P),H-P-(p.lat-minLat)/spanLat*(H-2*P)]);
+  const midLat=(minLat+maxLat)/2,midLng=(minLng+maxLng)/2;
+  const range=Math.max(0.0004,maxLat-minLat,maxLng-minLng);
+  const xy=sub.map(p=>[180+(p.lng-midLng)/range*260,120-(p.lat-midLat)/range*158]);
   const poly=xy.map(c=>c[0].toFixed(1)+","+c[1].toFixed(1)).join(" ");
   const s=xy[0],e=xy[xy.length-1];
-  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percorso GPS"><polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="5" fill="var(--accent)"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="5" fill="var(--c)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+  return`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mappa percorso GPS">${base}<polyline points="${poly}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${poly}" fill="none" stroke="var(--sp,#fc4c02)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="5.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="7" fill="var(--sp,#fc4c02)" stroke="#fff" stroke-width="2.5"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="12" fill="none" stroke="var(--sp,#fc4c02)" stroke-width="2" opacity=".35"><animate attributeName="r" values="9;17;9" dur="1.8s" repeatCount="indefinite"/></circle></svg>`;
 }
 function onActivityTick(){
   const aa=activeActivity();
   if(!aa){stopActivityTracking();return;}
-  const act=aa.act,el=activityElapsedMs(act),dur=Math.round(el/1000),dist=num(act.distanceKm);
+  const act=aa.act,el=activityElapsedMs(act),dur=Math.round(el/1000),dist=num(act.distanceKm),def=sportOf(act.type);
   document.querySelectorAll("[data-act-clock]").forEach(n=>n.textContent=fmtClock(el));
   document.querySelectorAll("[data-act-kcal]").forEach(n=>n.textContent=fmt(estimateActivityCalories(act,dur)));
-  document.querySelectorAll("[data-act-pace]").forEach(n=>n.textContent=(act.type==="bike"||act.type==="row")?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist));
+  document.querySelectorAll("[data-act-pace]").forEach(n=>n.textContent=def.pace==="speed"?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist));
+  document.querySelectorAll("[data-act-pace100]").forEach(n=>n.textContent=fmtPace100(dur,dist));
   if(act.share&&Date.now()-ACT_PUBLISH_AT>4500){ACT_PUBLISH_AT=Date.now();publishSoon();}
   if(act.share&&Date.now()-ACT_LAST_SAVE>15000){ACT_LAST_SAVE=Date.now();flush();}
 }
@@ -5922,10 +6204,12 @@ function startActivityGps(act){
       const movingSec=Math.round(activityElapsedMs(a,now)/1000),kmDone=Math.floor(a.distanceKm);
       while(a.splits.length<kmDone)a.splits.push(movingSec);
       ACT_GPS.last=pt;ACT_GPS.msg=`GPS attivo · ±${ACT_GPS.acc} m`;ACT_GPS.ok=true;
-      const dEl=document.querySelector("[data-act-dist]");if(dEl)dEl.textContent=fmt(a.distanceKm,2)+" km";
-      const pEl=document.querySelector("[data-act-pace]");if(pEl)pEl.textContent=(a.type==="bike"||a.type==="row")?fmtSpeedVal(movingSec,a.distanceKm):fmtPaceVal(movingSec,a.distanceKm);
+      const spDef=sportOf(a.type);
+      const dEl=document.querySelector("[data-act-dist]");if(dEl)dEl.textContent=fmt(a.distanceKm,2);
+      const pEl=document.querySelector("[data-act-pace]");if(pEl)pEl.textContent=spDef.pace==="speed"?fmtSpeedVal(movingSec,a.distanceKm):fmtPaceVal(movingSec,a.distanceKm);
       const rEl=document.querySelector("[data-act-route]");if(rEl)rEl.innerHTML=routeSvgInner(a.route);
       const sEl=document.querySelector("[data-act-splits]");if(sEl)sEl.textContent=String(a.splits.length);
+      const slEl=document.querySelector("[data-act-splitlist]");if(slEl)slEl.innerHTML=splitsListHtml(a.splits,spDef.pace==="speed");
       touch();flush();updateGpsDom();
     },err=>{
       ACT_GPS.ok=false;
@@ -6012,7 +6296,7 @@ function openActivityFinish(){
   const aa=activeActivity();
   if(!aa)return;
   const act=aa.act,def=sportOf(act.type),dur=Math.max(1,Math.round(activityElapsedMs(act)/1000));
-  const dist=num(act.distanceKm),askDist=def.manualKm&&(!shouldUseGps(act)||dist<0.02);
+  const dist=num(act.distanceKm),askDist=def.mode!=="pool"&&def.manualKm&&(!shouldUseGps(act)||dist<0.02);
   openSheet(`<div class="stack">
     <div class="row between"><h3>Terminare ${esc(act.name)}?</h3><button type="button" class="small ghost" id="afClose">Continua</button></div>
     <div class="grid3">
@@ -6189,16 +6473,17 @@ function trainingHero(){
   </section>`;
 }
 function sportHubSection(){
-  const tiles=[
-    ["strength","Forza","Schede e serie"],["run","Corsa","GPS e parziali"],["walk","Camminata","GPS e passi"],["bike","Bici","GPS e velocità"],
-    ["swim","Nuoto","Timer e distanza"],["hike","Trekking","GPS e percorso"],["hiit","HIIT","Timer e calorie"],["mobility","Mobilità","Stretching e yoga"]
-  ];
+  const subs={strength:"Schede e muscoli",run:"GPS e parziali",walk:"GPS e passi",bike:"GPS e velocità",swim:"Vasche e ritmo",hike:"GPS e percorso",hiit:"Timer e calorie",mobility:"Stretching e yoga",row:"Tempo e colpi",other:"Timer o GPS"};
+  const moreCount=SPORT_CATS.reduce((a,c)=>a+c.keys.length,0);
   return`<section class="panel stack" data-key="sports">
-    <div class="row between"><div><h3>Che sport fai oggi?</h3><span class="xs muted">Scegli l'attività e chi allena con te</span></div><span class="tag">10 sport</span></div>
+    <div class="row between"><div><h3>Sport</h3><span class="xs muted">Scegli lo sport: la schermata cambia in base all'attività</span></div><span class="tag">${PRIMARY_SPORTS.length} + altri</span></div>
     <div class="sport-grid">
-      ${tiles.map(([k,label,sub])=>{const def=sportOf(k);return`<button type="button" class="sport-tile" data-sport="${k}"><span class="sport-ico" style="background:${def.bg}">${def.icon}</span><b>${label}</b><small>${sub}</small></button>`;}).join("")}
+      ${PRIMARY_SPORTS.filter(sportExists).map(k=>{const def=sportOf(k);return`<button type="button" class="sport-tile" data-sport="${k}"><span class="sport-ico" style="background:${def.bg};color:${def.color}">${def.icon}</span><b>${esc(def.label)}</b><small>${esc(subs[k]||def.desc)}</small></button>`;}).join("")}
     </div>
-    <button type="button" class="sport-tile" data-sport="other" style="flex-direction:row;justify-content:center;min-height:52px;gap:9px"><span class="sport-ico" style="background:${SPORTS.other.bg};width:32px;height:32px;font-size:17px">${SPORTS.other.icon}</span><span style="text-align:left"><b>Altro sport</b><br><small>Calcio, tennis, arrampicata, qualsiasi attività</small></span></button>
+    <div class="sport-more-row">
+      <button type="button" class="sport-more" id="btnAllSports"><span class="sm-ico" style="background:${SPORTS.tennis.bg}">🎾</span><span class="grow"><b>Tutti gli altri sport</b><small>Tennis, golf, calcio, sci, boxe e altri ${moreCount}</small></span><span class="sm-arrow">›</span></button>
+      <button type="button" class="sport-more" id="btnCustomSport"><span class="sm-ico" style="background:#ede9fe">✨</span><span class="grow"><b>Crea il tuo sport</b><small>Nome, icona e schermata</small></span><span class="sm-arrow">›</span></button>
+    </div>
     <div class="tool-row">
       <button type="button" class="soft" id="btnManualActivity">＋ Attività manuale</button>
       <button type="button" id="btnIntervalTimer">⏱ Timer intervalli</button>
@@ -6207,13 +6492,21 @@ function sportHubSection(){
   </section>`;
 }
 function activityCardHtml(a,dayId){
-  const def=sportOf(a.type),dur=num(a.durationSec),dist=num(a.distanceKm),kick=num(a.calories)||estimateActivityCalories(a,dur);
-  const pace=dist>0.03?((a.type==="bike"||a.type==="row")?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist)):"";
+  const def=sportOf(a.type),dur=num(a.durationSec),dist=num(a.distanceKm),kick=num(a.calories)||estimateActivityCalories(a,dur),ex=a.extra||{};
+  const pace=dist>0.03?(def.mode==="pool"?fmtPace100(dur,dist):def.pace==="speed"?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist)):"";
   const src=a.source==="health"?`Salute${a.hkSource?" · "+a.hkSource:""}`:(a.manual?"Manuale":"");
+  const metaBits=[a.name!==def.label?esc(def.label):"",src,...arr(a.bros).map(b=>"con "+esc(b)) ].filter(Boolean).join(" · ");
+  const chips=[];
+  if(def.mode==="pool"&&(ex.poolM!==undefined||ex.laps!==undefined)){chips.push(`Vasca ${num(ex.poolM)||25} m`);if(num(ex.laps)>0)chips.push(`${Math.round(num(ex.laps))} vasche`);}
+  if((def.mode==="racket"||def.mode==="team")&&ex.scoreA!==undefined)chips.push(`${Math.round(num(ex.scoreA))}–${Math.round(num(ex.scoreB))}${num(ex.setsA)+num(ex.setsB)?` · set ${Math.round(num(ex.setsA))}–${Math.round(num(ex.setsB))}`:""}`);
+  if(def.mode==="golf"&&(arr(ex.holeScores).length||num(ex.strokes)>0))chips.push(`${arr(ex.holeScores).length} buche · ${golfTotal(ex)} colpi`);
+  if(def.mode==="combat"&&ex.rounds!==undefined)chips.push(`${Math.round(num(ex.rounds)||1)} round`);
+  if(def.mode==="climb"&&ex.routes!==undefined)chips.push(`${Math.round(num(ex.routes))} vie`);
+  if(def.counter&&ex[def.counter.key]!==undefined)chips.push(`${Math.round(num(ex[def.counter.key]))} ${def.counter.label.toLowerCase()}`);
   return`<div class="act-card" data-key="ac-${esc(a.id)}">
     <div class="act-row">
       <div class="act-emoji" style="background:${def.bg}">${def.icon}</div>
-      <div class="grow" style="min-width:0"><b>${esc(a.name)}</b><br><span class="xs muted">${esc(def.label)}${src?" · "+esc(src):""}${a.bros.length?" · con "+esc(a.bros.join(", ")):""}</span></div>
+      <div class="grow" style="min-width:0"><b>${esc(a.name)}</b><br><span class="xs muted">${metaBits}</span></div>
       <button type="button" class="small ghost" data-editact="${esc(a.id)}" data-day="${esc(dayId)}" aria-label="Modifica ${esc(a.name)}">✎</button>
       <button type="button" class="small ghost danger" data-delact="${esc(a.id)}" data-day="${esc(dayId)}" aria-label="Elimina ${esc(a.name)}">✕</button>
     </div>
@@ -6224,6 +6517,7 @@ function activityCardHtml(a,dayId){
       <span><b>${fmt(kick)}</b> kcal</span>
       ${a.avgHr>0?`<span>♥ <b>${fmt(a.avgHr)}</b> bpm</span>`:""}
     </div>
+    ${chips.length?`<div class="act-meta">${chips.map(c=>`<span><b>${esc(c)}</b></span>`).join("")}</div>`:""}
     ${a.notes?`<span class="xs muted">${esc(a.notes)}</span>`:""}
   </div>`;
 }
@@ -6286,44 +6580,162 @@ function renderHealthCard(){
     </div>
   </section>`;
 }
+/* ---------- Schermate live specifiche per ogni sport ---------- */
+function fmtPace100(durSec,km){
+  const d=num(durSec),k=num(km);
+  if(!(k>0.005)||!(d>0))return"–";
+  const p=d/k/10,m=Math.floor(p/60),s=Math.round(p%60);
+  return`${m}:${String(s).padStart(2,"0")} /100m`;
+}
+function splitsListHtml(splits,speed){
+  let prev=0;
+  const rows=arr(splits).map((sec,i)=>{
+    const delta=Math.max(0,num(sec)-prev);prev=num(sec);
+    return`<div class="sp-split"><span class="sp-split-km">Km ${i+1}</span><b>${fmtClock(delta*1000)}</b><span>${speed?fmtSpeedVal(delta,1):fmtPaceVal(delta,1)}</span></div>`;
+  });
+  return rows.length?rows.join(""):`<div class="sp-empty">I parziali ogni km appariranno qui</div>`;
+}
+const spStyle=def=>`style="--sp:${def.color||"#10b981"};--sp-soft:${def.soft||hexSoft(def.color||"#10b981",.14)}"`;
+function spTop(act,def,shareTxt){
+  return`<div class="sp-bar"><div class="sp-id"><span class="sp-ico">${def.icon}</span><div><b>${esc(act.name)}</b><small>${esc(def.label)} · ${act.paused?"In pausa":"In corso"}${shareTxt}</small></div></div><span class="live-pill ${act.paused?"off":""}">${act.paused?"Pausa":"<i class='live-dot'></i>Live"}</span></div>`;
+}
+function spControls(act){
+  return`<div class="sp-controls"><button type="button" id="actPause">${act.paused?"▶ Riprendi":"⏸ Pausa"}</button><button type="button" class="pri" id="actFinish">Termina</button></div>`;
+}
+function spShareHtml(act){
+  return`${act.share?activityPeerPanel(act):""}<button type="button" class="small soft block" id="actInvite">+ ${act.share?"Invita altri Sport Bro":"Allena con Sport Bro"}</button>`;
+}
+function gpsLiveHtml(act,def,el,dur,dist,gpsOn,shareTxt){
+  const speed=def.pace==="speed",splits=arr(act.splits);
+  const gpsReady=gpsOn&&ACT_GPS.ok;
+  return`<div class="sp-screen sp-gps" ${spStyle(def)}>
+    ${spTop(act,def,shareTxt)}
+    <div class="sp-map" data-act-route>${routeSvgInner(act.route)}</div>
+    <div class="sp-map-row"><span class="sp-gps-chip ${gpsReady?"":"off"}" data-act-gps>${gpsOn?esc(ACT_GPS.msg||"Attivo GPS…"):"Timer attivo · senza GPS"}</span><span class="sp-chip"><b data-act-splits>${splits.length}</b>&nbsp;parziali</span></div>
+    <div class="sp-hero-num"><b data-act-dist>${fmt(dist,2)}</b><span>km</span></div>
+    <div class="sp-stat-row">
+      <div class="sp-stat"><b data-act-pace>${speed?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist)}</b><span>${speed?"Velocità media":"Passo medio"}</span></div>
+      <div class="sp-stat"><b data-act-clock>${fmtClock(el)}</b><span>${act.paused?"In pausa":"Tempo"}</span></div>
+      <div class="sp-stat"><b data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal</span></div>
+    </div>
+    <div class="sp-splits"><div class="sp-splits-title"><span>Parziali</span><span class="xs muted" style="font-weight:700">${splits.length?(speed?"velocità":"passo"):"ogni km"}</span></div><div class="stack" style="gap:6px" data-act-splitlist>${splitsListHtml(splits,speed)}</div></div>
+    ${def.manualKm&&!gpsOn?`<div class="sp-hint">GPS spento: a fine attività inserisci la distanza percorsa.</div>`:""}
+    ${spControls(act)}
+    ${spShareHtml(act)}
+  </div>`;
+}
+function poolLiveHtml(act,def,el,dur,shareTxt){
+  const ex=act.extra||{},poolM=num(ex.poolM)||25,laps=Math.max(0,Math.round(num(ex.laps))),dist=Math.round(laps*poolM)/1000;
+  return`<div class="sp-screen sp-pool" ${spStyle(def)}>
+    ${spTop(act,def,shareTxt)}
+    <div class="sp-pool-clock"><b data-act-clock>${fmtClock(el)}</b><span>${act.paused?"In pausa":"Tempo in acqua"}</span></div>
+    <div class="pool-box">
+      <div class="pool-opts">${[25,50].map(m=>`<button type="button" class="pool-opt ${poolM===m?"on":""}" data-pool-m="${m}">Vasca ${m} m</button>`).join("")}</div>
+      <div class="pool-laps"><button type="button" class="pool-step" data-sp-bump="laps" data-delta="-1" aria-label="Togli una vasca">−</button><div class="pool-count"><b>${laps}</b><span>vasche</span></div><button type="button" class="pool-step plus" data-sp-bump="laps" data-delta="1" aria-label="Aggiungi una vasca">+</button></div>
+      <span class="xs muted">Tocca + a ogni vasca completata</span>
+    </div>
+    <div class="sp-stat-row">
+      <div class="sp-stat"><b data-act-dist>${fmt(dist,2)}</b><span>km</span></div>
+      <div class="sp-stat"><b data-act-pace100>${fmtPace100(dur,dist)}</b><span>passo /100m</span></div>
+      <div class="sp-stat"><b data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal</span></div>
+    </div>
+    ${spControls(act)}
+    ${spShareHtml(act)}
+  </div>`;
+}
+function scoreLiveHtml(act,def,el,dur,shareTxt){
+  const ex=act.extra||{},l1=def.sideA||(def.mode==="team"?"Noi":"Tu"),l2=def.sideB||(def.mode==="team"?"Loro":"Avversario");
+  const side=(key,label,cls)=>`<div class="score-side ${cls}"><span>${esc(label)}</span><b>${Math.round(num(ex[key]))}</b><div class="score-btns"><button type="button" data-sp-bump="${key}" data-delta="-1" aria-label="Togli un punto a ${esc(label)}">−</button><button type="button" class="plus" data-sp-bump="${key}" data-delta="1" aria-label="Aggiungi un punto a ${esc(label)}">+</button></div></div>`;
+  return`<div class="sp-screen sp-score" ${spStyle(def)}>
+    ${spTop(act,def,shareTxt)}
+    <div class="score-clock"><b data-act-clock>${fmtClock(el)}</b><span>${act.paused?"In pausa":"Tempo"} · <span data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</span> kcal</span></div>
+    <div class="scoreboard">${side("scoreA",l1,"a")}<div class="score-vs">:</div>${side("scoreB",l2,"b")}</div>
+    <div class="sp-sets">
+      <div><span>Set ${esc(l1)}</span><b>${Math.round(num(ex.setsA))}</b><button type="button" data-sp-bump="setsA" data-delta="1" aria-label="Set vinto da ${esc(l1)}">+</button></div>
+      <div><span>Set ${esc(l2)}</span><b>${Math.round(num(ex.setsB))}</b><button type="button" data-sp-bump="setsB" data-delta="1" aria-label="Set vinto da ${esc(l2)}">+</button></div>
+    </div>
+    ${spControls(act)}
+    ${spShareHtml(act)}
+  </div>`;
+}
+const golfTotal=ex=>arr(ex&&ex.holeScores).reduce((a,b)=>a+num(b),0)+num(ex&&ex.strokes);
+function golfLiveHtml(act,def,el,dur,shareTxt){
+  const ex=act.extra||{},scores=arr(ex.holeScores),hole=Math.min(18,Math.max(1,num(ex.hole)||scores.length+1)),strokes=Math.round(num(ex.strokes)),total=golfTotal(ex);
+  const cells=Array.from({length:18},(_,i)=>{const n=i+1,done=i<scores.length;return`<div class="golf-cell ${done?"done":""} ${n===hole?"now":""}"><span>${n}</span><b>${done?num(scores[i]):(n===hole&&strokes?strokes:"–")}</b></div>`;}).join("");
+  const complete=scores.length>=18;
+  return`<div class="sp-screen sp-golf" ${spStyle(def)}>
+    ${spTop(act,def,shareTxt)}
+    <div class="sp-stat-row">
+      <div class="sp-stat"><b>${complete?18:hole}</b><span>Buca</span></div>
+      <div class="sp-stat"><b>${total}</b><span>Colpi totali</span></div>
+      <div class="sp-stat"><b data-act-clock>${fmtClock(el)}</b><span>Tempo</span></div>
+    </div>
+    <div class="sp-counter"><button type="button" class="pool-step" data-sp-bump="strokes" data-delta="-1" aria-label="Togli un colpo">−</button><div class="sp-counter-val"><b>${strokes}</b><span>Colpi buca ${Math.min(18,hole)}</span></div><button type="button" class="pool-step plus" data-sp-bump="strokes" data-delta="1" aria-label="Aggiungi un colpo">+</button></div>
+    <div class="golf-scorecard">${cells}</div>
+    <button type="button" class="pri block" data-sp-hole="save" ${complete?"disabled":""}>${complete?"Scorecard completa":"Salva buca e passa alla prossima"}</button>
+    <div class="sp-hint"><span data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</span> kcal stimate${act.paused?" · in pausa":""}</div>
+    ${spControls(act)}
+    ${spShareHtml(act)}
+  </div>`;
+}
+function climbLiveHtml(act,def,el,dur,shareTxt){
+  const routes=Math.max(0,Math.round(num((act.extra||{}).routes)));
+  return`<div class="sp-screen sp-climb" ${spStyle(def)}>
+    ${spTop(act,def,shareTxt)}
+    <div class="score-clock"><b data-act-clock>${fmtClock(el)}</b><span>${act.paused?"In pausa":"Tempo di arrampicata"}</span></div>
+    <div class="sp-counter"><button type="button" class="pool-step" data-sp-bump="routes" data-delta="-1" aria-label="Togli una via">−</button><div class="sp-counter-val"><b>${routes}</b><span>Vie completate</span></div><button type="button" class="pool-step plus" data-sp-bump="routes" data-delta="1" aria-label="Aggiungi una via">+</button></div>
+    <div class="sp-stat-row"><div class="sp-stat"><b data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal</span></div><div class="sp-stat"><b data-act-clock>${fmtClock(el)}</b><span>Tempo</span></div><div class="sp-stat"><b>${routes?fmtClock(Math.round(dur/routes)*1000):"–"}</b><span>Tempo / via</span></div></div>
+    <div class="sp-hint">Tocca + ogni volta che completi una via.</div>
+    ${spControls(act)}
+    ${spShareHtml(act)}
+  </div>`;
+}
+function combatLiveHtml(act,def,el,dur,shareTxt){
+  const rounds=Math.max(1,Math.round(num((act.extra||{}).rounds)||1));
+  return`<div class="sp-screen sp-combat" ${spStyle(def)}>
+    ${spTop(act,def,shareTxt)}
+    <div class="score-clock"><b data-act-clock>${fmtClock(el)}</b><span>${act.paused?"In pausa":"Tempo totale"}</span></div>
+    <div class="sp-counter"><button type="button" class="pool-step" data-sp-bump="rounds" data-delta="-1" aria-label="Togli un round">−</button><div class="sp-counter-val"><b>${rounds}</b><span>Round</span></div><button type="button" class="pool-step plus" data-sp-bump="rounds" data-delta="1" aria-label="Aggiungi un round">+</button></div>
+    <div class="sp-stat-row"><div class="sp-stat"><b data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal</span></div><div class="sp-stat"><b data-act-clock>${fmtClock(el)}</b><span>Tempo</span></div><div class="sp-stat"><b>${esc(def.label)}</b><span>Sport</span></div></div>
+    <div class="sp-hint">Tocca + alla fine di ogni round. Puoi mettere in pausa tra i round.</div>
+    ${spControls(act)}
+    ${spShareHtml(act)}
+  </div>`;
+}
+function timerLiveHtml(act,def,el,dur,shareTxt){
+  const flavor=def.flavor||"cardio",counter=def.counter,ex=act.extra||{};
+  const val=counter?Math.round(num(ex[counter.key])):0,step=counter?counter.step:1;
+  const subs={fire:"Alta intensità",zen:"Ritmo e respiro",machine:"Cardio",focus:"Concentrazione",cardio:"Tempo attività"};
+  return`<div class="sp-screen sp-timer flavor-${flavor}" ${spStyle(def)}>
+    ${spTop(act,def,shareTxt)}
+    ${flavor==="zen"?`<div class="zen-orb" aria-hidden="true"></div>`:""}
+    <div class="sp-clock-wrap"><div class="sp-clock" data-act-clock>${fmtClock(el)}</div><span class="sp-clock-sub">${act.paused?"In pausa":subs[flavor]||subs.cardio}</span></div>
+    ${counter?`<div class="sp-counter"><button type="button" class="pool-step" data-sp-bump="${counter.key}" data-delta="-${step}" aria-label="Togli ${esc(counter.label)}">−</button><div class="sp-counter-val"><b>${val}</b><span>${esc(counter.label)}</span></div><button type="button" class="pool-step plus" data-sp-bump="${counter.key}" data-delta="${step}" aria-label="Aggiungi ${esc(counter.label)}">+</button></div>`:""}
+    <div class="sp-stat-row">
+      <div class="sp-stat"><b data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal</span></div>
+      <div class="sp-stat"><b data-act-clock>${fmtClock(el)}</b><span>Tempo</span></div>
+      <div class="sp-stat"><b style="font-size:13px">${esc(def.label)}</b><span>Sport</span></div>
+    </div>
+    ${def.manualKm?`<div class="sp-hint">A fine attività potrai inserire la distanza percorsa.</div>`:""}
+    ${spControls(act)}
+    ${spShareHtml(act)}
+  </div>`;
+}
 function activeActivityView(id,d,act){
   const def=sportOf(act.type),el=activityElapsedMs(act),dur=Math.round(el/1000),dist=num(act.distanceKm);
-  const gpsOn=shouldUseGps(act),isSpeed=act.type==="bike"||act.type==="row";
+  const gpsOn=shouldUseGps(act);
+  const mode=def.mode==="other"?(gpsOn?"gps":"timer"):def.mode;
   const partners=act.share?Object.entries(act.share.members).filter(([c])=>c!==S.profile.broCode):[];
   const shareTxt=partners.some(([,m])=>m.status==="accepted")?" · con Sport Bro":partners.some(([,m])=>m.status==="invited")?" · invito inviato":"";
-  return`${renderWeekBar()}${inviteCards()}
-  <section class="panel stack act-hero" data-key="act-live">
-    <div class="row between" style="align-items:flex-start">
-      <div class="row" style="gap:10px;flex-wrap:nowrap;min-width:0">
-        <div class="act-emoji" style="background:${def.bg};width:46px;height:46px;font-size:24px">${def.icon}</div>
-        <div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(act.name)}</h3><span class="xs muted">${esc(def.label)} · ${act.paused?"In pausa":"In corso"}${shareTxt}</span></div>
-      </div>
-      <span class="live-pill ${act.paused?"off":""}">${act.paused?"Pausa":"<i class='live-dot'></i>Live"}</span>
-    </div>
-    <div style="text-align:center;padding:4px 0 2px">
-      <div class="act-clock" data-act-clock>${fmtClock(el)}</div>
-      <span class="xs muted">${act.paused?"Timer in pausa":"Tempo trascorso"}</span>
-    </div>
-    <div class="grid2">
-      <div class="act-live-box"><b data-act-dist>${fmt(dist,2)} km</b><span>Distanza</span></div>
-      <div class="act-live-box"><b data-act-pace>${isSpeed?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist)}</b><span>${isSpeed?"Velocità media":"Passo medio"}</span></div>
-    </div>
-    <div class="grid3">
-      <div class="act-metric"><b data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal stimate</span></div>
-      <div class="act-metric"><b>${gpsOn?(ACT_GPS.acc?"±"+ACT_GPS.acc+" m":"GPS"):"Timer"}</b><span>${gpsOn?"precisione":"senza GPS"}</span></div>
-      <div class="act-metric"><b data-act-splits>${arr(act.splits).length}</b><span>parziali km</span></div>
-    </div>
-    ${gpsOn?`<div class="act-route" data-act-route>${routeSvgInner(act.route)}</div><span class="xs muted" data-act-gps>${esc(ACT_GPS.msg||"Attivo GPS…")}</span>`:def.manualKm?`<div class="tip xs">Stai usando il timer. A fine attività potrai inserire la distanza percorsa.</div>`:`<div class="tip xs">Timer attività avviato. Allenati e termina quando vuoi.</div>`}
-    ${arr(act.splits).length?`<details><summary>Parziali ogni km</summary><div class="row">${splitsHtml(act.splits)}</div></details>`:""}
-    <div class="live-btns">
-      <button type="button" id="actPause">${act.paused?"▶ Riprendi":"⏸ Pausa"}</button>
-      <button type="button" class="pri" id="actFinish">Termina</button>
-    </div>
-    ${act.share?activityPeerPanel(act):""}
-    <button type="button" class="small soft block" id="actInvite">+ ${act.share?"Invita altri Sport Bro":"Allena con Sport Bro"}</button>
-  </section>
-  ${renderSavedActivities(id,d,true)}
-  ${renderSavedSessions(id,d,true)}`;
+  let screen;
+  if(mode==="gps")screen=gpsLiveHtml(act,def,el,dur,dist,gpsOn,shareTxt);
+  else if(mode==="pool")screen=poolLiveHtml(act,def,el,dur,shareTxt);
+  else if(mode==="racket"||mode==="team")screen=scoreLiveHtml(act,def,el,dur,shareTxt);
+  else if(mode==="golf")screen=golfLiveHtml(act,def,el,dur,shareTxt);
+  else if(mode==="climb")screen=climbLiveHtml(act,def,el,dur,shareTxt);
+  else if(mode==="combat")screen=combatLiveHtml(act,def,el,dur,shareTxt);
+  else screen=timerLiveHtml(act,def,el,dur,shareTxt);
+  return`${inviteCards()}<div data-key="act-live">${screen}</div>${renderSavedActivities(id,d,true)}${renderSavedSessions(id,d,true)}`;
 }
 function startActivity(type,opts){
   opts=opts||{};
@@ -6334,7 +6746,14 @@ function startActivity(type,opts){
   const dayId=cur()||today(),d=day(dayId),now=Date.now();
   const useGps=!!opts.useGps&&!!def.gps;
   const name=String(opts.name||"").trim()||def.label;
-  const act=cleanActivity({id:uid(),type,name,start:now,live:true,useGps,manual:false,prevTrain:d.train,distanceKm:0,route:[],splits:[],bros:[],caloriesManual:false});
+  const extra={};
+  if(def.mode==="pool"){extra.poolM=[25,50].includes(+opts.poolM)?+opts.poolM:25;extra.laps=0;}
+  else if(def.mode==="racket"||def.mode==="team"){extra.scoreA=0;extra.scoreB=0;extra.setsA=0;extra.setsB=0;}
+  else if(def.mode==="golf"){extra.hole=1;extra.strokes=0;extra.holeScores=[];}
+  else if(def.mode==="combat")extra.rounds=1;
+  else if(def.mode==="climb")extra.routes=0;
+  if(def.counter&&extra[def.counter.key]===undefined)extra[def.counter.key]=0;
+  const act=cleanActivity({id:uid(),type,name,start:now,live:true,useGps,manual:false,prevTrain:d.train,distanceKm:0,route:[],splits:[],bros:[],caloriesManual:false,extra});
   d.activity=act;d.train="yes";
   if(dayId===today())S.sel=null;
   touch();
@@ -6349,19 +6768,24 @@ function startActivity(type,opts){
 }
 function openStrengthStart(){
   const allPlans=workoutPlans();
-  openSheet(`<div class="stack">
-    <div class="row between"><h3>Forza e palestra</h3><button type="button" class="small ghost" id="ssClose">Chiudi</button></div>
-    <p class="xs muted">Scegli una scheda o inizia libero. Dopo scegli con quali Sport Bro allenarti: serie e carichi si sincronizzano in diretta.</p>
-    <div class="subcard stack workout-plan-card" style="gap:4px" data-ss-plan="__free" role="button" tabindex="0"><div class="row between"><b>Allenamento libero</b><span class="plan-hint">Inizia →</span></div><span class="xs muted">Aggiungi gli esercizi mentre ti alleni</span></div>
-    ${allPlans.map(pl=>`<div class="subcard stack workout-plan-card" style="gap:4px" data-ss-plan="${esc(pl.id)}" role="button" tabindex="0"><div class="row between"><b>${esc(pl.name)}</b><span class="plan-hint">Avvia →</span></div><span class="xs muted">${esc(pl.ex.map(e=>e.name).slice(0,5).join(" · "))}${pl.ex.length>5?" …":""}</span></div>`).join("")}
-    <button type="button" class="small soft" id="ssCreate">+ Crea nuova scheda</button>
+  const planMuscles=pl=>[...new Set(pl.ex.map(e=>exInfo(e.name).muscle))].slice(0,4);
+  openSheet(`<div class="hevy-sheet stack">
+    <div class="row between"><div><span class="hevy-kicker">FORZA · STILE HEVY</span><h3 style="margin:6px 0 0">Scegli la scheda</h3></div><button type="button" class="small ghost" id="ssClose">Chiudi</button></div>
+    <p class="xs" style="color:#93a4b5;margin:0">Dentro ogni allenamento trovi la mappa muscolare, il gruppo che stai allenando, serie, carichi e storico.</p>
+    <div class="stack" style="gap:8px">
+      <div class="hevy-plan" data-ss-plan="__free" role="button" tabindex="0"><span class="hevy-free-ico">＋</span><div class="grow"><b>Allenamento libero</b><small>Aggiungi gli esercizi mentre ti alleni</small></div><span class="go">Inizia →</span></div>
+      ${allPlans.map(pl=>`<div class="hevy-plan" data-ss-plan="${esc(pl.id)}" role="button" tabindex="0"><span class="hevy-free-ico">🏋️</span><div class="grow"><b>${esc(pl.name)}</b><small>${esc(planMuscles(pl).join(" · ")||"Muscoli")} · ${pl.ex.length} esercizi</small></div><span class="go">Avvia →</span><div class="hevy-plan-btns"><button type="button" data-ss-edit="${esc(pl.id)}" aria-label="Modifica scheda">✎</button><button type="button" class="danger" data-ss-del="${esc(pl.id)}" aria-label="Elimina scheda">✕</button></div></div>`).join("")}
+    </div>
+    <button type="button" class="small block" id="ssCreate">+ Crea nuova scheda</button>
   </div>`,bd=>{
     bd.querySelector("#ssClose").onclick=closeSheet;
     const start=id=>{closeSheet();const pl=id==="__free"?null:allPlans.find(x=>x.id===id);promptStartWorkout(pl);};
     bd.querySelectorAll("[data-ss-plan]").forEach(el=>{
-      el.onclick=()=>start(el.dataset.ssPlan);
+      el.onclick=e=>{if(e.target.closest("[data-ss-edit],[data-ss-del]"))return;start(el.dataset.ssPlan);};
       el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();start(el.dataset.ssPlan);}};
     });
+    bd.querySelectorAll("[data-ss-edit]").forEach(b=>b.onclick=e=>{e.stopPropagation();const pl=allPlans.find(x=>x.id===b.dataset.ssEdit);closeSheet();if(pl)openWorkoutPlanEditor(pl);});
+    bd.querySelectorAll("[data-ss-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();const pl=allPlans.find(x=>x.id===b.dataset.ssDel);if(!pl)return;confirmSheet("Eliminare questa scheda?",`La scheda “${pl.name}” non apparirà più nell'elenco.`,"Elimina",()=>{editProfile(p=>{if(pl.builtin){if(!Array.isArray(p.removedPlans))p.removedPlans=[];if(!p.removedPlans.includes(pl.id))p.removedPlans.push(pl.id);}else p.customPlans=arr(p.customPlans).filter(x=>x.id!==pl.id);});openStrengthStart();});});
     bd.querySelector("#ssCreate").onclick=()=>{closeSheet();openWorkoutPlanEditor();};
   });
 }
@@ -6369,40 +6793,144 @@ function openSportStart(type,preselected,gpsPref){
   const def=sportOf(type),gpsAvailable=!!navigator.geolocation;
   const selected=new Set(preselected||[]);
   let useGps=gpsPref===undefined?(!!def.gps&&gpsAvailable):!!gpsPref;
+  let poolM=25;
+  const hints={racket:"Segnapunti live: punti, set e tempo.",team:"Segnapunti live: risultato, tempo e calorie.",golf:"Scorecard 18 buche con colpi, totale e tempo.",combat:"Conta i round e tieni il tempo.",climb:"Conta le vie completate e tieni il tempo.",pool:"Conta le vasche: distanza e passo /100m automatici.",timer:"Timer, calorie e contatore live."};
   function draw(bd){
     const bros=arr(S.profile.gymBros).filter(b=>isValidBroCode(b.code));
+    let reg="";
+    if(def.mode==="pool")reg=`<div class="subcard stack" style="gap:8px"><b>Lunghezza vasca</b><div class="pool-opts" style="justify-content:flex-start">${[25,50].map(m=>`<button type="button" class="pool-opt ${poolM===m?"on":""}" data-spm="${m}">${m} m</button>`).join("")}</div><span class="xs muted">A ogni vasca toccherai + nella schermata live: distanza e passo si calcolano da soli.</span></div>`;
+    else if(def.gps)reg=`<div class="subcard stack" style="gap:7px"><b>Registrazione</b><label class="supp-row ${useGps?"checked":""}"><input type="checkbox" id="spGps" ${useGps?"checked":""} ${gpsAvailable?"":"disabled"}><span class="grow"><b>Usa GPS e mappa</b><br><span class="xs muted">${gpsAvailable?"Mappa, percorso, distanza, "+(def.pace==="speed"?"velocità":"passo")+" e parziali automatici":"GPS non disponibile qui: userai il timer"}</span></span></label></div>`;
+    else reg=`<div class="tip xs">${esc(hints[def.mode]||hints.timer)}</div>`;
     bd.innerHTML=`<div class="sheet-handle"></div><div class="stack">
-      <div class="row between" style="align-items:flex-start">
-        <div class="row" style="gap:10px;flex-wrap:nowrap"><div class="act-emoji" style="background:${def.bg}">${def.icon}</div><div><h3>${esc(def.label)}</h3><span class="xs muted">${esc(def.desc)}</span></div></div>
+      <div class="sp-start-head" style="background:${def.soft}">
+        <div class="sp-ico" style="--sp:${def.color};background:${def.soft}">${def.icon}</div>
+        <div class="grow" style="min-width:0"><h3>${esc(def.label)}</h3><span class="xs muted">${esc(def.desc)}</span></div>
         <button type="button" class="small ghost" id="spClose">Annulla</button>
       </div>
       ${type==="other"?`<label class="field">Nome attività<input id="spName" maxlength="40" placeholder="Es. Calcio, tennis, arrampicata…"></label>`:""}
-      ${def.gps?`<div class="subcard stack" style="gap:7px"><b>Registrazione</b><label class="supp-row ${useGps?"checked":""}"><input type="checkbox" id="spGps" ${useGps?"checked":""} ${gpsAvailable?"":"disabled"}><span class="grow"><b>Usa GPS</b><br><span class="xs muted">${gpsAvailable?"Distanza, percorso, passo e parziali automatici":"GPS non disponibile qui: userai il timer"}</span></span></label></div>`:def.manualKm?`<div class="tip xs">Timer attivo durante l'allenamento; a fine sessione inserisci la distanza (es. vasche o km).</div>`:`<div class="tip xs">Timer e calorie attivi durante l'allenamento.</div>`}
+      ${reg}
       <div class="subcard stack" style="gap:8px">
         <div class="row between"><b>Allena con Sport Bro</b><span class="xs muted">${selected.size?selected.size+" selezionati":"Da solo"}</span></div>
-        <p class="xs muted">Scegli uno o più Sport Bro: ricevono l'invito e, se accettano, vedete in diretta tempo e distanza.</p>
+        <p class="xs muted">Scegli uno o più Sport Bro: ricevono l'invito e, se accettano, vedete in diretta tempo e risultato.</p>
         ${bros.length?`<div class="row">${bros.map(b=>`<button type="button" class="bro-chip" data-spsel="${esc(b.code)}" aria-pressed="${selected.has(b.code)}"><span>${selected.has(b.code)?"✓":"+"}</span> <b>${esc(b.name)}</b></button>`).join("")}</div>`:`<p class="xs muted">Non hai ancora aggiunto Sport Bro: puoi farlo ora.</p>`}
         <button type="button" class="small soft" id="spAddBro">+ Aggiungi Sport Bro</button>
       </div>
-      <button type="button" class="pri block" id="spGo">${selected.size?`Avvia e invita ${selected.size} Sport Bro`:`Avvia ${esc(def.label.toLowerCase())}`}</button>
+      <button type="button" class="pri block" id="spGo" style="background:${def.color};border-color:${def.color}">${selected.size?`Avvia e invita ${selected.size} Sport Bro`:`Avvia ${esc(def.label.toLowerCase())}`}</button>
     </div>`;
     bd.querySelector("#spClose").onclick=closeSheet;
     const gpsChk=bd.querySelector("#spGps");
     if(gpsChk)gpsChk.onchange=()=>{useGps=gpsChk.checked;draw(bd);};
+    bd.querySelectorAll("[data-spm]").forEach(b=>b.onclick=()=>{poolM=+b.dataset.spm;draw(bd);});
     bd.querySelectorAll("[data-spsel]").forEach(b=>b.onclick=()=>{const c=b.dataset.spsel;if(selected.has(c))selected.delete(c);else selected.add(c);draw(bd);});
     bd.querySelector("#spAddBro").onclick=()=>openAddSportBro(code=>{if(code)selected.add(code);openSportStart(type,[...selected],useGps);});
-    bd.querySelector("#spGo").onclick=()=>{const name=bd.querySelector("#spName")?.value.trim()||"";startActivity(type,{bros:[...selected],useGps,name});};
+    bd.querySelector("#spGo").onclick=()=>{const name=bd.querySelector("#spName")?.value.trim()||"";startActivity(type,{bros:[...selected],useGps,name,poolM});};
   }
   openSheet("",draw);
 }
+function sportModeLabel(m){return{gps:"GPS e mappa",pool:"Vasche",racket:"Segnapunti",team:"Segnapunti",golf:"Scorecard",combat:"Round",climb:"Vie",timer:"Timer"}[m]||"Timer";}
+function sportOptionsHtml(sel,nixStrength){
+  const prim=PRIMARY_SPORTS.filter(k=>sportExists(k)&&(!nixStrength||k!=="strength"));
+  let h=prim.map(k=>`<option value="${esc(k)}" ${sel===k?"selected":""}>${SPORTS[k].icon} ${esc(SPORTS[k].label)}</option>`).join("");
+  h+=SPORT_CATS.map(cat=>{const ks=cat.keys.filter(sportExists);return ks.length?`<optgroup label="${esc(cat.label)}">${ks.map(k=>`<option value="${esc(k)}" ${sel===k?"selected":""}>${SPORTS[k].icon} ${esc(SPORTS[k].label)}</option>`).join("")}</optgroup>`:"";}).join("");
+  const cs=customSportList();
+  if(cs.length)h+=`<optgroup label="I tuoi sport">${cs.map(s=>`<option value="${esc(s.id)}" ${sel===s.id?"selected":""}>${s.icon} ${esc(s.label)}</option>`).join("")}</optgroup>`;
+  return h;
+}
+function openSportsCatalog(cat,query){
+  let curCat=cat||"Tutti",q=query||"";
+  const secondaryAll=()=>SPORT_CATS.reduce((a,c)=>a.concat(c.keys.filter(sportExists)),[]);
+  openSheet("",bd=>{
+    const cats=[{id:"Tutti",label:"Tutti"},...SPORT_CATS.map(c=>({id:c.label,label:c.label})),{id:"Miei",label:"I tuoi sport"}];
+    bd.innerHTML=`<div class="sheet-handle"></div><div class="stack">
+      <div class="row between" style="align-items:flex-start"><div class="grow"><h3 style="margin:0">Tutti gli sport</h3><span class="xs muted" id="scCount"></span></div><button type="button" class="small ghost" id="scClose">Chiudi</button></div>
+      <label class="field" style="margin:0"><input id="scSearch" maxlength="30" placeholder="Cerca uno sport: tennis, golf, sci…" value="${esc(q)}" autocomplete="off"></label>
+      <div class="cat-chips" id="scChips"></div>
+      <div id="scBody" class="stack" style="gap:12px"></div>
+      <button type="button" class="small block" id="scNew">+ Crea il tuo sport</button>
+    </div>`;
+    const tile=(k,isCustom)=>{const d=sportOf(k);return`<div class="cat-sport" data-sport="${esc(k)}" role="button" tabindex="0"><span class="sport-ico" style="background:${d.soft};color:${d.color}">${d.icon}</span><b>${esc(d.label)}</b><small>${isCustom?"Personalizzato":esc(sportModeLabel(d.mode))}</small>${isCustom?`<button type="button" class="cat-del" data-del-sport="${esc(k)}" aria-label="Elimina ${esc(d.label)}">✕</button>`:""}</div>`;};
+    const custom=()=>customSportList();
+    function render(){
+      const cs=custom(),ids=cs.map(s=>s.id),nq=normTxt(q);
+      const allIds=new Set([...PRIMARY_SPORTS.filter(sportExists),...secondaryAll(),...ids]);
+      const chips=`<button type="button" class="cat-chip ${curCat==="Tutti"?"on":""}" data-cat="Tutti">Tutti</button>${cats.slice(1).map(c=>`<button type="button" class="cat-chip ${curCat===c.id?"on":""}" data-cat="${esc(c.id)}">${esc(c.label)}</button>`).join("")}`;
+      bd.querySelector("#scChips").innerHTML=chips;
+      let html="";
+      if(nq){
+        const matches=[...allIds].filter(k=>{const d=sportOf(k);return normTxt(d.label).includes(nq)||normTxt(d.desc||"").includes(nq)||normTxt(sportModeLabel(d.mode)).includes(nq);});
+        html=matches.length?`<div class="cat-grid">${matches.map(k=>tile(k,ids.includes(k)||String(k).startsWith("custom-"))).join("")}</div>`:`<div class="cat-empty">Nessuno sport trovato per “${esc(q)}”.<br>Puoi crearlo con il pulsante qui sotto.</div>`;
+      }else if(curCat==="Miei"){
+        html=cs.length?`<div class="cat-grid">${cs.map(s=>tile(s.id,true)).join("")}</div>`:`<div class="cat-empty">Non hai ancora sport personalizzati.<br>Scegli nome, icona e tipo di schermata: lo troverai sempre qui.</div>`;
+      }else if(curCat==="Tutti"){
+        html=(cs.length?`<div class="stack" style="gap:8px"><div class="cat-custom-head"><b style="font-size:13px">I tuoi sport</b><span class="xs muted">${cs.length}</span></div><div class="cat-grid">${cs.map(s=>tile(s.id,true)).join("")}</div></div>`:"")+`<div class="stack" style="gap:8px"><div class="cat-custom-head"><b style="font-size:13px">Altri sport</b><span class="xs muted">${secondaryAll().length}</span></div><div class="cat-grid">${secondaryAll().map(k=>tile(k,false)).join("")}</div></div>`;
+      }else{
+        const c=SPORT_CATS.find(x=>x.label===curCat),ks=(c?c.keys:[]).filter(sportExists);
+        html=`<div class="cat-custom-head"><b style="font-size:13px">${esc(curCat)}</b><span class="xs muted">${ks.length} sport</span></div><div class="cat-grid">${ks.map(k=>tile(k,false)).join("")}</div>`;
+      }
+      bd.querySelector("#scBody").innerHTML=html;
+      bd.querySelector("#scCount").textContent=`${secondaryAll().length} sport oltre ai ${PRIMARY_SPORTS.length} principali, più i tuoi`;
+      bd.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;q=bd.querySelector("#scSearch").value;if(curCat==="Miei")bd.querySelector("#scSearch").value="";render();});
+      bd.querySelectorAll("[data-sport]").forEach(el=>{
+        const open=()=>{if(el.dataset.sport==="strength"){closeSheet();openStrengthStart();}else{openSportStart(el.dataset.sport);}};
+        el.onclick=e=>{if(e.target.closest("[data-del-sport]"))return;open();};
+        el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();open();}};
+      });
+      bd.querySelectorAll("[data-del-sport]").forEach(b=>b.onclick=e=>{
+        e.stopPropagation();const id=b.dataset.delSport,d=sportOf(id);
+        confirmSheet(`Eliminare “${d.label}”?`,`Le attività già salvate restano nel diario, ma lo sport non sarà più tra i tuoi.`,"Elimina",()=>{editProfile(p=>{p.customSports=arr(p.customSports).filter(s=>s.id!==id);});toast("Sport eliminato");openSportsCatalog(curCat==="Miei"?"Miei":"Tutti","");});
+      });
+    }
+    bd.querySelector("#scClose").onclick=closeSheet;
+    bd.querySelector("#scSearch").oninput=e=>{q=e.target.value;render();};
+    bd.querySelector("#scNew").onclick=()=>openCustomSportEditor();
+    render();
+  });
+}
+const CS_ICONS=["🏅","🎯","🥏","🛶","⛸️","🤿","🏹","🥊","🧘","🚴","🏊","🎿","🏂","⛳","🎾","🏀","⚽","🏐","🎳","🧗","💪","🏃","🏋️","🪂","🛹","🤸","🥋","🏓","🤺","⛵"];
+const CS_COLORS=["#0ea5e9","#f97316","#8b5cf6","#ec4899","#22c55e","#eab308","#ef4444","#14b8a6","#6366f1","#64748b"];
+const CS_MODES=[["gps","GPS e mappa","Distanza, percorso, passo, parziali"],["timer","Timer","Tempo, calorie e contatore"],["racket","Segnapunti","Punti e set"],["team","Risultato squadra","Punti, set e tempo"],["golf","Scorecard","Buche, colpi, totale"],["combat","Round","Round e tempo"]];
+function openCustomSportEditor(){
+  let icon=CS_ICONS[0],color=CS_COLORS[0],mode="timer";
+  openSheet("",bd=>{
+    function draw(){
+      bd.innerHTML=`<div class="sheet-handle"></div><div class="stack">
+        <div class="row between"><h3 style="margin:0">Crea il tuo sport</h3><button type="button" class="small ghost" id="csClose">Annulla</button></div>
+        <div class="sp-start-head" style="background:${hexSoft(color,.14)}"><div class="sp-ico" style="background:${hexSoft(color,.2)};color:${color}">${icon}</div><div class="grow" style="min-width:0"><b style="display:block;font:800 16px/1.2 var(--head)">${esc(bd.querySelector("#csName")?.value||"Il tuo sport")}</b><span class="xs muted">${esc(sportModeLabel(mode))}</span></div></div>
+        <label class="field">Nome<input id="csName" maxlength="24" placeholder="Es. Kitesurf, frisbee, padel…" value="${esc(bd.querySelector("#csName")?.value||"")}"></label>
+        <label class="field">Descrizione breve (facoltativa)<input id="csDesc" maxlength="60" placeholder="Es. Sport con la vela" value="${esc(bd.querySelector("#csDesc")?.value||"")}"></label>
+        <div class="stack" style="gap:6px"><b style="font-size:13px">Icona</b><div class="cs-icons">${CS_ICONS.map(i=>`<button type="button" class="cs-icon ${i===icon?"on":""}" data-csicon="${i}" aria-label="Icona ${i}">${i}</button>`).join("")}</div></div>
+        <div class="stack" style="gap:6px"><b style="font-size:13px">Colore</b><div class="row" style="gap:8px">${CS_COLORS.map(c=>`<button type="button" class="cs-icon ${c===color?"on":""}" data-cscolor="${c}" aria-label="Colore ${c}" style="background:${c};border-color:${c}"></button>`).join("")}</div></div>
+        <div class="stack" style="gap:6px"><b style="font-size:13px">Schermata di allenamento</b><div class="cs-modes">${CS_MODES.map(([m,l,ds])=>`<button type="button" class="cs-mode ${m===mode?"on":""}" data-csmode="${m}"><span>${m==="gps"?"🗺️":m==="timer"?"⏱️":m==="racket"||m==="team"?"🔢":m==="golf"?"⛳":"🥊"}</span><span class="grow"><b style="display:block">${l}</b><small>${ds}</small></span></button>`).join("")}</div></div>
+        <button type="button" class="pri block" id="csSave" style="background:${color};border-color:${color}">Salva sport</button>
+      </div>`;
+      const nameEl=bd.querySelector("#csName"),descEl=bd.querySelector("#csDesc");
+      const syncHead=()=>{const h=bd.querySelector(".sp-start-head b");if(h)h.textContent=nameEl.value.trim()||"Il tuo sport";};
+      nameEl.oninput=syncHead;
+      bd.querySelector("#csClose").onclick=closeSheet;
+      bd.querySelectorAll("[data-csicon]").forEach(b=>b.onclick=()=>{icon=b.dataset.csicon;const keepName=nameEl.value,keepDesc=descEl.value;draw();bd.querySelector("#csName").value=keepName;bd.querySelector("#csDesc").value=keepDesc;});
+      bd.querySelectorAll("[data-cscolor]").forEach(b=>b.onclick=()=>{color=b.dataset.cscolor;const keepName=nameEl.value,keepDesc=descEl.value;draw();bd.querySelector("#csName").value=keepName;bd.querySelector("#csDesc").value=keepDesc;});
+      bd.querySelectorAll("[data-csmode]").forEach(b=>b.onclick=()=>{mode=b.dataset.csmode;const keepName=nameEl.value,keepDesc=descEl.value;draw();bd.querySelector("#csName").value=keepName;bd.querySelector("#csDesc").value=keepDesc;});
+      bd.querySelector("#csSave").onclick=()=>{
+        const name=nameEl.value.trim();
+        if(name.length<2){toast("Scrivi un nome di almeno 2 lettere");nameEl.focus();return;}
+        if(arr(S.profile.customSports).length>=30){toast("Hai già 30 sport personalizzati");return;}
+        let id="";do{id="custom-"+Math.random().toString(36).slice(2,8);}while(customSportList().some(x=>x.id===id));
+        const ns=cleanCustomSport({id,label:name,icon,color,mode,desc:descEl.value.trim()});
+        editProfile(p=>{if(!Array.isArray(p.customSports))p.customSports=[];p.customSports.push(ns);});
+        closeSheet();toast(`${name} creato e aggiunto ai tuoi sport`);openSportStart(id);
+      };
+    }
+    draw();
+  });
+}
 function openSportManualEntry(){
-  const dayId=cur(),keys=SPORT_KEYS.filter(k=>k!=="strength"),bros=arr(S.profile.gymBros);
+  const dayId=cur(),bros=arr(S.profile.gymBros);
   const selected=new Set();
   openSheet(`<div class="stack">
     <div class="row between"><h3>Attività manuale</h3><button type="button" class="small ghost" id="maClose">Chiudi</button></div>
     <span class="xs muted">${esc(long(dayId))}</span>
     <div class="grid2">
-      <label class="field">Sport<select id="maType">${keys.map(k=>`<option value="${k}">${SPORTS[k].icon} ${SPORTS[k].label}</option>`).join("")}</select></label>
+      <label class="field">Sport<select id="maType">${sportOptionsHtml("run",true)}</select></label>
       <label class="field">Nome (facoltativo)<input id="maName" maxlength="40" placeholder="Es. Corsa al parco"></label>
     </div>
     <div class="grid3">
@@ -6570,6 +7098,8 @@ function syncHealthFromUi(){
 function bindActivityCommon(v){
   v.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{const t=b.dataset.sport;if(t==="strength")openStrengthStart();else openSportStart(t);});
   const bind=(id,fn)=>{const el=v.querySelector("#"+id);if(el)el.onclick=fn;};
+  bind("btnAllSports",()=>openSportsCatalog());
+  bind("btnCustomSport",openCustomSportEditor);
   bind("btnManualActivity",openSportManualEntry);
   bind("btnIntervalTimer",openIntervalSetup);
   bind("btnTrainGoals",openTrainGoals);
@@ -6586,28 +7116,126 @@ function bindActiveActivity(v,aa){
   const inv=$("#actInvite");if(inv)inv.onclick=openActivityInvite;
   const rc=$("#btnRecheckAct");if(rc)rc.onclick=recheckNow;
   v.querySelectorAll("[data-reinvite-act]").forEach(b=>b.onclick=()=>{inviteActivityPartners([b.dataset.reinviteAct]);toast("Invito inviato a "+broName(b.dataset.reinviteAct));});
+  const commitAct=()=>{touch();render();publishSoon();};
+  v.querySelectorAll("[data-sp-bump]").forEach(b=>b.onclick=()=>{
+    const now=activeActivity();if(!now)return;
+    const act=now.act,def=sportOf(act.type),ex=act.extra=act.extra||{};
+    const key=b.dataset.spBump,delta=Math.round(+b.dataset.delta||0);
+    if(key==="laps"){
+      const m=num(ex.poolM)||25;
+      ex.laps=Math.max(0,Math.round(num(ex.laps))+delta);
+      act.distanceKm=Math.round(ex.laps*m)/1000;
+    }else if(key==="strokes"){
+      ex.strokes=Math.max(0,Math.round(num(ex.strokes))+delta);
+    }else if(key==="rounds"&&def.mode==="combat"){
+      ex.rounds=Math.max(1,Math.round(num(ex.rounds)||1)+delta);
+    }else{
+      ex[key]=Math.max(0,Math.round(num(ex[key]))+delta);
+    }
+    commitAct();
+  });
+  v.querySelectorAll("[data-pool-m]").forEach(b=>b.onclick=()=>{
+    const now=activeActivity();if(!now)return;
+    const m=+b.dataset.poolM;if(m!==25&&m!==50)return;
+    const ex=now.act.extra=now.act.extra||{};ex.poolM=m;
+    now.act.distanceKm=Math.round(num(ex.laps)*m)/1000;
+    commitAct();
+  });
+  v.querySelectorAll("[data-sp-hole]").forEach(b=>b.onclick=()=>{
+    const now=activeActivity();if(!now)return;
+    const ex=now.act.extra=now.act.extra||{};
+    if(arr(ex.holeScores).length>=18){toast("Scorecard completa: 18 buche");return;}
+    const strokes=Math.round(num(ex.strokes));
+    if(strokes<=0){toast("Aggiungi i colpi di questa buca prima di salvarla");return;}
+    ex.holeScores=arr(ex.holeScores).concat([strokes]).slice(0,18);
+    ex.hole=Math.min(18,ex.holeScores.length+1);
+    ex.strokes=0;
+    commitAct();
+  });
 }
 
-function viewAllena(){
-  const id=cur(),d=day(id),adv=advice(),a=activeEntry(),w=d.workout;
-  if(w&&a&&a.id===id){
-    return `${tonsBar(w)}${renderWeekBar()}${inviteCards()}
-    <section class="panel stack" data-key="whead">
-      <div class="row between" style="flex-wrap:nowrap">
-        <input id="wTitle" value="${esc(w.name)}" style="font:700 18px var(--head);background:transparent" aria-label="Nome allenamento">
-        <button type="button" class="pri small" id="wFinish">Termina</button>
+/* ---------- Forza stile Hevy: mappa muscolare, gruppo attivo e riepilogo ---------- */
+const MUSCLE_GROUPS={Petto:"petto",Schiena:"schiena",Gambe:"gambe",Glutei:"glutei",Polpacci:"polpacci",Spalle:"spalle",Bicipiti:"bicipiti",Tricipiti:"tricipiti",Addome:"addome",Avambracci:"avambracci","Total body":"all"};
+function muscleBodySvg(muscles,cls,variant){
+  const list=Array.isArray(muscles)?muscles:[muscles],g=new Set();
+  for(const n of list){const k=MUSCLE_GROUPS[n];if(k==="all")["petto","schiena","gambe","glutei","polpacci","spalle","bicipiti","tricipiti","addome","avambracci"].forEach(x=>g.add(x));else if(k)g.add(k);}
+  const front=["petto","addome","spalle","bicipiti","gambe","polpacci","avambracci"].some(k=>g.has(k));
+  const back=["schiena","glutei","tricipiti","gambe","polpacci","spalle","avambracci"].some(k=>g.has(k));
+  const hasAll=list.includes("Total body");
+  const pick=variant==="both"||hasAll?"both":variant==="front"?"front":variant==="back"?"back":front?"front":back?"back":"front";
+  const vb=pick==="front"?"8 0 60 156":pick==="back"?"72 0 60 156":"0 0 140 156";
+  const on=k=>g.has(k)?"mb-on":"mb-off";
+  return`<svg class="body-svg ${cls||""}" viewBox="${vb}" role="img" aria-label="Mappa muscolare">
+    <g>
+      <circle cx="38" cy="12" r="8.5" fill="var(--mb-base)" opacity=".5"/><rect x="34" y="19" width="8" height="6" rx="2" fill="var(--mb-base)" opacity=".5"/>
+      <path d="M25 28 Q38 22 51 28 L54 56 Q52 74 48 86 H28 Q24 74 22 56 Z" fill="var(--mb-base)" opacity=".4"/>
+      <path d="M26 29 Q38 24 38 31 V46 Q31 49 25 45 Z" class="${on("petto")}"/><path d="M50 29 Q38 24 38 31 V46 Q45 49 51 45 Z" class="${on("petto")}"/>
+      <rect x="31" y="48" width="14" height="6" rx="2.5" class="${on("addome")}"/><rect x="31" y="55.5" width="14" height="6" rx="2.5" class="${on("addome")}"/><rect x="31" y="63" width="14" height="6" rx="2.5" class="${on("addome")}"/>
+      <circle cx="22" cy="34" r="6.5" class="${on("spalle")}"/><circle cx="54" cy="34" r="6.5" class="${on("spalle")}"/>
+      <path d="M17 40 L23 42 L21 59 L15 57 Z" class="${on("bicipiti")}"/><path d="M59 40 L53 42 L55 59 L61 57 Z" class="${on("bicipiti")}"/>
+      <path d="M15 57 L21 59 L19 76 L13 74 Z" class="${on("avambracci")}"/><path d="M61 57 L55 59 L57 76 L63 74 Z" class="${on("avambracci")}"/>
+      <circle cx="15" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/><circle cx="61" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/>
+      <path d="M28 86 H37 V114 H29 Q26 100 28 86 Z" class="${on("gambe")}"/><path d="M48 86 H39 V114 H47 Q50 100 48 86 Z" class="${on("gambe")}"/>
+      <path d="M29 116 H36.5 V141 Q32 147 29 140 Z" class="${on("polpacci")}"/><path d="M47 116 H39.5 V141 Q44 147 47 140 Z" class="${on("polpacci")}"/>
+      <ellipse cx="32" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/><ellipse cx="44" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/>
+    </g>
+    <g>
+      <circle cx="102" cy="12" r="8.5" fill="var(--mb-base)" opacity=".5"/><rect x="98" y="19" width="8" height="6" rx="2" fill="var(--mb-base)" opacity=".5"/>
+      <path d="M89 28 Q102 22 115 28 L118 56 Q116 74 112 86 H92 Q88 74 86 56 Z" fill="var(--mb-base)" opacity=".4"/>
+      <path d="M90 29 Q102 24 114 29 L116 50 Q102 56 88 50 Z" class="${on("schiena")}"/><path d="M91 52 Q102 57 113 52 L111 72 Q102 76 93 72 Z" class="${on("schiena")}"/>
+      <circle cx="86" cy="34" r="6.5" class="${on("spalle")}"/><circle cx="118" cy="34" r="6.5" class="${on("spalle")}"/>
+      <path d="M81 40 L87 42 L85 59 L79 57 Z" class="${on("tricipiti")}"/><path d="M123 40 L117 42 L119 59 L125 57 Z" class="${on("tricipiti")}"/>
+      <path d="M79 57 L85 59 L83 76 L77 74 Z" class="${on("avambracci")}"/><path d="M125 57 L119 59 L121 76 L127 74 Z" class="${on("avambracci")}"/>
+      <circle cx="79" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/><circle cx="125" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/>
+      <ellipse cx="96.5" cy="82" rx="6.5" ry="7.5" class="${on("glutei")}"/><ellipse cx="107.5" cy="82" rx="6.5" ry="7.5" class="${on("glutei")}"/>
+      <path d="M92 88 H101 V114 H93 Q90 100 92 88 Z" class="${on("gambe")}"/><path d="M112 88 H103 V114 H111 Q114 100 112 88 Z" class="${on("gambe")}"/>
+      <path d="M93 116 H100.5 V141 Q96 147 93 140 Z" class="${on("polpacci")}"/><path d="M111 116 H103.5 V141 Q108 147 111 140 Z" class="${on("polpacci")}"/>
+      <ellipse cx="96" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/><ellipse cx="108" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/>
+    </g>
+  </svg>`;
+}
+function workoutMuscles(w){
+  const counts={},order=[];
+  for(const e of arr(w&&w.ex).filter(exVisible)){
+    const m=exInfo(e.name).muscle;
+    if(!counts[m]){counts[m]=0;order.push(m);}
+    counts[m]+=arr(e.sets).filter(setVisible).length||1;
+  }
+  return order.map(name=>({name,count:counts[name]})).sort((a,b)=>b.count-a.count);
+}
+function strengthHero(w){
+  const L=workoutLifted(w),ms=workoutMuscles(w),names=ms.map(m=>m.name);
+  const mins=Math.max(1,Math.round(activityElapsedMs({start:num(w.startedAt),paused:false,pausedMs:0})/60000));
+  const chips=ms.length?ms.map(m=>`<span class="hevy-chip"><i></i>${esc(m.name)} <em>${m.count} serie</em></span>`).join(""):`<span class="hevy-chip"><i></i>Nessun esercizio ancora</span>`;
+  return`<section class="hevy-hero">
+    <div class="hevy-top">
+      <div><span class="hevy-kicker">ALLENAMENTO IN CORSO</span><input id="wTitle" value="${esc(w.name)}" aria-label="Nome allenamento"></div>
+      <button type="button" id="wFinish" class="hevy-finish">Termina</button>
+    </div>
+    <div class="hevy-muscles">
+      <div class="hevy-body">${muscleBodySvg(names,"hero","both")}</div>
+      <div style="min-width:0">
+        <div class="hevy-label">Gruppi muscolari allenati</div>
+        <div class="hevy-chips">${chips}</div>
+        <div class="hevy-kpis"><div><b>${L.sets}</b><span>Serie</span></div><div><b>${fmtTons(L.kg)}</b><span>Volume</span></div><div><b>${mins}′</b><span>Minuti</span></div></div>
       </div>
-      ${partnerPanel(w)}
-      <button type="button" class="small soft" id="wInvite" data-key="winv">+ Invita in questo allenamento</button>
-    </section>
+    </div>
+  </section>`;
+}
+function viewAllena(){
+  const id=cur(),d=day(id),a=activeEntry(),w=d.workout;
+  if(w&&a&&a.id===id){
+    return `${inviteCards()}
+    <div data-key="whero">${strengthHero(w)}</div>
+    <div data-key="wpartners">${partnerPanel(w)}
+      <button type="button" class="small soft block" id="wInvite" data-key="winv" style="margin-top:8px">+ Invita in questo allenamento</button>
+    </div>
     ${w.ex.filter(exVisible).map(ex=>exerciseCard(w,id,ex)).join("")}
     <button type="button" class="pri block" id="wAddEx" data-key="waddex">+ Aggiungi esercizio</button>
     ${renderSavedSessions(id,d,true)}`;
   }
   if(d.activity)return activeActivityView(id,d,d.activity);
 
-  const removedPlans=new Set(arr(S.profile.removedPlans));
-  const allPlans=workoutPlans();
   const aa=activeActivity();
   return `${renderWeekBar()}${inviteCards()}
   ${aa?`<section class="panel row between" data-key="resume-act">
@@ -6623,24 +7251,6 @@ function viewAllena(){
   ${renderSavedActivities(id,d,false)}
   ${renderSavedSessions(id,d,false)}
   ${renderTrainingHistory(id)}
-
-  <section class="panel stack" data-key="advice">
-    <div class="row between"><h3>Consigliato per il tuo obiettivo</h3><span class="tag">${esc(adv.badge)}</span></div>
-    <p class="sm">${esc(adv.text)}</p>
-    <div class="row">${adv.ex.map(e=>`<span class="tag">${esc(e)}</span>`).join("")}</div>
-    <button type="button" class="pri block" id="btnFreeWork">+ Inizia allenamento libero</button>
-  </section>
-
-  <section class="panel stack" data-key="plans">
-    <div class="row between"><h3>Schede di allenamento</h3><button type="button" class="small pri" id="btnCreateWorkoutPlan">+ Crea scheda</button></div>
-    ${removedPlans.size?`<button type="button" class="small ghost" id="btnRestoreWorkoutPlans">Ripristina schede predefinite</button>`:""}
-    ${allPlans.length?allPlans.map(pl=>`<div class="subcard stack workout-plan-card" style="gap:6px" data-openplan="${esc(pl.id)}" role="button" tabindex="0" aria-label="Avvia scheda ${esc(pl.name)}">
-      <div class="row between"><b>${esc(pl.name)}</b><span class="plan-hint">Tocca per avviare →</span></div>
-      <span class="xs muted">${esc(pl.ex.map(e=>`${e.name} · ${e.min>0&&e.max>0?`${e.sets}×${e.min}-${e.max}`:`${e.sets} serie`}`).join(" · "))}</span>
-      <div class="row"><span class="tag">${pl.builtin?"Predefinita":"Personalizzata"}</span><button type="button" class="small soft" data-editplan="${esc(pl.id)}">Modifica</button><button type="button" class="small ghost danger" data-delplan="${esc(pl.id)}">Elimina scheda</button></div>
-    </div>`).join(""):`<p class="xs muted">Non ci sono schede: creane una personalizzata con il pulsante qui sopra.</p>`}
-  </section>
-
   ${renderSportBroPanel()}
   ${renderHealthCard()}`;
 }
@@ -6785,9 +7395,9 @@ function bindAllena(v){
     const resume=$("#wResume");
     if(resume)resume.onclick=()=>{S.sel=activeEntry()?.id||null;render();};
     v.querySelectorAll("[data-reopen]").forEach(b=>b.onclick=()=>reopenSession(cur(),b.dataset.reopen));
-    $("#btnNewBro").onclick=()=>openAddGymBro();
-    $("#btnFreeWork").onclick=()=>promptStartWorkout(null);
-    $("#btnCreateWorkoutPlan").onclick=()=>openWorkoutPlanEditor();
+    const newBro=$("#btnNewBro");if(newBro)newBro.onclick=()=>openAddGymBro();
+    const freeWork=$("#btnFreeWork");if(freeWork)freeWork.onclick=()=>promptStartWorkout(null);
+    const createPlan=$("#btnCreateWorkoutPlan");if(createPlan)createPlan.onclick=()=>openWorkoutPlanEditor();
     const allPlans=workoutPlans();
     const startPlan=planId=>{
       const pl=allPlans.find(x=>x.id===planId);
@@ -8465,7 +9075,7 @@ function healthSnapshot(n=7,strict=false){
     r.allenamento=workoutDone?"svolto":d.train==="skip"?"saltato":d.train==="rest"?"riposo":d.train==="yes"?"previsto":"non indicato";
     if(d.sessions.length)r.sedute=d.sessions.map(x=>x.name).slice(0,3);
     if(arr(d.activities).length)r.attivita=d.activities.slice(-4).map(x=>`${x.name} ${Math.round(num(x.durationSec)/60)}min${num(x.distanceKm)>0.01?` ${x.distanceKm}km`:''}`);
-    if(d.activity)r.attivita_in_corso=SPORTS[d.activity.type]?SPORTS[d.activity.type].label:d.activity.name;
+    if(d.activity)r.attivita_in_corso=sportExists(d.activity.type)?sportOf(d.activity.type).label:d.activity.name;
     if(d.train==="skip"&&d.skipReason)r.motivo_salto=d.skipReason.slice(0,60);
     if(d.energy)r.energia_1_5=d.energy;
     if(d.feel){const f=FEELS.find(x=>x[0]===d.feel);if(f)r.sensazione=f[1];}
