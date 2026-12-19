@@ -563,6 +563,54 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
   .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .week{grid-template-columns:28px repeat(7,minmax(0,1fr)) 28px;gap:2px}
 }
+
+/* ---------- Allenamento: hub sport, GPS, Sport Bro, timer ---------- */
+.train-hero{background:linear-gradient(160deg,var(--surface) 48%,var(--soft) 155%);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+.train-hero::after{content:"";position:absolute;top:-46px;right:-46px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.16),transparent 70%);pointer-events:none}
+.train-goals{display:flex;flex-direction:column;gap:9px}
+.train-goal{display:grid;grid-template-columns:96px minmax(0,1fr) 94px;gap:9px;align-items:center;font-size:12px;font-weight:700}
+.train-goal .bar{height:9px}
+.train-goal .num{text-align:right;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
+.train-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.train-kpis .kpi-box b{font-size:14px;line-height:1.25}
+.sport-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sport-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 5px 9px;min-height:96px;box-shadow:var(--shadow-sm);font-weight:700}
+.sport-tile:hover{border-color:var(--accent);background:var(--soft)}
+.sport-tile b{font-size:13px;line-height:1.15}
+.sport-tile small{font-size:10px;font-weight:600;line-height:1.2;color:var(--muted)}
+.sport-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none}
+.tool-row{display:flex;gap:8px;overflow-x:auto;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tool-row::-webkit-scrollbar{display:none}
+.tool-row button{white-space:nowrap;flex:0 0 auto;min-height:36px;font-size:12px;border-radius:99px;padding:6px 12px}
+.act-hero{background:linear-gradient(160deg,var(--surface) 42%,var(--soft) 170%);border-color:var(--accent)}
+.act-clock{font:700 46px/1.05 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.act-metric{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;min-width:0}
+.act-metric b{display:block;font:700 17px/1.15 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-metric span{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.act-live-box{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:11px 8px;text-align:center}
+.act-live-box b{display:block;font:700 23px/1.15 var(--head);font-variant-numeric:tabular-nums}
+.act-live-box span{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.act-route{background:var(--sunk);border:1px solid var(--line);border-radius:15px;overflow:hidden;min-height:104px}
+.act-route svg{display:block;width:100%;height:148px}
+.route-empty{padding:30px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
+.act-emoji{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none}
+.act-card{background:var(--sunk);border:1px solid var(--line);border-radius:15px;padding:11px 12px;display:flex;flex-direction:column;gap:7px}
+.act-card .act-row{display:flex;gap:10px;align-items:center;min-width:0}
+.act-meta{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.act-meta b{color:var(--ink);font-weight:700}
+.live-btns{display:grid;grid-template-columns:1fr 1.35fr;gap:8px}
+.live-btns button{min-height:48px;font-size:15px}
+.goal-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:end}
+.health-card .tag{white-space:nowrap}
+.itimer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:35;width:min(360px,calc(100% - 24px));background:var(--surface);border:1.5px solid var(--accent);border-radius:20px;padding:12px 14px 14px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
+body.itimer-on .wrap{padding-bottom:250px}
+@media (max-width:420px){
+  .train-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .train-goal{grid-template-columns:82px minmax(0,1fr) 86px;gap:7px}
+  .sport-tile{min-height:90px;padding:9px 4px 8px}
+  .sport-tile b{font-size:12px}
+  .act-clock{font-size:42px}
+}
 </style>
 </head>
 <body>
@@ -591,6 +639,7 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
 <div id="authGate" hidden></div>
 <div id="sheet" hidden><div role="dialog" aria-modal="true" id="sheetBody"></div></div>
 <div id="rest" hidden></div>
+<div id="itimer" class="itimer" hidden></div>
 <div id="toast" hidden></div>
 
 <script>
@@ -1578,7 +1627,7 @@ function saveLocalRegistry(reg){
 function registerMyBroCode(){
   if(!S.profile.broCode||!isValidBroCode(S.profile.broCode))return;
   const reg=getLocalRegistry();
-  reg[S.profile.broCode]={code:S.profile.broCode,name:S.profile.name||"GymBro",updatedAt:Date.now()};
+  reg[S.profile.broCode]={code:S.profile.broCode,name:S.profile.name||"Sport Bro",updatedAt:Date.now()};
   saveLocalRegistry(reg);
 }
 function addBroLocally(code,name){
@@ -1587,7 +1636,7 @@ function addBroLocally(code,name){
   if(!Array.isArray(S.profile.gymBros))S.profile.gymBros=[];
   S.profile.removedBros=arr(S.profile.removedBros).filter(x=>x!==c);
   if(S.profile.gymBros.some(b=>b.code===c))return false;
-  S.profile.gymBros.push({code:c,name:String(name||"GymBro").trim().slice(0,40)||"GymBro"});
+  S.profile.gymBros.push({code:c,name:String(name||"Sport Bro").trim().slice(0,40)||"Sport Bro"});
   touch();
   return true;
 }
@@ -1596,11 +1645,12 @@ function verifyBroCode(code,alias){
   if(!isValidBroCode(c))return null;
   if(c===S.profile.broCode)return{self:true,code:c};
   const known=getLocalRegistry()[c];
-  return{code:c,name:alias||(known&&known.name)||"GymBro"};
+  return{code:c,name:alias||(known&&known.name)||"Sport Bro"};
 }
 const broName=(code,fallback)=>{
   const b=arr(S.profile.gymBros).find(x=>x.code===code);
-  return b?b.name:(fallback||"GymBro");
+  const name=b?b.name:(fallback||"Sport Bro");
+  return name==="GymBro"?"Sport Bro":name;
 };
 
 function showStatus(msg){
@@ -2062,6 +2112,14 @@ function activeEntry(){
   }
   return res;
 }
+function activeActivity(){
+  let res=null;
+  for(const id of Object.keys(S.days)){
+    const a=S.days[id]&&S.days[id].activity;
+    if(a&&(!res||a.start>res.act.start||(a.start===res.act.start&&id>res.id)))res={id,act:a};
+  }
+  return res;
+}
 const doneSets=e=>e.sets.filter(s=>setVisible(s)&&s.done&&hasValue(s));
 /* Peso totale sollevato nell'allenamento in corso: kg x ripetizioni di tutte le serie completate (cardio e tenute a tempo non contano). */
 function workoutLifted(w){
@@ -2267,10 +2325,29 @@ function snapshot(w){
   };
 }
 function memberList(w){
-  if(!w.share)return{};
+  const share=w&&w.share?w.share:(w&&w.members?w:null);
+  if(!share)return{};
   const out={};
-  for(const[c,m]of Object.entries(w.share.members))out[c]={name:m.name,status:m.status};
+  for(const[c,m]of Object.entries(share.members||{}))out[c]={name:m.name,status:m.status};
   return out;
+}
+function activeShareSession(){
+  const a=activeEntry();
+  if(a&&a.w.share)return{kind:"workout",id:a.id,obj:a.w,share:a.w.share};
+  const aa=activeActivity();
+  if(aa&&aa.act.share)return{kind:"activity",id:aa.id,obj:aa.act,share:aa.act.share};
+  return null;
+}
+function activitySnapshot(act){
+  return{
+    kind:"activity",sport:act.type,label:sportOf(act.type).label,name:act.name,
+    start:act.start,durationSec:Math.round(activityElapsedMs(act)/1000),
+    distanceKm:Math.round(num(act.distanceKm)*100)/100,
+    calories:estimateActivityCalories(act),paused:!!act.paused,finished:false
+  };
+}
+function shareSnapshotOf(t){
+  return t.kind==="activity"?activitySnapshot(t.obj):snapshot(t.obj);
 }
 function mergeMembers(w,list){
   if(!w.share||!list||typeof list!=="object")return false;
@@ -2280,10 +2357,10 @@ function mergeMembers(w,list){
     const curM=w.share.members[c];
     const st=["invited","accepted","declined","left"].includes(m.status)?m.status:"invited";
     if(!curM){
-      w.share.members[c]={name:String(m.name||"GymBro"),status:st};
+      w.share.members[c]={name:String(m.name||"Sport Bro"),status:st};
       changed=true;
     }else{
-      if(m.name&&curM.name==="GymBro"&&m.name!=="GymBro"){curM.name=String(m.name);changed=true;}
+      if(m.name&&curM.name==="Sport Bro"&&m.name!=="Sport Bro"){curM.name=String(m.name);changed=true;}
       const rank={invited:1,accepted:2,declined:3,left:3};
       if((rank[st]||0)>(rank[curM.status]||0)){curM.status=st;changed=true;}
     }
@@ -2359,7 +2436,7 @@ function compactOutbox(){
 function send(toCode,payload){
   if(!toCode||toCode===S.profile.broCode)return;
   const messageId=uid();
-  const pkt={v:2,id:messageId,mid:messageId,from:{code:S.profile.broCode,name:S.profile.name||"GymBro"},to:toCode,ts:Date.now(),...payload};
+  const pkt={v:2,id:messageId,mid:messageId,from:{code:S.profile.broCode,name:S.profile.name||"Sport Bro"},to:toCode,ts:Date.now(),...payload};
   const key=`${pkt.type}|${toCode}|${pkt.room||""}`;
   const conn=openConn(toCode);
   let sentDirect=false;
@@ -2398,7 +2475,7 @@ function invitePartners(codes){
   const a=activeEntry();
   if(!a||!codes||!codes.length)return;
   const w=a.w;
-  if(!w.share)w.share={room:uid(),host:S.profile.broCode,members:{[S.profile.broCode]:{name:S.profile.name||"GymBro",status:"accepted"}}};
+  if(!w.share)w.share={room:uid(),host:S.profile.broCode,members:{[S.profile.broCode]:{name:S.profile.name||"Sport Bro",status:"accepted"}}};
   for(const c of codes){
     if(!isValidBroCode(c)||c===S.profile.broCode)continue;
     if(!w.share.members[c])w.share.members[c]={name:broName(c),status:"invited"};
@@ -2419,19 +2496,52 @@ function leaveShare(w,reason){
     }
   }
 }
+function activityInviteSnap(act){
+  return{
+    kind:"activity",sport:act.type,label:sportOf(act.type).label,name:act.name,
+    start:act.start,durationSec:Math.round(activityElapsedMs(act)/1000),
+    distanceKm:Math.round(num(act.distanceKm)*100)/100,
+    calories:estimateActivityCalories(act)
+  };
+}
+function inviteActivityPartners(codes){
+  const aa=activeActivity();
+  if(!aa||!codes||!codes.length)return;
+  const act=aa.act;
+  if(!act.share)act.share={room:uid(),host:S.profile.broCode,members:{[S.profile.broCode]:{name:S.profile.name||"Sport Bro",status:"accepted"}}};
+  for(const c of codes){
+    if(!isValidBroCode(c)||c===S.profile.broCode)continue;
+    if(!act.share.members[c])act.share.members[c]={name:broName(c),status:"invited"};
+    else if(act.share.members[c].status!=="accepted")act.share.members[c].status="invited";
+    send(c,{type:"invite",kind:"activity",room:act.share.room,seq:++localStateSeq,snap:activityInviteSnap(act),members:memberList(act.share)});
+  }
+  touch();render();connectPeers();
+}
+function leaveActivityShare(act,reason){
+  if(!act||!act.share)return;
+  const myCode=S.profile.broCode;
+  if(act.share.members[myCode])act.share.members[myCode].status=reason==="declined"?"declined":"left";
+  NET.left.push(act.share.room);
+  saveNet();
+  for(const[c,m]of Object.entries(act.share.members)){
+    if(c!==myCode&&(m.status==="accepted"||m.status==="invited")){
+      send(c,{type:"leave",kind:"activity",room:act.share.room,reason:reason||"left"});
+    }
+  }
+}
 let pubTimer=null;
 function publishSoon(){
   clearTimeout(pubTimer);
   pubTimer=setTimeout(()=>sayHello(false),120);
 }
 function sayHello(isHello){
-  const a=activeEntry();
-  if(!a||!a.w.share)return;
-  const w=a.w,seq=++localStateSeq,snap=snapshot(w),members=memberList(w);
-  for(const[c,m]of Object.entries(w.share.members)){
+  const t=activeShareSession();
+  if(!t)return;
+  const seq=++localStateSeq,snap=shareSnapshotOf(t),members=memberList(t.share);
+  for(const[c,m]of Object.entries(t.share.members)){
     if(c===S.profile.broCode)continue;
     if(m.status==="accepted"||m.status==="invited"){
-      send(c,{type:isHello?"hello":"state",room:w.share.room,seq,snap,members});
+      send(c,{type:isHello?"hello":"state",kind:t.kind,room:t.share.room,seq,snap,members});
     }
   }
 }
@@ -2439,10 +2549,14 @@ function openInvite(room){
   const inv=NET.invites.find(i=>i.room===room);
   if(!inv)return;
   const sender=broName(inv.from.code,inv.from.name);
+  const isAct=inv.kind==="activity";
+  const actDef=isAct?sportOf(inv.snap.sport):null;
+  const what=isAct?`${actDef.icon} ${esc(actDef.label)} · ${esc(inv.snap.name||actDef.label)}`:`<b>${esc(inv.snap.n||"Allenamento")}</b>`;
   openSheet(`<div class="stack" data-invroom="${esc(room)}">
     <div class="row between"><h3>Invito ad allenarsi</h3><button type="button" class="small ghost" id="ivClose">Più tardi</button></div>
-    <p class="sm"><b>${esc(sender)}</b> (${esc(inv.from.code)}) ti ha invitato all'allenamento <b>${esc(inv.snap.n||"Allenamento")}</b>.</p>
-    <button type="button" class="pri block" id="ivAccept">Accetta e sincronizza</button>
+    <p class="sm"><b>${esc(sender)}</b> (${esc(inv.from.code)}) ti ha invitato: ${what}.</p>
+    ${isAct?`<p class="xs muted">Accettando parte il tuo timer${actDef.gps?" con GPS":""} e vedete in diretta tempo e distanza degli altri.</p>`:""}
+    <button type="button" class="pri block" id="ivAccept">${isAct?"Accetta e inizia":"Accetta e sincronizza"}</button>
     <button type="button" class="block danger" id="ivDecline">Rifiuta invito</button>
   </div>`,bd=>{
     bd.querySelector("#ivClose").onclick=closeSheet;
@@ -2450,7 +2564,7 @@ function openInvite(room){
       NET.invites=NET.invites.filter(i=>i.room!==room);
       NET.dead.push(room);
       saveNet();
-      send(inv.from.code,{type:"decline",room});
+      send(inv.from.code,{type:"decline",kind:isAct?"activity":"workout",room});
       closeSheet();render();
     };
     bd.querySelector("#ivAccept").onclick=()=>{
@@ -2459,10 +2573,37 @@ function openInvite(room){
       if(!arr(S.profile.gymBros).some(b=>b.code===inv.from.code)&&!arr(S.profile.removedBros).includes(inv.from.code)){
         addBroLocally(inv.from.code,inv.from.name);
       }
+      if(isAct){
+        closeActiveWorkout("finished");
+        closeActiveActivity("finished");
+        stopActivityTracking();
+        const dayId=today(),d=day(dayId),now=Date.now();
+        const sport=SPORTS[inv.snap.sport]?inv.snap.sport:"run",def=sportOf(sport);
+        const members=obj(inv.members);
+        members[S.profile.broCode]={name:S.profile.name||"Sport Bro",status:"accepted"};
+        members[inv.from.code]={name:sender,status:"accepted"};
+        d.activity=cleanActivity({
+          id:uid(),type:sport,name:String(inv.snap.name||def.label),
+          start:now,live:true,useGps:!!def.gps,manual:false,
+          prevTrain:d.train,share:{room,host:inv.from.code,members},peers:{},distanceKm:0,route:[],splits:[]
+        });
+        d.train="yes";
+        S.sel=null;
+        touch();flush();
+        const act=d.activity;
+        send(inv.from.code,{type:"accept",kind:"activity",room,seq:++localStateSeq,snap:activitySnapshot(act),members:memberList(act.share)});
+        closeSheet();
+        setTab("allena");
+        ensureActivityTracking();
+        connectPeers();
+        toast(`Ti sei unito: ${act.name}`);
+        return;
+      }
+      closeActiveActivity("finished");
       closeActiveWorkout("finished");
       const dayId=today(),d=day(dayId);
       const members=obj(inv.members);
-      members[S.profile.broCode]={name:S.profile.name||"GymBro",status:"accepted"};
+      members[S.profile.broCode]={name:S.profile.name||"Sport Bro",status:"accepted"};
       members[inv.from.code]={name:sender,status:"accepted"};
       const w=cleanWorkout({
         name:inv.snap.n||"Allenamento",
@@ -2491,14 +2632,14 @@ function wireConn(conn){
   conn.on("open",()=>{
     if(code){conns.set(code,conn);pendingConns.delete(code);}
     NET.lastContact=Date.now();
-    const a=activeEntry();
-    if(a&&a.w.share){
-      for(const[c,m]of Object.entries(a.w.share.members)){
+    const t=activeShareSession();
+    if(t){
+      for(const[c,m]of Object.entries(t.share.members)){
         if(peerIdOf(c)!==conn.peer)continue;
         conns.set(c,conn);
         flushOutbox(c,conn);
         if(m.status==="accepted"||m.status==="invited"){
-          send(c,{type:"hello",room:a.w.share.room,seq:++localStateSeq,snap:snapshot(a.w),members:memberList(a.w)});
+          send(c,{type:"hello",kind:t.kind,room:t.share.room,seq:++localStateSeq,snap:shareSnapshotOf(t),members:memberList(t.share)});
         }
       }
       render();
@@ -2511,9 +2652,9 @@ function wireConn(conn){
       handleIncoming(data);
       if(data.type!=="ack"&&data.id&&["state","hello"].includes(data.type)){
         const from=String(obj(data.from).code||"").toUpperCase();
-        const a=activeEntry();
-        if(a&&a.w.share?.room===data.room&&a.w.share.members?.[from]){
-          try{conn.send({v:2,id:uid(),mid:data.id,type:"ack",ack:data.id,from:{code:S.profile.broCode,name:S.profile.name||"GymBro"},ts:Date.now()});}catch(e){}
+        const t=activeShareSession();
+        if(t&&t.share.room===data.room&&t.share.members?.[from]){
+          try{conn.send({v:2,id:uid(),mid:data.id,type:"ack",ack:data.id,from:{code:S.profile.broCode,name:S.profile.name||"Sport Bro"},ts:Date.now()});}catch(e){}
         }
       }
     }
@@ -2561,9 +2702,9 @@ function ensurePeer(){
 }
 function connectPeers(){
   if(!myPeer||myPeer.destroyed||!peerReady)return;
-  const a=activeEntry();
-  if(!a||!a.w.share)return;
-  for(const[code,m]of Object.entries(a.w.share.members)){
+  const t=activeShareSession();
+  if(!t)return;
+  for(const[code,m]of Object.entries(t.share.members)){
     if(code===S.profile.broCode||m.status==="declined"||m.status==="left")continue;
     if(openConn(code)||pendingConns.has(code))continue;
     try{
@@ -2664,7 +2805,7 @@ function ensureListener(){
 }
 async function pollRelay(){
   if(pollBusy||!S.profile.broCode)return;
-  const sharedWorkout=!!activeEntry()?.w.share;
+  const sharedWorkout=!!activeShareSession();
   if(es&&es.readyState===1){
     clearTimeout(pollTimer);
     pollTimer=setTimeout(pollRelay,sharedWorkout?15000:60000);
@@ -2706,6 +2847,40 @@ function recheckNow(){
   toast("Sincronizzazione avviata…");
 }
 
+function handleActivityIncoming(msg,aa,code,senderName){
+  const act=aa.act,share=act.share,member=share.members[code];
+  if(!member)return;
+  if(!["decline","leave","accept","hello","state"].includes(msg.type))return;
+  if(msg.kind!=="activity"&&msg.kind!==undefined&&msg.type!=="decline"&&msg.type!=="leave")return;
+  let changed=false;
+  if(msg.type==="decline"){
+    if(member.status!=="declined"){member.status="declined";changed=true;toast(`${broName(code,senderName)} ha rifiutato l'invito`);}
+  }else if(msg.type==="leave"){
+    if(member.status!=="left"){member.status="left";changed=true;toast(`${broName(code,senderName)} ha terminato l'allenamento`);}
+    if(act.peers&&act.peers[code])act.peers[code].finished=true;
+  }else{
+    if(msg.kind!=="activity")return;
+    const seqKey=share.room+"|"+code,inSeq=num(msg.seq),prevSeq=remoteStateSeq.get(seqKey)||0;
+    if(msg.type==="state"&&inSeq>0&&inSeq<prevSeq)return;
+    if(inSeq>prevSeq)remoteStateSeq.set(seqKey,inSeq);
+    if(member.status==="invited"){
+      member.status="accepted";changed=true;
+      toast(`${broName(code,senderName)} si è unito: ${sportOf(act.type).label.toLowerCase()}!`);
+      connectPeers();
+    }
+    changed=mergeMembers(act,msg.members)||changed;
+    const s=obj(msg.snap);
+    if(s.kind==="activity"){
+      if(!act.peers)act.peers={};
+      act.peers[code]={name:broName(code,member.name),dur:num(s.durationSec),dist:num(s.distanceKm),kcal:num(s.calories),finished:false,updatedAt:Date.now()};
+      changed=true;
+    }
+    if(msg.type==="hello"&&share.members[code]?.status==="accepted"){
+      send(code,{type:"state",kind:"activity",room:share.room,seq:++localStateSeq,snap:activitySnapshot(act),members:memberList(share)});
+    }
+  }
+  if(changed){touch();if(S.tab==="allena")render();}
+}
 function handleIncoming(msg){
   if(msg&&typeof msg==="object"&&!msg.id&&msg.mid)msg.id=msg.mid;
   if(!msg||typeof msg!=="object"||!msg.id)return;
@@ -2723,13 +2898,13 @@ function handleIncoming(msg){
 
   const from=obj(msg.from),code=String(from.code||"").toUpperCase();
   if(!isValidBroCode(code)||code===S.profile.broCode)return;
-  const senderName=String(from.name||"GymBro");
+  const senderName=String(from.name||"Sport Bro");
 
   if(!arr(S.profile.gymBros).some(b=>b.code===code)&&!arr(S.profile.removedBros).includes(code)){
     addBroLocally(code,senderName);
   }
   if(msg.type==="friend"){
-    toast(`${broName(code,senderName)} ti ha aggiunto come GymBro!`);
+    toast(`${broName(code,senderName)} ti ha aggiunto come Sport Bro!`);
     render();
     return;
   }
@@ -2739,13 +2914,16 @@ function handleIncoming(msg){
 
   if(msg.type==="invite"){
     if(NET.left.includes(room))return;
-    const a=activeEntry();
+    const kind=msg.kind==="activity"?"activity":"workout";
+    const a=activeEntry(),actA=activeActivity();
     if(a&&a.w.share&&a.w.share.room===room)return;
+    if(actA&&actA.act.share&&actA.act.share.room===room)return;
     NET.invites=NET.invites.filter(i=>i.room!==room);
-    NET.invites.push({room,from:{code,name:senderName},ts:msg.ts||Date.now(),snap:obj(msg.snap),members:obj(msg.members)});
+    NET.invites.push({room,from:{code,name:senderName},ts:msg.ts||Date.now(),snap:obj(msg.snap),members:obj(msg.members),kind});
     saveNet();
     beep();
-    toast(`${broName(code,senderName)} ti invita ad allenarti!`);
+    const invSnap=obj(msg.snap),actDef=kind==="activity"?sportOf(invSnap.sport):null;
+    toast(kind==="activity"?`${broName(code,senderName)} ti invita: ${actDef.icon} ${invSnap.name||actDef.label}`:`${broName(code,senderName)} ti invita ad allenarti!`);
     render();
     if(hasUnlockedSession()&&$("#sheet").hidden)openInvite(room);
     return;
@@ -2766,6 +2944,11 @@ function handleIncoming(msg){
     }
   }
 
+  const actA=activeActivity();
+  if(actA&&actA.act.share&&actA.act.share.room===room){
+    handleActivityIncoming(msg,actA,code,senderName);
+    return;
+  }
   const a=activeEntry();
   if(!a||!a.w.share||a.w.share.room!==room)return;
   const member=a.w.share.members[code];
@@ -2812,9 +2995,61 @@ document.addEventListener("visibilitychange",()=>{
 window.addEventListener("online",()=>{stopListener();ensureListener();ensurePeer();pollRelay();pump();});
 setInterval(()=>{
   updateNetStat();
-  if(activeEntry()?.w.share){ensurePeer();connectPeers();}
+  if(activeShareSession()){ensurePeer();connectPeers();}
 },5000);
 
+/* ---------- Sport e attività (forza, corsa, bici, nuoto, HIIT, mobilità, altro) ---------- */
+const SPORTS={
+  strength:{label:"Forza",icon:"🏋️",bg:"rgba(13,138,106,.15)",desc:"Pesi, macchine e corpo libero",gps:false,manualKm:false,met:5.0},
+  run:{label:"Corsa",icon:"🏃",bg:"rgba(234,88,12,.15)",desc:"GPS, passo e parziali",gps:true,manualKm:true,met:9.8},
+  walk:{label:"Camminata",icon:"🚶",bg:"rgba(2,132,199,.15)",desc:"GPS, distanza e calorie",gps:true,manualKm:true,met:3.8},
+  bike:{label:"Bici",icon:"🚴",bg:"rgba(37,99,235,.15)",desc:"GPS, velocità e percorso",gps:true,manualKm:true,met:7.5},
+  swim:{label:"Nuoto",icon:"🏊",bg:"rgba(8,145,178,.15)",desc:"Durata, vasche e distanza",gps:false,manualKm:true,met:7.0},
+  hike:{label:"Trekking",icon:"🥾",bg:"rgba(101,163,13,.15)",desc:"GPS, percorso e durata",gps:true,manualKm:true,met:6.0},
+  hiit:{label:"HIIT",icon:"🔥",bg:"rgba(220,38,38,.15)",desc:"Timer, intervalli e calorie",gps:false,manualKm:false,met:8.0},
+  mobility:{label:"Mobilità",icon:"🧘",bg:"rgba(124,58,237,.15)",desc:"Stretching, yoga e recupero",gps:false,manualKm:false,met:2.8},
+  row:{label:"Vogatore",icon:"🚣",bg:"rgba(15,118,110,.15)",desc:"Tempo, distanza e ritmo",gps:false,manualKm:true,met:7.0},
+  other:{label:"Altro sport",icon:"⚽",bg:"rgba(71,85,105,.15)",desc:"Qualsiasi attività, anche con GPS",gps:true,manualKm:true,met:6.0}
+};
+const SPORT_KEYS=Object.keys(SPORTS);
+const sportOf=type=>SPORTS[type]||SPORTS.other;
+function fmtClock(ms){
+  const s=Math.max(0,Math.floor(num(ms)/1000)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
+  return h>0?`${h}:${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;
+}
+const fmtDurShort=sec=>{const s=Math.max(0,Math.round(num(sec)));if(s<60)return`${s} sec`;const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;};
+const fmtPaceVal=(durSec,km)=>{const d=num(durSec),k=num(km);if(!(k>0.03)||!(d>0))return"–";const p=d/k,m=Math.floor(p/60),s=Math.round(p%60);return`${m}:${String(s).padStart(2,"0")} /km`;};
+const fmtSpeedVal=(durSec,km)=>{const d=num(durSec),k=num(km);if(!(k>0.03)||!(d>0))return"–";return`${fmt(k/(d/3600),1)} km/h`;};
+
+function cleanPeers(p){
+  const out={};
+  for(const[c,v]of Object.entries(obj(p))){
+    if(!isValidBroCode(c))continue;
+    const x=obj(v);
+    out[c]={name:String(x.name||"Sport Bro"),dur:num(x.dur),dist:num(x.dist),kcal:num(x.kcal),finished:!!x.finished,updatedAt:num(x.updatedAt)};
+  }
+  return out;
+}
+function cleanRoute(r){
+  return arr(r).map(p=>{p=obj(p);return{lat:Number(p.lat)||0,lng:Number(p.lng)||0,t:num(p.t)};}).filter(p=>p.lat||p.lng).slice(-3000);
+}
+function cleanActivity(a){
+  a=obj(a);
+  const type=SPORTS[a.type]?a.type:"other";
+  return{
+    id:String(a.id||uid()),type,name:String(a.name||SPORTS[type].label),
+    start:num(a.start||a.startedAt),end:num(a.end||a.endedAt),
+    paused:!!a.paused,pausedMs:num(a.pausedMs),pausedAt:num(a.pausedAt),durationSec:num(a.durationSec),
+    distanceKm:Math.round(num(a.distanceKm)*1000)/1000,
+    calories:Math.round(num(a.calories)),caloriesManual:!!a.caloriesManual,
+    avgHr:Math.round(num(a.avgHr)),notes:String(a.notes||""),
+    route:cleanRoute(a.route),splits:arr(a.splits).map(num).filter(n=>n>0).slice(-80),
+    manual:!!a.manual,useGps:!!a.useGps,
+    source:String(a.source||"app"),hkId:String(a.hkId||""),hkSource:String(a.hkSource||""),
+    bros:arr(a.bros).map(String).filter(Boolean),prevTrain:String(a.prevTrain||""),
+    share:cleanShare(a.share),peers:cleanPeers(a.peers),live:a.live===false?false:true
+  };
+}
 function cleanSet(s){
   s=obj(s);
   return{
@@ -2843,7 +3078,7 @@ function cleanShare(s){
   const members={};
   for(const[c,m]of Object.entries(obj(s.members))){
     if(!isValidBroCode(c))continue;
-    members[c]={name:String(obj(m).name||"GymBro"),status:["invited","accepted","declined","left"].includes(obj(m).status)?m.status:"invited"};
+    members[c]={name:String(obj(m).name||"Sport Bro"),status:["invited","accepted","declined","left"].includes(obj(m).status)?m.status:"invited"};
   }
   return{room:String(s.room),host:String(s.host||""),members};
 }
@@ -2889,7 +3124,9 @@ function cleanHkBody(v){
 function cleanDay(d){
   d=obj(d);
   const sessions=arr(d.sessions).map(cleanSession);
-  const tr=["yes","rest","skip"].includes(d.train)?d.train:(d.workout||sessions.length?"yes":"");
+  const activities=arr(d.activities).map(x=>cleanActivity({...obj(x),live:false}));
+  const activity=d.activity?cleanActivity({...obj(d.activity),live:true}):null;
+  const tr=["yes","rest","skip"].includes(d.train)?d.train:(d.workout||sessions.length||activity||activities.length?"yes":"");
   // Il sonno vale solo se registrato: i vecchi dati con 7,5 h (valore di default) risultano "non registrato".
   const sleepVal=num(d.sleep);
   const sleepSet=d.sleepSet===undefined?(sleepVal>0&&sleepVal!==7.5):(!!d.sleepSet&&sleepVal>0);
@@ -2921,6 +3158,8 @@ function cleanDay(d){
     feel:[1,2,3,4].includes(+d.feel)?+d.feel:0,
     note:String(d.note||""),
     workout:cleanWorkout(d.workout),
+    activity,
+    activities,
     sessions
   };
 }
@@ -2956,9 +3195,11 @@ function cleanProfile(p){
   const overrides=arr(p.planOverrides).map(cleanPlan);
   const ce=arr(p.customEx).map(e=>({name:String(e.name||"Esercizio"),muscle:String(e.muscle||"Altro"),type:["w","b","t","c"].includes(e.type)?e.type:"w"}));
   const cf=arr(p.customFoods).map(f=>({name:String(f.name||"Alimento"),kcal:num(f.kcal),p:num(f.p),c:num(f.c),f:num(f.f),fi:num(f.fi),g:num(f.g)||100}));
-  const bros=arr(p.gymBros).map(b=>({code:String(b.code||"").toUpperCase(),name:String(b.name||"GymBro")})).filter(b=>b.code);
+  const bros=arr(p.gymBros).map(b=>({code:String(b.code||"").toUpperCase(),name:(String(b.name||"Sport Bro")==="GymBro"?"Sport Bro":String(b.name||"Sport Bro"))})).filter(b=>b.code);
   const code=String(p.broCode||"").toUpperCase();
   const rawSleepT=num(p.sleepTarget);
+  const rawTg=obj(p.trainGoals);
+  const trainGoals={sessions:Math.min(14,Math.max(1,num(rawTg.sessions)||4)),minutes:Math.min(2400,Math.max(10,num(rawTg.minutes)||150)),km:Math.min(1000,Math.max(0,num(rawTg.km)||20))};
   return{
     name:String(p.name||""),
     broCode:isValidBroCode(code)?code:makeBroCode(),
@@ -2998,6 +3239,8 @@ function cleanProfile(p){
     eveningOn:!!p.eveningOn,
     eveningTime:/^\d{2}:\d{2}$/.test(String(p.eveningTime||""))?String(p.eveningTime):"21:00",
     theme:["auto","light","dark"].includes(p.theme)?p.theme:"auto",
+    trainGoals,
+    removedHk:[...new Set(arr(p.removedHk).map(String))].slice(-300),
     routines:arr(p.routines).map(cleanRoutine),
     customPlans:cp,
     planOverrides:overrides,
@@ -3169,7 +3412,7 @@ function renderAuthGate(){
         <section class="hero-panel stack">
           <p class="xs muted">Inserisci i tuoi dati fisici e il tuo obiettivo: verranno salvati automaticamente nelle impostazioni per calcolare calorie, macro e idratazione.</p>
 
-          <label class="field">Il tuo Nome (usato anche per GymBro)
+          <label class="field">Il tuo Nome (usato anche per Sport Bro)
             <input id="agName" placeholder="Es. Luca" value="${esc(p.name||"")}">
           </label>
           <div class="grid2">
@@ -3223,7 +3466,7 @@ function renderAuthGate(){
         errBox.hidden=true;
 
         if(!name){
-          errBox.textContent="Inserisci il tuo nome (verrà usato anche per GymBro).";
+          errBox.textContent="Inserisci il tuo nome (verrà usato anche per Sport Bro).";
           errBox.hidden=false;return;
         }
         if(!age||!height||!weight){
@@ -3713,6 +3956,28 @@ function applyHealthKit(h){
     const hrs=num(h.sleep.asleepHours)>0?num(h.sleep.asleepHours):num(h.sleep.inBedHours);
     applySleep(today(),hrs);
   }
+  // Allenamenti da Apple Watch e dagli altri dispositivi che scrivono in Apple Health.
+  const removedHk=new Set(arr(S.profile.removedHk));
+  for(const row of arr(h.workouts)){
+    const r=obj(row),hid=String(r.id||""),date=String(r.date||"");
+    if(!hid||!/^\d{4}-\d{2}-\d{2}$/.test(date)||removedHk.has(hid))continue;
+    const dd=day(date);
+    if(arr(dd.activities).some(x=>x.hkId===hid))continue;
+    const type=SPORTS[r.type]?r.type:"other",def=sportOf(type);
+    const startMs=num(r.start)*1000||parse(date).getTime();
+    const dur=num(r.durationSec)>0?num(r.durationSec):Math.max(0,num(r.durationMin)*60);
+    const endMs=num(r.end)*1000||startMs+dur*1000;
+    const act=cleanActivity({
+      id:"hk-"+hid,type,name:String(r.name||def.label),
+      start:startMs,end:endMs,durationSec:dur,
+      distanceKm:num(r.distanceKm),calories:num(r.calories),caloriesManual:num(r.calories)>0,
+      avgHr:num(r.avgHr),route:[],splits:[],manual:false,useGps:false,
+      source:"health",hkId:hid,hkSource:String(r.source||"Apple Health"),bros:[],live:false,notes:""
+    });
+    dd.activities.push(act);
+    if(!dd.train)dd.train="yes";
+    changed=true;
+  }
   return changed;
 }
 function healthKitIncoming(h){
@@ -4029,6 +4294,17 @@ function migrateWorkouts(){
     if(w&&keep&&k!==keep.id)archiveWorkout(k,!w.ex.some(e=>doneSets(e).length));
   }
 }
+function migrateActivities(){
+  for(const k of Object.keys(S.days)){
+    const d=S.days[k],act=d&&d.activity;
+    if(!act)continue;
+    if(!act.start)act.start=Date.now();
+    if(Date.now()-act.start>12*3600e3||k<addDays(today(),-1)){
+      act.durationSec=Math.max(1,Math.round(activityElapsedMs(act)/1000));
+      archiveActivity(k,{end:Date.now(),durationSec:act.durationSec});
+    }
+  }
+}
 function readDays(days){
   const res={};
   for(const k of Object.keys(obj(days))){if(/^\d{4}-\d{2}-\d{2}$/.test(k))res[k]=cleanDay(days[k]);}
@@ -4049,8 +4325,11 @@ function loadState(){
       if(!d.workout&&!d.sessions.some(x=>x.id===saved.workout.id)){d.workout=cleanWorkout(saved.workout);d.train="yes";}
     }
     migrateWorkouts();
+    migrateActivities();
     const a=activeEntry();
     if(a&&a.id!==today()&&Date.now()-a.w.startedAt<12*3600e3){S.sel=a.id;S.tab="allena";}
+    const aa=!a&&activeActivity();
+    if(aa&&aa.id!==today()){S.sel=aa.id;S.tab="allena";}
   }catch(e){
     try{if(rawText)localStorage.setItem(STORE_KEY+"_corrotto",rawText);}catch(_){}
     S.profile=cleanProfile({});
@@ -4065,12 +4344,12 @@ function handleInviteLink(){
     const url=new URL(window.location.href);
     if(!url.searchParams.has("bro"))return;
     const invCode=(url.searchParams.get("bro")||"").trim().toUpperCase();
-    const invName=(url.searchParams.get("name")||"GymBro").trim();
+    const invName=(url.searchParams.get("name")||"Sport Bro").trim();
     if(isValidBroCode(invCode)&&invCode!==S.profile.broCode){
       const added=addBroLocally(invCode,invName);
       flush();
       sendFriendHandshake(invCode);
-      setTimeout(()=>toast(added?`GymBro collegato: ${invName} (${invCode})`:`${broName(invCode)} è già tra i tuoi GymBro`),300);
+      setTimeout(()=>toast(added?`Sport Bro collegato: ${invName} (${invCode})`:`${broName(invCode)} è già tra i tuoi Sport Bro`),300);
     }
     url.searchParams.delete("bro");
     url.searchParams.delete("name");
@@ -4382,7 +4661,7 @@ function openRenameGymBro(code){
   if(!bro)return;
   openSheet(`
     <div class="stack">
-      <div class="row between"><h3>Modifica nome GymBro</h3><button type="button" class="small ghost" id="rnClose">Chiudi</button></div>
+      <div class="row between"><h3>Modifica nome Sport Bro</h3><button type="button" class="small ghost" id="rnClose">Chiudi</button></div>
       <div class="subcard row between">
         <span class="xs muted">Codice ID fisso</span>
         <b>${esc(bro.code)}</b>
@@ -4415,7 +4694,7 @@ function openRenameGymBro(code){
 function openAddGymBro(onAdded){
   openSheet(`
     <div class="stack">
-      <div class="row between"><h3>Aggiungi GymBro</h3><button type="button" class="small ghost" id="gbClose">Chiudi</button></div>
+      <div class="row between"><h3>Aggiungi Sport Bro</h3><button type="button" class="small ghost" id="gbClose">Chiudi</button></div>
       <p class="sm muted">Manda il <b>Link di invito diretto</b> al tuo amico oppure inserisci il suo <b>Codice ID</b> (es. <code>BRO-XXXX-YY</code>).</p>
       <div class="subcard stack" style="gap:8px">
         <div class="row between">
@@ -4424,7 +4703,7 @@ function openAddGymBro(onAdded){
         </div>
         <button type="button" class="small pri block" id="gbShareLink">Invia link di invito diretto (WhatsApp / Copia)</button>
       </div>
-      <label class="field">Codice ID GymBro
+      <label class="field">Codice ID Sport Bro
         <input id="gbCode" placeholder="BRO-XXXX-YY" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off">
       </label>
       <label class="field">Nome del tuo amico
@@ -4437,7 +4716,7 @@ function openAddGymBro(onAdded){
     bd.querySelector("#gbClose").onclick=()=>{closeSheet();if(onAdded)onAdded();};
     bd.querySelector("#gbShareLink").onclick=()=>{
       const online=/^https?:$/.test(window.location.protocol);
-      const shareUrl=online?`${window.location.origin+window.location.pathname}?bro=${encodeURIComponent(S.profile.broCode)}&name=${encodeURIComponent(S.profile.name||"GymBro")}`:"";
+      const shareUrl=online?`${window.location.origin+window.location.pathname}?bro=${encodeURIComponent(S.profile.broCode)}&name=${encodeURIComponent(S.profile.name||"Sport Bro")}`:"";
       const text=`Aggiungimi su Diario Salute! Codice: ${S.profile.broCode}`;
       if(navigator.share){
         navigator.share({title:"Alleniamoci insieme su Diario Salute",text,...(online?{url:shareUrl}:{})}).catch(()=>{});
@@ -4466,7 +4745,7 @@ function openAddGymBro(onAdded){
       sendFriendHandshake(found.code);
       closeSheet();
       render();
-      toast(added?`GymBro aggiunto: ${alias||found.name}`:`${broName(found.code)} è già tra i tuoi GymBro`);
+      toast(added?`Sport Bro aggiunto: ${alias||found.name}`:`${broName(found.code)} è già tra i tuoi Sport Bro`);
       if(onAdded)onAdded(found.code);
     };
   });
@@ -4475,14 +4754,14 @@ function openAddGymBro(onAdded){
 function promptStartWorkout(plan,preselected){
   const selected=new Set(preselected||[]);
   function draw(bd){
-    const bros=arr(S.profile.gymBros),a=activeEntry();
+    const bros=arr(S.profile.gymBros).filter(b=>isValidBroCode(b.code)),a=activeEntry();
     bd.innerHTML=`<div class="sheet-handle"></div>
       <div class="stack">
         <div class="row between"><h3>${esc(plan?plan.name:"Allenamento libero")}</h3><button type="button" class="small ghost" id="pwClose">Annulla</button></div>
         ${a?`<div class="note">Hai un allenamento aperto (${esc(short(a.id))}): avviandone uno nuovo viene chiuso e le serie fatte salvate nello storico.</div>`:""}
         <div class="subcard stack">
           <b>Ti stai allenando con qualcuno?</b>
-          <p class="xs muted">Seleziona uno o più GymBro: ricevono un invito e, se accettano, esercizi e serie si sincronizzano. Altrimenti prosegui da solo.</p>
+          <p class="xs muted">Seleziona uno o più Sport Bro: ricevono un invito e, se accettano, esercizi e serie si sincronizzano in diretta. Altrimenti prosegui da solo.</p>
           ${bros.length?`
             <div class="row">
               ${bros.map(b=>`<button type="button" class="bro-chip" data-selbro="${esc(b.code)}" aria-pressed="${selected.has(b.code)}">
@@ -4490,11 +4769,11 @@ function promptStartWorkout(plan,preselected){
               </button>`).join("")}
             </div>
           `:`
-            <p class="xs muted">Non hai ancora aggiunto nessun GymBro. Puoi aggiungerli con il loro Codice ID.</p>
+            <p class="xs muted">Non hai ancora aggiunto nessuno Sport Bro. Puoi aggiungerlo con il suo Codice ID.</p>
           `}
-          <button type="button" class="small soft" id="pwAddBro">+ Aggiungi nuovo GymBro</button>
+          <button type="button" class="small soft" id="pwAddBro">+ Aggiungi Sport Bro</button>
         </div>
-        <button type="button" class="pri block" id="pwGo">${selected.size?`Avvia e invita ${selected.size} GymBro`:"Avvia allenamento da solo"}</button>
+        <button type="button" class="pri block" id="pwGo">${selected.size?`Avvia e invita ${selected.size} Sport Bro`:"Avvia allenamento da solo"}</button>
       </div>`;
     bd.querySelector("#pwClose").onclick=closeSheet;
     bd.querySelectorAll("[data-selbro]").forEach(b=>b.onclick=()=>{
@@ -4508,6 +4787,7 @@ function promptStartWorkout(plan,preselected){
     });
     bd.querySelector("#pwGo").onclick=()=>{
       const dayId=cur();
+      if(activeActivity())closeActiveActivity("finished");
       closeActiveWorkout("finished");
       const d=day(dayId),now=Date.now();
       const exList=plan?plan.ex.map((e,i)=>cleanWEx({
@@ -4940,8 +5220,8 @@ function openInvitePartner(){
   const free=arr(S.profile.gymBros).filter(b=>!["accepted","invited"].includes(members[b.code]?.status));
   openSheet(`<div class="stack">
     <div class="row between"><h3>Invita in questo allenamento</h3><button type="button" class="small ghost" id="ivClose">Chiudi</button></div>
-    ${free.length?`<div class="row">${free.map(b=>`<button type="button" class="bro-chip" data-inv="${esc(b.code)}">+ <b>${esc(b.name)}</b></button>`).join("")}</div>`:`<p class="xs muted">Nessun altro GymBro da invitare.</p>`}
-    <button type="button" class="small soft" id="ivAdd">+ Aggiungi nuovo GymBro</button>
+    ${free.length?`<div class="row">${free.map(b=>`<button type="button" class="bro-chip" data-inv="${esc(b.code)}">+ <b>${esc(b.name)}</b></button>`).join("")}</div>`:`<p class="xs muted">Nessun altro Sport Bro da invitare.</p>`}
+    <button type="button" class="small soft" id="ivAdd">+ Aggiungi Sport Bro</button>
   </div>`,bd=>{
     bd.querySelector("#ivClose").onclick=closeSheet;
     bd.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>{invitePartners([b.dataset.inv]);closeSheet();toast("Invito inviato a "+broName(b.dataset.inv));});
@@ -5048,7 +5328,7 @@ function openFinish(){
 }
 
 function reopenSession(dayId,sessionId){
-  if(activeEntry()){toast("Prima termina l'allenamento aperto");return;}
+  if(activeEntry()||activeActivity()){toast("Prima termina l'attività in corso");return;}
   const d=S.days[dayId],x=d&&d.sessions.find(s=>s.id===sessionId);
   if(!x)return;
   d.workout=cleanWorkout({id:x.id,orig:x,planId:x.planId,name:x.name,note:x.note,startedAt:x.start||Date.now(),prevTrain:d.train,
@@ -5198,7 +5478,7 @@ function viewOggi(){
       <button type="button" data-tr="skip" aria-pressed="${d.train==="skip"}">Oggi salto</button>
     </div>
     ${d.train==="skip"?`<input id="skipReason" placeholder="Motivo del salto (opzionale)…" value="${esc(d.skipReason)}">`:""}
-    ${d.train==="yes"?`<button type="button" class="soft block" id="goTrainTab">${activeEntry()?"Continua allenamento attivo →":"Apri schede e allenati →"}</button>`:""}
+    ${d.train==="yes"?`${todayTrainingSummary()}<button type="button" class="soft block" id="goTrainTab">${activeEntry()||activeActivity()?"Continua allenamento attivo →":d.activities.length?"Apri Allenamento →":"Apri schede e allenati →"}</button>`:""}
   </section>`;
 }
 
@@ -5347,10 +5627,14 @@ function viewPasti(){
 
 function inviteCards(){
   const list=NET.invites.filter(i=>Date.now()-i.ts<INVITE_TTL);
-  return list.map(i=>`<section class="panel invite-card row between" data-key="inv-${esc(i.room)}">
-    <div class="grow"><b>${esc(broName(i.from.code,i.from.name))} ti invita ad allenarti</b><br><span class="xs muted">${esc(i.snap.n||"Allenamento")}</span></div>
+  return list.map(i=>{
+    const isAct=i.kind==="activity",def=isAct?sportOf(i.snap.sport):null;
+    const label=isAct?`${def.icon} ${def.label}${i.snap.name&&i.snap.name!==def.label?" · "+i.snap.name:""}`:(i.snap.n||"Allenamento");
+    return`<section class="panel invite-card row between" data-key="inv-${esc(i.room)}">
+    <div class="grow"><b>${esc(broName(i.from.code,i.from.name))} ti invita ad allenarti</b><br><span class="xs muted">${esc(label)}</span></div>
     <button type="button" class="pri small" data-openinvite="${esc(i.room)}">Vedi invito</button>
-  </section>`).join("");
+  </section>`;
+  }).join("");
 }
 
 function partnerPanel(w){
@@ -5408,7 +5692,7 @@ function exerciseCard(w,dayId,ex){
           <input type="number" step="any" min="0" inputmode="decimal" data-sw ${attrs} value="${s.w||""}" placeholder="${prev&&prev.w?kg(prev.w):"0"}" aria-label="${label}: ${isCardio?"km":"kg"}">
           <input type="number" step="any" min="0" inputmode="numeric" data-sr ${attrs} value="${repsOf(type,s)||""}" placeholder="${prev?repsOf(type,prev)||0:"0"}" aria-label="${label}: ${isTime?"secondi":isCardio?"minuti":"ripetizioni"}">
           <button type="button" data-sd ${attrs} aria-pressed="${!!s.done}" aria-label="${label}: fatta">✓</button>
-          ${live?`<button type="button" class="sync-btn ${s.unlinked?"unlinked":""}" data-slink ${attrs} title="${s.unlinked?"Serie personale":"Serie sincronizzata con GymBro"}">${s.unlinked?"🔓":"🔗"}</button>`:""}
+          ${live?`<button type="button" class="sync-btn ${s.unlinked?"unlinked":""}" data-slink ${attrs} title="${s.unlinked?"Serie personale":"Serie sincronizzata con Sport Bro"}">${s.unlinked?"🔓":"🔗"}</button>`:""}
           ${badge[si]?`<span class="pr-badge">🏆 ${esc(badge[si])}</span>`:""}
         </div>`;
       }).join("")}
@@ -5553,6 +5837,757 @@ function openWorkoutPlanEditor(existing=null){
   openSheet("",draw);
 }
 
+/* ================= Attività e sport: GPS, timer, statistiche, obiettivi ================= */
+const NATIVE_WORKOUT_BRIDGE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.workout);
+let ACT_WATCH=null,ACT_TICK=null,ACT_PUBLISH_AT=0,ACT_LAST_SAVE=0;
+let ACT_GPS={last:null,acc:0,msg:"",ok:false};
+let ITIMER={active:false,running:false,phase:"work",round:1,rounds:8,work:20,rest:10,remaining:0,endsAt:0,timer:null};
+
+function haversineM(a,b){
+  const R=6371000,rad=x=>x*Math.PI/180;
+  const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);
+  const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function activityElapsedMs(act,now){
+  const t=now||Date.now(),end=act&&act.paused&&act.pausedAt?act.pausedAt:t;
+  return Math.max(0,end-num(act&&act.start)-num(act&&act.pausedMs));
+}
+function estimateActivityCalories(act,sec){
+  const s=sec!==undefined?num(sec):(act.live?activityElapsedMs(act)/1000:num(act.durationSec));
+  if(!(s>0))return 0;
+  let weight=num(S.profile.weight);
+  if(!(weight>0)){
+    const keys=Object.keys(S.days).filter(k=>num(S.days[k].weight)>0).sort();
+    if(keys.length)weight=num(S.days[keys[keys.length-1]].weight);
+  }
+  if(!(weight>0))weight=70;
+  const met=num(sportOf(act.type).met)||5;
+  return Math.round(met*3.5*weight/200*(s/60));
+}
+const shouldUseGps=act=>!!(act&&act.useGps&&!act.manual);
+function updateGpsDom(){
+  document.querySelectorAll("[data-act-gps]").forEach(el=>{
+    el.textContent=ACT_GPS.msg||"Attivo GPS…";
+    el.style.color=ACT_GPS.ok?"var(--accent)":"var(--muted)";
+  });
+}
+function stopActivityTracking(){
+  if(ACT_WATCH!==null){try{navigator.geolocation.clearWatch(ACT_WATCH);}catch(e){}ACT_WATCH=null;}
+  if(ACT_TICK){clearInterval(ACT_TICK);ACT_TICK=null;}
+  ACT_GPS={last:null,acc:0,msg:"",ok:false};
+}
+function routeSvgInner(route){
+  const pts=arr(route);
+  if(pts.length<2)return`<div class="route-empty">Il percorso GPS apparirà qui</div>`;
+  const lats=pts.map(p=>p.lat),lngs=pts.map(p=>p.lng);
+  const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLng=Math.min(...lngs),maxLng=Math.max(...lngs);
+  const W=340,H=148,P=16,spanLat=Math.max(0.0001,maxLat-minLat),spanLng=Math.max(0.0001,maxLng-minLng);
+  const xy=pts.map(p=>[P+(p.lng-minLng)/spanLng*(W-2*P),H-P-(p.lat-minLat)/spanLat*(H-2*P)]);
+  const poly=xy.map(c=>c[0].toFixed(1)+","+c[1].toFixed(1)).join(" ");
+  const s=xy[0],e=xy[xy.length-1];
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percorso GPS"><polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="5" fill="var(--accent)"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="5" fill="var(--c)" stroke="var(--surface)" stroke-width="2"/></svg>`;
+}
+function onActivityTick(){
+  const aa=activeActivity();
+  if(!aa){stopActivityTracking();return;}
+  const act=aa.act,el=activityElapsedMs(act),dur=Math.round(el/1000),dist=num(act.distanceKm);
+  document.querySelectorAll("[data-act-clock]").forEach(n=>n.textContent=fmtClock(el));
+  document.querySelectorAll("[data-act-kcal]").forEach(n=>n.textContent=fmt(estimateActivityCalories(act,dur)));
+  document.querySelectorAll("[data-act-pace]").forEach(n=>n.textContent=(act.type==="bike"||act.type==="row")?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist));
+  if(act.share&&Date.now()-ACT_PUBLISH_AT>4500){ACT_PUBLISH_AT=Date.now();publishSoon();}
+  if(act.share&&Date.now()-ACT_LAST_SAVE>15000){ACT_LAST_SAVE=Date.now();flush();}
+}
+function startActivityGps(act){
+  if(!navigator.geolocation){ACT_GPS.msg="GPS non disponibile: uso il timer";ACT_GPS.ok=false;updateGpsDom();return;}
+  ACT_GPS.msg="Attivo GPS…";ACT_GPS.ok=false;updateGpsDom();
+  try{
+    ACT_WATCH=navigator.geolocation.watchPosition(pos=>{
+      const aa=activeActivity();
+      if(!aa||aa.act.id!==act.id){stopActivityTracking();return;}
+      const a=aa.act,c=pos.coords,now=Date.now();
+      ACT_GPS.acc=Math.round(c.accuracy||0);
+      if(c.accuracy&&c.accuracy>100&&!ACT_GPS.last){ACT_GPS.msg=`GPS in ricerca (precisione ±${ACT_GPS.acc} m)`;updateGpsDom();return;}
+      if(a.paused){ACT_GPS.msg=`In pausa · GPS ±${ACT_GPS.acc} m`;updateGpsDom();return;}
+      const pt={lat:c.latitude,lng:c.longitude,t:now};
+      if(!ACT_GPS.last){ACT_GPS.last=pt;a.route.push(pt);ACT_GPS.msg=`GPS attivo · ±${ACT_GPS.acc} m`;ACT_GPS.ok=true;touch();updateGpsDom();return;}
+      const dt=Math.max(0.5,(now-ACT_GPS.last.t)/1000),d=haversineM(ACT_GPS.last,pt);
+      if(dt<1.2&&d<2)return;
+      const speed=d/dt;
+      if(d>Math.max(150,speed*6)||speed>35){ACT_GPS.msg="Segnale GPS instabile, aspetto…";updateGpsDom();return;}
+      if(d<1.2){ACT_GPS.msg=`GPS attivo · ±${ACT_GPS.acc} m`;ACT_GPS.ok=true;updateGpsDom();return;}
+      a.distanceKm=Math.round((num(a.distanceKm)+d/1000)*1000)/1000;
+      a.route.push(pt);
+      if(a.route.length>3000)a.route=a.route.slice(-3000);
+      const movingSec=Math.round(activityElapsedMs(a,now)/1000),kmDone=Math.floor(a.distanceKm);
+      while(a.splits.length<kmDone)a.splits.push(movingSec);
+      ACT_GPS.last=pt;ACT_GPS.msg=`GPS attivo · ±${ACT_GPS.acc} m`;ACT_GPS.ok=true;
+      const dEl=document.querySelector("[data-act-dist]");if(dEl)dEl.textContent=fmt(a.distanceKm,2)+" km";
+      const pEl=document.querySelector("[data-act-pace]");if(pEl)pEl.textContent=(a.type==="bike"||a.type==="row")?fmtSpeedVal(movingSec,a.distanceKm):fmtPaceVal(movingSec,a.distanceKm);
+      const rEl=document.querySelector("[data-act-route]");if(rEl)rEl.innerHTML=routeSvgInner(a.route);
+      const sEl=document.querySelector("[data-act-splits]");if(sEl)sEl.textContent=String(a.splits.length);
+      touch();flush();updateGpsDom();
+    },err=>{
+      ACT_GPS.ok=false;
+      ACT_GPS.msg=err&&err.code===1?"Permesso posizione negato: uso il timer. Puoi attivarlo nelle impostazioni.":err&&err.code===3?"GPS lento: riprovo…":"GPS non disponibile: uso il timer.";
+      updateGpsDom();
+    },{enableHighAccuracy:true,maximumAge:2000,timeout:12000});
+  }catch(e){ACT_GPS.msg="GPS non disponibile: uso il timer.";ACT_GPS.ok=false;updateGpsDom();}
+}
+function ensureActivityTracking(){
+  const aa=activeActivity();
+  if(!aa)return;
+  if(!ACT_TICK)ACT_TICK=setInterval(onActivityTick,500);
+  if(shouldUseGps(aa.act)){
+    if(ACT_WATCH===null)startActivityGps(aa.act);
+  }else if(ACT_WATCH===null){
+    ACT_GPS.msg="Timer attività attivo";ACT_GPS.ok=true;updateGpsDom();
+  }
+  onActivityTick();
+}
+function toggleActivityPause(){
+  const aa=activeActivity();
+  if(!aa)return;
+  const act=aa.act,now=Date.now();
+  if(act.paused){
+    act.pausedMs=num(act.pausedMs)+Math.max(0,now-num(act.pausedAt));act.pausedAt=0;act.paused=false;
+  }else{
+    act.paused=true;act.pausedAt=now;
+  }
+  touch();publishSoon();flush();render();
+}
+function archiveActivity(dayId,opts){
+  opts=opts||{};
+  const d=S.days[dayId],act=d&&d.activity;
+  if(!act)return null;
+  const now=opts.end||Date.now();
+  act.end=now;
+  act.durationSec=opts.durationSec!==undefined?num(opts.durationSec):Math.max(1,Math.round(activityElapsedMs(act,now)/1000));
+  act.live=false;
+  if(!act.caloriesManual)act.calories=estimateActivityCalories(act,act.durationSec);
+  if(act.share&&!arr(act.bros).length){
+    const names=Object.entries(act.share.members).filter(([c,m])=>c!==S.profile.broCode&&(m.status==="accepted"||m.status==="left")).map(([c,m])=>broName(c,m.name));
+    if(names.length)act.bros=names;
+  }
+  const done=cleanActivity({...act,live:false});
+  d.activities=arr(d.activities).filter(x=>x.id!==done.id);
+  d.activities.push(done);
+  d.activity=null;
+  d.train="yes";
+  return done;
+}
+function closeActiveActivity(reason,opts){
+  opts=opts||{};
+  const aa=activeActivity();
+  if(!aa)return null;
+  const act=aa.act,d=S.days[aa.id];
+  if(!d)return null;
+  if(act.share)leaveActivityShare(act,reason);
+  stopActivityTracking();
+  let saved=null;
+  const meaningful=activityElapsedMs(act)>=2000||num(act.distanceKm)>0.01||act.manual;
+  if(opts.discard||!meaningful){
+    d.activity=null;
+    if(!arr(d.sessions).length&&!arr(d.activities).length&&!d.workout)d.train=act.prevTrain||"";
+  }else{
+    saved=archiveActivity(aa.id,{end:Date.now()});
+  }
+  touch();
+  return saved;
+}
+function saveWorkoutToHealth(act){
+  try{
+    const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.workout;
+    if(!h)return false;
+    h.postMessage({action:"saveWorkout",type:act.type,name:act.name,start:Math.round(num(act.start)/1000),end:Math.round(num(act.end||Date.now())/1000),distanceKm:num(act.distanceKm),calories:Math.round(num(act.calories)||0)});
+    return true;
+  }catch(e){return false;}
+}
+window.addEventListener("diarioworkoutsaved",e=>{
+  const d=(e&&e.detail)||{};
+  if(d.ok){toast("Allenamento salvato in Apple Health");refreshHealthKit();}
+  else toast("Apple Health non aggiornato"+(d.message?": "+String(d.message).slice(0,80):""));
+});
+function openActivityFinish(){
+  const aa=activeActivity();
+  if(!aa)return;
+  const act=aa.act,def=sportOf(act.type),dur=Math.max(1,Math.round(activityElapsedMs(act)/1000));
+  const dist=num(act.distanceKm),askDist=def.manualKm&&(!shouldUseGps(act)||dist<0.02);
+  openSheet(`<div class="stack">
+    <div class="row between"><h3>Terminare ${esc(act.name)}?</h3><button type="button" class="small ghost" id="afClose">Continua</button></div>
+    <div class="grid3">
+      <div class="act-metric"><b>${fmtClock(dur*1000)}</b><span>Tempo</span></div>
+      <div class="act-metric"><b>${fmt(dist,2)} km</b><span>Distanza</span></div>
+      <div class="act-metric"><b>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal stimate</span></div>
+    </div>
+    ${askDist?`<label class="field">Distanza percorsa (km)<input id="afDist" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Es. 1,5" value="${dist>0.001?dist:""}"></label>`:""}
+    <label class="field">Note (facoltative)<textarea id="afNotes" placeholder="Come è andata? Sensazioni, percorso…">${esc(act.notes||"")}</textarea></label>
+    ${NATIVE_WORKOUT_BRIDGE?`<label class="supp-row checked"><input type="checkbox" id="afHealth" checked><span class="grow"><b>Salva anche in Apple Health</b><br><span class="xs muted">Comparirà in Salute e nell'app Fitness come allenamento.</span></span></label>`:""}
+    <button type="button" class="pri block" id="afSave">Salva e termina</button>
+    <button type="button" class="block danger" id="afDiscard">Elimina senza salvare</button>
+  </div>`,bd=>{
+    bd.querySelector("#afClose").onclick=closeSheet;
+    bd.querySelector("#afSave").onclick=()=>{
+      const now=activeActivity();
+      if(!now||now.act.id!==act.id){closeSheet();return;}
+      const distInp=bd.querySelector("#afDist");
+      if(distInp)now.act.distanceKm=Math.max(0,num(distInp.value));
+      now.act.notes=(bd.querySelector("#afNotes")?.value||"").trim();
+      const toHealth=!!bd.querySelector("#afHealth")?.checked;
+      if(now.act.share)leaveActivityShare(now.act,"finished");
+      stopActivityTracking();
+      const saved=archiveActivity(now.id,{end:Date.now()});
+      if(!saved){closeSheet();render();return;}
+      touch();flush();
+      let hkSent=false;
+      if(toHealth)hkSent=saveWorkoutToHealth(saved);
+      closeSheet();
+      toast(hkSent?`${sportOf(saved.type).label} salvata · invio ad Apple Health…`:`${sportOf(saved.type).label} salvata nello storico`);
+      setTab("allena");
+    };
+    bd.querySelector("#afDiscard").onclick=()=>{
+      confirmSheet("Eliminare l'attività?","I dati di questa sessione andranno persi.","Sì, elimina",()=>{
+        closeActiveActivity("discarded",{discard:true});
+        toast("Attività eliminata");
+        setTab("allena");
+      });
+    };
+  });
+}
+function deleteActivity(dayId,actId){
+  const d=S.days[dayId],x=d&&arr(d.activities).find(y=>y.id===actId);
+  if(!x)return;
+  confirmSheet("Eliminare questa attività?","Verrà tolta dallo storico e dalle statistiche.","Elimina",()=>{
+    if(x.hkId)editProfile(p=>{
+      if(!Array.isArray(p.removedHk))p.removedHk=[];
+      if(!p.removedHk.includes(x.hkId))p.removedHk.push(x.hkId);
+    });
+    editDay(dayId,dd=>{
+      dd.activities=arr(dd.activities).filter(y=>y.id!==actId);
+      if(!arr(dd.sessions).length&&!arr(dd.activities).length&&!dd.workout)dd.train="";
+    });
+  });
+}
+function openActivityEditor(dayId,actId){
+  const d=S.days[dayId],x=d&&arr(d.activities).find(y=>y.id===actId);
+  if(!x)return;
+  const def=sportOf(x.type),showDist=!!(def.gps||def.manualKm);
+  openSheet(`<div class="stack">
+    <div class="row between"><h3>Modifica ${def.icon} ${esc(x.name)}</h3><button type="button" class="small ghost" id="aeClose">Chiudi</button></div>
+    ${x.source==="health"?`<div class="tip xs">Importato da Salute (${esc(x.hkSource||"Apple Health")}). Le modifiche restano sul telefono.</div>`:""}
+    <label class="field">Nome<input id="aeName" maxlength="50" value="${esc(x.name)}"></label>
+    <div class="grid2">
+      <label class="field">Durata (minuti)<input id="aeDur" type="number" min="0" step="0.1" inputmode="decimal" value="${Math.round(num(x.durationSec)/60*10)/10}"></label>
+      ${showDist?`<label class="field">Distanza (km)<input id="aeDist" type="number" min="0" step="0.01" inputmode="decimal" value="${x.distanceKm||""}"></label>`:""}
+    </div>
+    <div class="grid2">
+      <label class="field">Calorie (vuoto = stima)<input id="aeKcal" type="number" min="0" inputmode="numeric" value="${x.caloriesManual?x.calories:""}" placeholder="${estimateActivityCalories(x,x.durationSec)}"></label>
+      <label class="field">Frequenza media (bpm)<input id="aeHr" type="number" min="0" inputmode="numeric" value="${x.avgHr||""}"></label>
+    </div>
+    <label class="field">Note<textarea id="aeNotes" maxlength="400" placeholder="Sensazioni, percorso, attrezzatura…">${esc(x.notes||"")}</textarea></label>
+    <button type="button" class="pri block" id="aeSave">Salva modifiche</button>
+  </div>`,bd=>{
+    bd.querySelector("#aeClose").onclick=closeSheet;
+    bd.querySelector("#aeSave").onclick=()=>{
+      const name=bd.querySelector("#aeName").value.trim()||def.label;
+      const mins=Math.max(0,num(bd.querySelector("#aeDur").value));
+      const distInp=bd.querySelector("#aeDist"),dist=distInp?Math.max(0,num(distInp.value)):num(x.distanceKm);
+      const kcal=Math.max(0,num(bd.querySelector("#aeKcal").value));
+      const hr=Math.max(0,num(bd.querySelector("#aeHr").value));
+      const notes=bd.querySelector("#aeNotes").value.trim();
+      editDay(dayId,dd=>{
+        const it=arr(dd.activities).find(y=>y.id===actId);
+        if(!it)return;
+        it.name=name;it.durationSec=Math.round(mins*60);it.distanceKm=Math.round(dist*1000)/1000;
+        it.avgHr=Math.round(hr);it.notes=notes;
+        if(kcal>0){it.calories=Math.round(kcal);it.caloriesManual=true;}
+        else{it.caloriesManual=false;it.calories=estimateActivityCalories(it,it.durationSec);}
+      });
+      closeSheet();toast("Attività aggiornata");
+    };
+  });
+}
+function openActivityInvite(){
+  const aa=activeActivity();
+  if(!aa)return;
+  const share=aa.act.share,members=share?share.members:{};
+  const free=arr(S.profile.gymBros).filter(b=>isValidBroCode(b.code)&&!["accepted","invited"].includes(members[b.code]?.status));
+  openSheet(`<div class="stack">
+    <div class="row between"><h3>Allena con Sport Bro</h3><button type="button" class="small ghost" id="aiClose">Chiudi</button></div>
+    <p class="xs muted">Ricevono un invito per ${esc(sportOf(aa.act.type).label.toLowerCase())}. Se accettano, vedete in diretta tempo e distanza.</p>
+    ${free.length?`<div class="row">${free.map(b=>`<button type="button" class="bro-chip" data-aiinv="${esc(b.code)}">+ <b>${esc(b.name)}</b></button>`).join("")}</div>`:`<p class="xs muted">Nessun altro Sport Bro da invitare.</p>`}
+    <button type="button" class="small soft" id="aiAdd">+ Aggiungi Sport Bro</button>
+  </div>`,bd=>{
+    bd.querySelector("#aiClose").onclick=closeSheet;
+    bd.querySelectorAll("[data-aiinv]").forEach(b=>b.onclick=()=>{inviteActivityPartners([b.dataset.aiinv]);closeSheet();toast("Invito inviato a "+broName(b.dataset.aiinv));});
+    bd.querySelector("#aiAdd").onclick=()=>openAddSportBro(code=>{if(code)inviteActivityPartners([code]);openActivityInvite();});
+  });
+}
+function activityPeerPanel(act){
+  const members=Object.entries(act.share.members).filter(([c])=>c!==S.profile.broCode);
+  const rows=members.map(([code,m])=>{
+    const p=act.peers&&act.peers[code];
+    const label={invited:"Invito inviato, in attesa",accepted:"In diretta",declined:"Ha rifiutato",left:"Ha terminato"}[m.status]||"";
+    const stat=p&&m.status==="accepted"?` · ${fmtClock(num(p.dur)*1000)}${num(p.dist)>0.01?` · ${fmt(p.dist,2)} km`:num(p.kcal)>0?` · ${fmt(p.kcal)} kcal`:""}`:"";
+    return`<div class="row between" data-key="am-${esc(code)}"><div class="grow"><span class="live-pill ${m.status==="accepted"?"":"off"}">${m.status==="accepted"?"<i class='live-dot'></i>":""}${esc(broName(code,m.name))}</span> <span class="xs muted">${label}${stat}</span></div>${m.status!=="accepted"?`<button type="button" class="small soft" data-reinvite-act="${esc(code)}">${m.status==="invited"?"Reinvia":"Invita"}</button>`:""}</div>`;
+  }).join("");
+  const err=netError&&Object.keys(NET.outbox).length?`<div class="note">Connessione assente: i dati ripartono appena torna la rete.</div>`:"";
+  return`<div class="subcard stack" style="gap:8px" data-key="actpartners">${rows}${err}<div class="row between"><span class="netstat xs ${relayAlive()?"":"bad"}">${esc(netStatText())}</span><button type="button" class="small ghost" id="btnRecheckAct">Sincronizza ora</button></div><span class="xs muted">Tempo e distanza in diretta con i tuoi Sport Bro</span></div>`;
+}
+function splitsHtml(splits){
+  let prev=0;
+  return arr(splits).map((sec,i)=>{const delta=Math.max(0,num(sec)-prev);prev=num(sec);return`<span class="tag">Km ${i+1}: ${fmtClock(delta*1000)}</span>`;}).join("");
+}
+
+/* ---------- Statistiche, hub sport e schede attività ---------- */
+function trainingStats(){
+  const weekStart=monday(today()),dates=Array.from({length:7},(_,i)=>addDays(weekStart,i));
+  let sessions=0,minutes=0,km=0,kg=0,activeDays=0;
+  const actA=activeEntry();
+  for(const date of dates){
+    const d=S.days[date];
+    if(!d)continue;
+    let has=false;
+    for(const x of arr(d.sessions)){
+      sessions++;has=true;
+      minutes+=x.start&&x.end?Math.min(240,Math.max(0,(x.end-x.start)/60000)):30;
+      for(const e of arr(x.ex))for(const s of arr(e.sets)){const type=exInfo(e.name).type;if(type!=="c"&&type!=="t")kg+=num(s.w)*num(s.r);}
+    }
+    if(actA&&actA.id===date){
+      const L=workoutLifted(actA.w);
+      if(L.sets){sessions++;has=true;kg+=L.kg;minutes+=Math.min(240,activityElapsedMs({start:actA.w.startedAt,paused:false,pausedMs:0})/60000);}
+    }
+    for(const x of arr(d.activities)){sessions++;has=true;minutes+=num(x.durationSec)/60;km+=num(x.distanceKm);}
+    if(d.activity&&activityElapsedMs(d.activity)>1000){sessions++;has=true;minutes+=activityElapsedMs(d.activity)/60000;km+=num(d.activity.distanceKm);}
+    if(has)activeDays++;
+  }
+  return{sessions,minutes:Math.round(minutes),km:Math.round(km*10)/10,kg:Math.round(kg),activeDays};
+}
+function goalBar(label,val,goal,unit){
+  const pct=goal>0?Math.min(100,Math.round(num(val)/goal*100)):0;
+  return`<div class="train-goal"><span>${label}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="num">${fmt(val,unit?1:0)} / ${fmt(goal,0)}${unit?" "+unit:unit===undefined?"":unit}</span></div>`;
+}
+function trainingHero(){
+  const st=trainingStats(),g=S.profile.trainGoals,hk=window.diarioHealth;
+  const hkReady=!!(hk&&(hk.updated||arr(hk.workouts).length));
+  return`<section class="train-hero stack" data-key="thero">
+    <div class="row between" style="align-items:flex-start">
+      <div><h2>Allenamento</h2><span class="xs muted">Forza, corsa, bici, nuoto, HIIT e ogni sport</span></div>
+      <button type="button" class="small soft" id="btnHealthSync" title="Sincronizza Apple Health">${hkReady?"♥ Salute":"♥ Salute"}</button>
+    </div>
+    <div class="train-goals">
+      ${goalBar("Sedute",st.sessions,g.sessions,"")}
+      ${goalBar("Minuti attivi",st.minutes,g.minutes,"")}
+      ${goalBar("Chilometri",st.km,g.km,"km")}
+    </div>
+    <div class="train-kpis">
+      <div class="kpi-box"><span>Questa settimana</span><b>${st.sessions} sedute</b></div>
+      <div class="kpi-box"><span>Giorni attivi</span><b>${st.activeDays}/7</b></div>
+      <div class="kpi-box"><span>Distanza</span><b>${fmt(st.km,1)} km</b></div>
+      <div class="kpi-box"><span>Peso sollevato</span><b>${fmtTons(st.kg)}</b></div>
+    </div>
+  </section>`;
+}
+function sportHubSection(){
+  const tiles=[
+    ["strength","Forza","Schede e serie"],["run","Corsa","GPS e parziali"],["walk","Camminata","GPS e passi"],["bike","Bici","GPS e velocità"],
+    ["swim","Nuoto","Timer e distanza"],["hike","Trekking","GPS e percorso"],["hiit","HIIT","Timer e calorie"],["mobility","Mobilità","Stretching e yoga"]
+  ];
+  return`<section class="panel stack" data-key="sports">
+    <div class="row between"><div><h3>Che sport fai oggi?</h3><span class="xs muted">Scegli l'attività e chi allena con te</span></div><span class="tag">10 sport</span></div>
+    <div class="sport-grid">
+      ${tiles.map(([k,label,sub])=>{const def=sportOf(k);return`<button type="button" class="sport-tile" data-sport="${k}"><span class="sport-ico" style="background:${def.bg}">${def.icon}</span><b>${label}</b><small>${sub}</small></button>`;}).join("")}
+    </div>
+    <button type="button" class="sport-tile" data-sport="other" style="flex-direction:row;justify-content:center;min-height:52px;gap:9px"><span class="sport-ico" style="background:${SPORTS.other.bg};width:32px;height:32px;font-size:17px">${SPORTS.other.icon}</span><span style="text-align:left"><b>Altro sport</b><br><small>Calcio, tennis, arrampicata, qualsiasi attività</small></span></button>
+    <div class="tool-row">
+      <button type="button" class="soft" id="btnManualActivity">＋ Attività manuale</button>
+      <button type="button" id="btnIntervalTimer">⏱ Timer intervalli</button>
+      <button type="button" id="btnTrainGoals">🎯 Obiettivi settimanali</button>
+    </div>
+  </section>`;
+}
+function activityCardHtml(a,dayId){
+  const def=sportOf(a.type),dur=num(a.durationSec),dist=num(a.distanceKm),kick=num(a.calories)||estimateActivityCalories(a,dur);
+  const pace=dist>0.03?((a.type==="bike"||a.type==="row")?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist)):"";
+  const src=a.source==="health"?`Salute${a.hkSource?" · "+a.hkSource:""}`:(a.manual?"Manuale":"");
+  return`<div class="act-card" data-key="ac-${esc(a.id)}">
+    <div class="act-row">
+      <div class="act-emoji" style="background:${def.bg}">${def.icon}</div>
+      <div class="grow" style="min-width:0"><b>${esc(a.name)}</b><br><span class="xs muted">${esc(def.label)}${src?" · "+esc(src):""}${a.bros.length?" · con "+esc(a.bros.join(", ")):""}</span></div>
+      <button type="button" class="small ghost" data-editact="${esc(a.id)}" data-day="${esc(dayId)}" aria-label="Modifica ${esc(a.name)}">✎</button>
+      <button type="button" class="small ghost danger" data-delact="${esc(a.id)}" data-day="${esc(dayId)}" aria-label="Elimina ${esc(a.name)}">✕</button>
+    </div>
+    <div class="act-meta">
+      <span><b>${fmtDurShort(dur)}</b></span>
+      ${dist>0.005?`<span><b>${fmt(dist,2)} km</b></span>`:""}
+      ${pace?`<span>${pace}</span>`:""}
+      <span><b>${fmt(kick)}</b> kcal</span>
+      ${a.avgHr>0?`<span>♥ <b>${fmt(a.avgHr)}</b> bpm</span>`:""}
+    </div>
+    ${a.notes?`<span class="xs muted">${esc(a.notes)}</span>`:""}
+  </div>`;
+}
+function renderSavedActivities(id,d,showActions){
+  const list=arr(d.activities);
+  if(!list.length)return"";
+  return`<section class="panel stack" data-key="saved-act">
+    <div class="row between"><div><h3>Attività · ${esc(short(id))}</h3><span class="xs muted">${list.length} ${list.length===1?"sessione registrata":"sessioni registrate"}</span></div><span class="tag">${list.length}</span></div>
+    ${[...list].sort((a,b)=>num(b.start)-num(a.start)).map(a=>activityCardHtml(a,id)).join("")}
+  </section>`;
+}
+function renderTrainingHistory(excludeId){
+  const items=[];
+  for(const dk of Object.keys(S.days)){
+    if(dk===excludeId)continue;
+    const d=S.days[dk];
+    for(const x of arr(d.activities))items.push({kind:"act",d:dk,start:num(x.start),x});
+    for(const x of arr(d.sessions))items.push({kind:"ses",d:dk,start:num(x.start),x});
+  }
+  items.sort((a,b)=>b.start-a.start);
+  if(!items.length)return"";
+  return`<section class="panel stack" data-key="history">
+    <div class="row between"><div><h3>Storico recente</h3><span class="xs muted">Tutti gli sport e gli allenamenti</span></div><span class="tag">${items.length}</span></div>
+    ${items.slice(0,8).map(it=>{
+      if(it.kind==="act")return`<div class="stack" style="gap:3px" data-key="h-${esc(it.x.id)}"><span class="xs muted" style="padding-left:4px">${esc(long(it.d))}</span>${activityCardHtml(it.x,it.d)}</div>`;
+      const x=it.x,totSets=x.ex.reduce((n,e)=>n+arr(e.sets).length,0);
+      return`<div class="act-card" data-key="h-${esc(x.id)}"><div class="act-row"><div class="act-emoji" style="background:${SPORTS.strength.bg}">🏋️</div><div class="grow"><b>${esc(x.name)}</b><br><span class="xs muted">${esc(long(it.d))} · ${totSets} serie${x.bros.length?" · con "+esc(x.bros.join(", ")):""}</span></div></div></div>`;
+    }).join("")}
+  </section>`;
+}
+function renderSportBroPanel(){
+  const bros=arr(S.profile.gymBros);
+  return`<section class="panel stack" data-key="bros">
+    <div class="row between">
+      <div><h3>Sport Bro</h3><span class="xs muted">Il tuo ID: <b>${esc(S.profile.broCode)}</b></span></div>
+      <button type="button" class="small soft" id="btnNewBro">+ Aggiungi Sport Bro</button>
+    </div>
+    <p class="xs muted">Allenati con uno o più Sport Bro in ogni sport: serie e carichi condivisi in palestra, tempo e distanza in diretta per corsa, bici, nuoto, HIIT e altro.</p>
+    <div class="row between"><span class="netstat xs ${relayAlive()?"":"bad"}">${esc(netStatText())}</span><button type="button" class="small ghost" id="btnRecheck">Ricontrolla</button></div>
+    ${bros.length?`<div class="stack" style="gap:6px">
+      <div class="row">${bros.map(b=>`<span class="bro-chip" data-holdbro="${esc(b.code)}" style="user-select:none;-webkit-user-select:none"><b>${esc(b.name)}</b> <span class="xs muted">${esc(b.code)}</span></span>`).join("")}</div>
+      <span class="xs muted">Tieni premuto su uno Sport Bro per modificarne il nome.</span>
+    </div>`:`<p class="xs muted">Aggiungi i tuoi amici con il loro Codice ID: ricevono gli inviti e si allenano con te in qualsiasi sport.</p>`}
+  </section>`;
+}
+function renderHealthCard(){
+  const hk=window.diarioHealth||null;
+  const native=!!(window.DiarioHealth||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.health));
+  const hkW=arr(hk&&hk.workouts).length;
+  const updated=hk&&hk.updated?new Date(num(hk.updated)*1000).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  return`<section class="panel stack health-card" data-key="health">
+    <div class="row between">
+      <div><h3>Apple Health, Watch e braccialetti</h3><span class="xs muted">${native?"Collegato a Salute su questo iPhone":"Disponibile nell'app iPhone"}</span></div>
+      <span class="tag">${native?"iOS":"Web"}</span>
+    </div>
+    <p class="sm">${native?`Diario Salute legge da Apple Health gli allenamenti registrati da Apple Watch e dagli altri dispositivi collegati (Garmin, Fitbit, Coros e altri): compaiono qui con durata, distanza, calorie e frequenza cardiaca. Le attività GPS registrate qui vengono salvate in Salute.`:`Nell'app iPhone Diario Salute si collega ad Apple Health: importa gli allenamenti di Apple Watch e dei braccialetti che scrivono in Salute e salva le tue attività GPS. Sul web restano timer, GPS del browser e inserimento manuale.`}</p>
+    <div class="row between">
+      <span class="xs muted">${updated?`Ultimo aggiornamento: ${esc(updated)}`:"Nessuna lettura recente"}${hkW?` · ${hkW} allenamenti importati`:""}</span>
+      <button type="button" class="small soft" id="btnHealthSync2">${native?"Sincronizza ora":"Come collegare"}</button>
+    </div>
+  </section>`;
+}
+function activeActivityView(id,d,act){
+  const def=sportOf(act.type),el=activityElapsedMs(act),dur=Math.round(el/1000),dist=num(act.distanceKm);
+  const gpsOn=shouldUseGps(act),isSpeed=act.type==="bike"||act.type==="row";
+  const partners=act.share?Object.entries(act.share.members).filter(([c])=>c!==S.profile.broCode):[];
+  const shareTxt=partners.some(([,m])=>m.status==="accepted")?" · con Sport Bro":partners.some(([,m])=>m.status==="invited")?" · invito inviato":"";
+  return`${renderWeekBar()}${inviteCards()}
+  <section class="panel stack act-hero" data-key="act-live">
+    <div class="row between" style="align-items:flex-start">
+      <div class="row" style="gap:10px;flex-wrap:nowrap;min-width:0">
+        <div class="act-emoji" style="background:${def.bg};width:46px;height:46px;font-size:24px">${def.icon}</div>
+        <div style="min-width:0"><h3 style="overflow-wrap:anywhere">${esc(act.name)}</h3><span class="xs muted">${esc(def.label)} · ${act.paused?"In pausa":"In corso"}${shareTxt}</span></div>
+      </div>
+      <span class="live-pill ${act.paused?"off":""}">${act.paused?"Pausa":"<i class='live-dot'></i>Live"}</span>
+    </div>
+    <div style="text-align:center;padding:4px 0 2px">
+      <div class="act-clock" data-act-clock>${fmtClock(el)}</div>
+      <span class="xs muted">${act.paused?"Timer in pausa":"Tempo trascorso"}</span>
+    </div>
+    <div class="grid2">
+      <div class="act-live-box"><b data-act-dist>${fmt(dist,2)} km</b><span>Distanza</span></div>
+      <div class="act-live-box"><b data-act-pace>${isSpeed?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist)}</b><span>${isSpeed?"Velocità media":"Passo medio"}</span></div>
+    </div>
+    <div class="grid3">
+      <div class="act-metric"><b data-act-kcal>${fmt(estimateActivityCalories(act,dur))}</b><span>kcal stimate</span></div>
+      <div class="act-metric"><b>${gpsOn?(ACT_GPS.acc?"±"+ACT_GPS.acc+" m":"GPS"):"Timer"}</b><span>${gpsOn?"precisione":"senza GPS"}</span></div>
+      <div class="act-metric"><b data-act-splits>${arr(act.splits).length}</b><span>parziali km</span></div>
+    </div>
+    ${gpsOn?`<div class="act-route" data-act-route>${routeSvgInner(act.route)}</div><span class="xs muted" data-act-gps>${esc(ACT_GPS.msg||"Attivo GPS…")}</span>`:def.manualKm?`<div class="tip xs">Stai usando il timer. A fine attività potrai inserire la distanza percorsa.</div>`:`<div class="tip xs">Timer attività avviato. Allenati e termina quando vuoi.</div>`}
+    ${arr(act.splits).length?`<details><summary>Parziali ogni km</summary><div class="row">${splitsHtml(act.splits)}</div></details>`:""}
+    <div class="live-btns">
+      <button type="button" id="actPause">${act.paused?"▶ Riprendi":"⏸ Pausa"}</button>
+      <button type="button" class="pri" id="actFinish">Termina</button>
+    </div>
+    ${act.share?activityPeerPanel(act):""}
+    <button type="button" class="small soft block" id="actInvite">+ ${act.share?"Invita altri Sport Bro":"Allena con Sport Bro"}</button>
+  </section>
+  ${renderSavedActivities(id,d,true)}
+  ${renderSavedSessions(id,d,true)}`;
+}
+function startActivity(type,opts){
+  opts=opts||{};
+  const def=sportOf(type);
+  if(activeEntry())closeActiveWorkout("finished");
+  if(activeActivity())closeActiveActivity("finished");
+  stopActivityTracking();
+  const dayId=cur()||today(),d=day(dayId),now=Date.now();
+  const useGps=!!opts.useGps&&!!def.gps;
+  const name=String(opts.name||"").trim()||def.label;
+  const act=cleanActivity({id:uid(),type,name,start:now,live:true,useGps,manual:false,prevTrain:d.train,distanceKm:0,route:[],splits:[],bros:[],caloriesManual:false});
+  d.activity=act;d.train="yes";
+  if(dayId===today())S.sel=null;
+  touch();
+  closeSheet();
+  setTab("allena");
+  const bros=arr(opts.bros).filter(Boolean);
+  if(bros.length)inviteActivityPartners(bros);
+  ensureActivityTracking();
+  if(useGps&&!navigator.geolocation)toast("GPS non disponibile: registro con il timer");
+  else if(bros.length)toast(`${def.label} avviata · invito inviato a ${bros.length} Sport Bro`);
+  else toast(`${def.label} avviata`);
+}
+function openStrengthStart(){
+  const allPlans=workoutPlans();
+  openSheet(`<div class="stack">
+    <div class="row between"><h3>Forza e palestra</h3><button type="button" class="small ghost" id="ssClose">Chiudi</button></div>
+    <p class="xs muted">Scegli una scheda o inizia libero. Dopo scegli con quali Sport Bro allenarti: serie e carichi si sincronizzano in diretta.</p>
+    <div class="subcard stack workout-plan-card" style="gap:4px" data-ss-plan="__free" role="button" tabindex="0"><div class="row between"><b>Allenamento libero</b><span class="plan-hint">Inizia →</span></div><span class="xs muted">Aggiungi gli esercizi mentre ti alleni</span></div>
+    ${allPlans.map(pl=>`<div class="subcard stack workout-plan-card" style="gap:4px" data-ss-plan="${esc(pl.id)}" role="button" tabindex="0"><div class="row between"><b>${esc(pl.name)}</b><span class="plan-hint">Avvia →</span></div><span class="xs muted">${esc(pl.ex.map(e=>e.name).slice(0,5).join(" · "))}${pl.ex.length>5?" …":""}</span></div>`).join("")}
+    <button type="button" class="small soft" id="ssCreate">+ Crea nuova scheda</button>
+  </div>`,bd=>{
+    bd.querySelector("#ssClose").onclick=closeSheet;
+    const start=id=>{closeSheet();const pl=id==="__free"?null:allPlans.find(x=>x.id===id);promptStartWorkout(pl);};
+    bd.querySelectorAll("[data-ss-plan]").forEach(el=>{
+      el.onclick=()=>start(el.dataset.ssPlan);
+      el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();start(el.dataset.ssPlan);}};
+    });
+    bd.querySelector("#ssCreate").onclick=()=>{closeSheet();openWorkoutPlanEditor();};
+  });
+}
+function openSportStart(type,preselected,gpsPref){
+  const def=sportOf(type),gpsAvailable=!!navigator.geolocation;
+  const selected=new Set(preselected||[]);
+  let useGps=gpsPref===undefined?(!!def.gps&&gpsAvailable):!!gpsPref;
+  function draw(bd){
+    const bros=arr(S.profile.gymBros).filter(b=>isValidBroCode(b.code));
+    bd.innerHTML=`<div class="sheet-handle"></div><div class="stack">
+      <div class="row between" style="align-items:flex-start">
+        <div class="row" style="gap:10px;flex-wrap:nowrap"><div class="act-emoji" style="background:${def.bg}">${def.icon}</div><div><h3>${esc(def.label)}</h3><span class="xs muted">${esc(def.desc)}</span></div></div>
+        <button type="button" class="small ghost" id="spClose">Annulla</button>
+      </div>
+      ${type==="other"?`<label class="field">Nome attività<input id="spName" maxlength="40" placeholder="Es. Calcio, tennis, arrampicata…"></label>`:""}
+      ${def.gps?`<div class="subcard stack" style="gap:7px"><b>Registrazione</b><label class="supp-row ${useGps?"checked":""}"><input type="checkbox" id="spGps" ${useGps?"checked":""} ${gpsAvailable?"":"disabled"}><span class="grow"><b>Usa GPS</b><br><span class="xs muted">${gpsAvailable?"Distanza, percorso, passo e parziali automatici":"GPS non disponibile qui: userai il timer"}</span></span></label></div>`:def.manualKm?`<div class="tip xs">Timer attivo durante l'allenamento; a fine sessione inserisci la distanza (es. vasche o km).</div>`:`<div class="tip xs">Timer e calorie attivi durante l'allenamento.</div>`}
+      <div class="subcard stack" style="gap:8px">
+        <div class="row between"><b>Allena con Sport Bro</b><span class="xs muted">${selected.size?selected.size+" selezionati":"Da solo"}</span></div>
+        <p class="xs muted">Scegli uno o più Sport Bro: ricevono l'invito e, se accettano, vedete in diretta tempo e distanza.</p>
+        ${bros.length?`<div class="row">${bros.map(b=>`<button type="button" class="bro-chip" data-spsel="${esc(b.code)}" aria-pressed="${selected.has(b.code)}"><span>${selected.has(b.code)?"✓":"+"}</span> <b>${esc(b.name)}</b></button>`).join("")}</div>`:`<p class="xs muted">Non hai ancora aggiunto Sport Bro: puoi farlo ora.</p>`}
+        <button type="button" class="small soft" id="spAddBro">+ Aggiungi Sport Bro</button>
+      </div>
+      <button type="button" class="pri block" id="spGo">${selected.size?`Avvia e invita ${selected.size} Sport Bro`:`Avvia ${esc(def.label.toLowerCase())}`}</button>
+    </div>`;
+    bd.querySelector("#spClose").onclick=closeSheet;
+    const gpsChk=bd.querySelector("#spGps");
+    if(gpsChk)gpsChk.onchange=()=>{useGps=gpsChk.checked;draw(bd);};
+    bd.querySelectorAll("[data-spsel]").forEach(b=>b.onclick=()=>{const c=b.dataset.spsel;if(selected.has(c))selected.delete(c);else selected.add(c);draw(bd);});
+    bd.querySelector("#spAddBro").onclick=()=>openAddSportBro(code=>{if(code)selected.add(code);openSportStart(type,[...selected],useGps);});
+    bd.querySelector("#spGo").onclick=()=>{const name=bd.querySelector("#spName")?.value.trim()||"";startActivity(type,{bros:[...selected],useGps,name});};
+  }
+  openSheet("",draw);
+}
+function openSportManualEntry(){
+  const dayId=cur(),keys=SPORT_KEYS.filter(k=>k!=="strength"),bros=arr(S.profile.gymBros);
+  const selected=new Set();
+  openSheet(`<div class="stack">
+    <div class="row between"><h3>Attività manuale</h3><button type="button" class="small ghost" id="maClose">Chiudi</button></div>
+    <span class="xs muted">${esc(long(dayId))}</span>
+    <div class="grid2">
+      <label class="field">Sport<select id="maType">${keys.map(k=>`<option value="${k}">${SPORTS[k].icon} ${SPORTS[k].label}</option>`).join("")}</select></label>
+      <label class="field">Nome (facoltativo)<input id="maName" maxlength="40" placeholder="Es. Corsa al parco"></label>
+    </div>
+    <div class="grid3">
+      <label class="field">Minuti<input id="maMin" type="number" min="1" step="1" inputmode="numeric" placeholder="30"></label>
+      <label class="field">Distanza km<input id="maKm" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+      <label class="field">Calorie<input id="maKcal" type="number" min="0" inputmode="numeric" placeholder="stima"></label>
+    </div>
+    <label class="field">Note<textarea id="maNotes" maxlength="300" placeholder="Sensazioni, percorso, attrezzatura…"></textarea></label>
+    ${bros.length?`<div class="stack" style="gap:6px"><span class="xs muted">Con chi ti sei allenato?</span><div class="row">${bros.map(b=>`<button type="button" class="bro-chip" data-masel="${esc(b.code)}" aria-pressed="false"><span>+</span> <b>${esc(b.name)}</b></button>`).join("")}</div></div>`:""}
+    <button type="button" class="pri block" id="maSave">Salva attività</button>
+  </div>`,bd=>{
+    bd.querySelector("#maClose").onclick=closeSheet;
+    bd.querySelectorAll("[data-masel]").forEach(b=>b.onclick=()=>{const c=b.dataset.masel;if(selected.has(c))selected.delete(c);else selected.add(c);b.setAttribute("aria-pressed",selected.has(c)?"true":"false");b.querySelector("span").textContent=selected.has(c)?"✓":"+";});
+    bd.querySelector("#maSave").onclick=()=>{
+      const selType=bd.querySelector("#maType").value,def=sportOf(selType);
+      const mins=Math.max(0,num(bd.querySelector("#maMin").value));
+      if(!(mins>0)){toast("Inserisci i minuti dell'attività");return;}
+      const durSec=Math.round(mins*60),dist=Math.max(0,num(bd.querySelector("#maKm").value)),kcalIn=Math.max(0,num(bd.querySelector("#maKcal").value));
+      const now=Date.now(),startAt=dayId===today()?Math.max(parse(dayId).getTime(),now-durSec*1000):parse(dayId).getTime()+12*3600e3;
+      const act=cleanActivity({id:uid(),type:selType,name:bd.querySelector("#maName").value.trim()||def.label,start:startAt,end:startAt+durSec*1000,durationSec:durSec,distanceKm:dist,manual:true,useGps:false,source:"manual",caloriesManual:kcalIn>0,calories:kcalIn,notes:bd.querySelector("#maNotes").value.trim(),bros:[...selected].map(c=>broName(c)),live:false});
+      if(!(kcalIn>0))act.calories=estimateActivityCalories(act,durSec);
+      const d=day(dayId);d.activities.push(act);d.train="yes";
+      touch();flush();closeSheet();toast(`${def.label} aggiunta a ${short(dayId)}`);render();
+    };
+  });
+}
+function openTrainGoals(){
+  const g=S.profile.trainGoals;
+  openSheet(`<div class="stack">
+    <div class="row between"><h3>Obiettivi settimanali</h3><button type="button" class="small ghost" id="tgClose">Chiudi</button></div>
+    <p class="xs muted">Sono i tuoi traguardi per la settimana. Li vedi in cima alla sezione Allenamento.</p>
+    <label class="field">Sedute a settimana<input id="tgSessions" type="number" min="1" max="14" inputmode="numeric" value="${g.sessions}"></label>
+    <label class="field">Minuti attivi a settimana<input id="tgMinutes" type="number" min="10" max="2400" step="10" inputmode="numeric" value="${g.minutes}"></label>
+    <label class="field">Chilometri a settimana<input id="tgKm" type="number" min="0" max="1000" step="1" inputmode="numeric" value="${g.km}"></label>
+    <button type="button" class="pri block" id="tgSave">Salva obiettivi</button>
+  </div>`,bd=>{
+    bd.querySelector("#tgClose").onclick=closeSheet;
+    bd.querySelector("#tgSave").onclick=()=>{
+      const sessions=Math.min(14,Math.max(1,Math.round(num(bd.querySelector("#tgSessions").value)||4)));
+      const minutes=Math.min(2400,Math.max(10,Math.round(num(bd.querySelector("#tgMinutes").value)||150)));
+      const km=Math.min(1000,Math.max(0,Math.round(num(bd.querySelector("#tgKm").value))));
+      editProfile(p=>{p.trainGoals={sessions,minutes,km};});
+      closeSheet();toast("Obiettivi settimanali aggiornati");
+    };
+  });
+}
+
+/* ---------- Timer intervalli (Tabata, HIIT, recupero) ---------- */
+function beepIt(freq,dur){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!audioCtx)audioCtx=new AC();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="sine";o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(120);}catch(e){}
+}
+function openIntervalSetup(){
+  openSheet(`<div class="stack">
+    <div class="row between"><h3>Timer intervalli</h3><button type="button" class="small ghost" id="itClose">Chiudi</button></div>
+    <p class="xs muted">Tabata, HIIT o recupero tra le serie: il timer suona a ogni cambio e alla fine salva l'attività come HIIT.</p>
+    <div class="row">
+      <button type="button" class="small soft" data-itpreset="tabata">Tabata 20/10 × 8</button>
+      <button type="button" class="small" data-itpreset="hiit">HIIT 40/20 × 10</button>
+      <button type="button" class="small" data-itpreset="emom">Recupero 60/15 × 8</button>
+    </div>
+    <div class="grid3">
+      <label class="field">Lavoro (sec)<input id="itWork" type="number" min="5" max="600" inputmode="numeric" value="20"></label>
+      <label class="field">Recupero (sec)<input id="itRest" type="number" min="0" max="600" inputmode="numeric" value="10"></label>
+      <label class="field">Giri<input id="itRounds" type="number" min="1" max="99" inputmode="numeric" value="8"></label>
+    </div>
+    <button type="button" class="pri block" id="itStart">Avvia timer</button>
+  </div>`,bd=>{
+    bd.querySelector("#itClose").onclick=closeSheet;
+    bd.querySelectorAll("[data-itpreset]").forEach(b=>b.onclick=()=>{
+      const p=b.dataset.itpreset;
+      if(p==="tabata"){bd.querySelector("#itWork").value=20;bd.querySelector("#itRest").value=10;bd.querySelector("#itRounds").value=8;}
+      if(p==="hiit"){bd.querySelector("#itWork").value=40;bd.querySelector("#itRest").value=20;bd.querySelector("#itRounds").value=10;}
+      if(p==="emom"){bd.querySelector("#itWork").value=60;bd.querySelector("#itRest").value=15;bd.querySelector("#itRounds").value=8;}
+    });
+    bd.querySelector("#itStart").onclick=()=>{
+      const work=Math.min(600,Math.max(5,Math.round(num(bd.querySelector("#itWork").value)||20)));
+      const rest=Math.min(600,Math.max(0,Math.round(num(bd.querySelector("#itRest").value)||0)));
+      const rounds=Math.min(99,Math.max(1,Math.round(num(bd.querySelector("#itRounds").value)||8)));
+      closeSheet();startIntervalTimer(work,rest,rounds);
+    };
+  });
+}
+function startIntervalTimer(work,rest,rounds){
+  stopIntervalTimer();
+  Object.assign(ITIMER,{active:true,running:true,phase:"work",round:1,rounds,work,rest,remaining:work,endsAt:Date.now()+work*1000});
+  renderIntervalOverlay();beepIt(880,.12);
+  ITIMER.timer=setInterval(tickIntervalTimer,250);
+}
+function stopIntervalTimer(){
+  if(ITIMER.timer){clearInterval(ITIMER.timer);ITIMER.timer=null;}
+  ITIMER.active=false;ITIMER.running=false;
+  const el=$("#itimer");
+  if(el){el.hidden=true;el.innerHTML="";}
+  document.body.classList.remove("itimer-on");
+}
+function renderIntervalOverlay(){
+  const el=$("#itimer");
+  if(!el)return;
+  if(!ITIMER.active){el.hidden=true;document.body.classList.remove("itimer-on");return;}
+  el.hidden=false;document.body.classList.add("itimer-on");
+  const isWork=ITIMER.phase==="work";
+  const base=isWork?ITIMER.work:ITIMER.rest;
+  el.innerHTML=`<div class="row between"><span class="live-pill ${ITIMER.running?"":"off"}">${ITIMER.running?"<i class='live-dot'></i>":""}Timer intervalli</span><span class="xs muted">Giro ${ITIMER.round}/${ITIMER.rounds}</span></div>
+    <div style="text-align:center"><div class="xs" style="font-weight:800;letter-spacing:.06em;color:${isWork?"var(--accent)":"var(--c)"}">${isWork?"LAVORO":"RECUPERO"}</div><div class="act-clock" style="font-size:40px">${ITIMER.remaining}</div><span class="xs muted">${isWork?`Lavoro ${ITIMER.work} sec`:`Recupero ${ITIMER.rest} sec`}</span></div>
+    <div class="bar"><i style="width:${base>0?Math.min(100,Math.max(0,100*(1-ITIMER.remaining/base))):0}%;background:${isWork?"var(--accent)":"var(--c)"}"></i></div>
+    <div class="live-btns"><button type="button" id="itPause">${ITIMER.running?"⏸ Pausa":"▶ Riprendi"}</button><button type="button" class="danger" id="itStop">Chiudi</button></div>`;
+  el.querySelector("#itPause").onclick=()=>{
+    if(ITIMER.running){ITIMER.remaining=Math.max(0,Math.ceil((ITIMER.endsAt-Date.now())/1000));ITIMER.running=false;}
+    else{ITIMER.running=true;ITIMER.endsAt=Date.now()+ITIMER.remaining*1000;}
+    renderIntervalOverlay();
+  };
+  el.querySelector("#itStop").onclick=()=>{stopIntervalTimer();toast("Timer chiuso senza salvare");};
+}
+function advanceIntervalRound(){
+  if(ITIMER.round>=ITIMER.rounds){finishIntervalTimer();return;}
+  ITIMER.round++;ITIMER.phase="work";ITIMER.remaining=ITIMER.work;ITIMER.endsAt=Date.now()+ITIMER.work*1000;
+}
+function tickIntervalTimer(){
+  if(!ITIMER.active||!ITIMER.running)return;
+  const rem=Math.max(0,Math.ceil((ITIMER.endsAt-Date.now())/1000));
+  if(rem>0){if(rem!==ITIMER.remaining){ITIMER.remaining=rem;renderIntervalOverlay();}return;}
+  beepIt(660,.18);
+  if(ITIMER.phase==="work"){
+    if(ITIMER.rest>0){ITIMER.phase="rest";ITIMER.remaining=ITIMER.rest;ITIMER.endsAt=Date.now()+ITIMER.rest*1000;renderIntervalOverlay();}
+    else{advanceIntervalRound();if(ITIMER.active)renderIntervalOverlay();}
+  }else{advanceIntervalRound();if(ITIMER.active)renderIntervalOverlay();}
+}
+function finishIntervalTimer(){
+  const rounds=ITIMER.rounds,work=ITIMER.work,rest=ITIMER.rest,total=rounds*work+Math.max(0,rounds-1)*rest;
+  stopIntervalTimer();
+  const dayId=today(),d=day(dayId),end=Date.now(),start=end-total*1000;
+  const act=cleanActivity({id:uid(),type:"hiit",name:`Timer intervalli ${work}/${rest} × ${rounds}`,start,end,durationSec:total,live:false,manual:false,useGps:false,source:"app",bros:[],notes:"Salvato dal timer intervalli"});
+  act.calories=estimateActivityCalories(act,total);
+  d.activities.push(act);d.train="yes";
+  touch();flush();beepIt(1040,.3);
+  const hkSent=saveWorkoutToHealth(act);
+  if(S.tab==="allena")render();
+  toast(hkSent?`Timer completato: ${rounds} giri HIIT · invio ad Apple Health…`:`Timer completato: ${rounds} giri salvati come HIIT`);
+}
+function openAddSportBro(onAdded){
+  openAddGymBro(onAdded);
+}
+
+function todayTrainingSummary(){
+  const id=cur(),aa=activeActivity(),a=activeEntry();
+  if(a&&a.id===id){const L=workoutLifted(a.w);return`<div class="subcard row between"><span class="sm"><b>🏋️ ${esc(a.w.name)}</b> in corso${L.sets?` · ${fmtTons(L.kg)}`:""}</span><span class="tag">Live</span></div>`;}
+  if(aa&&aa.id===id){const def=sportOf(aa.act.type);return`<div class="subcard row between"><span class="sm"><b>${def.icon} ${esc(aa.act.name)}</b> in corso</span><span class="tag">Live</span></div>`;}
+  const acts=arr(day(id).activities);
+  if(acts.length){const x=acts[acts.length-1],def=sportOf(x.type);return`<div class="subcard row between"><span class="sm"><b>${def.icon} ${esc(x.name)}</b> · ${fmtDurShort(x.durationSec)}${x.distanceKm>0.01?` · ${fmt(x.distanceKm,2)} km`:""}</span><span class="tag">Fatto</span></div>`;}
+  return"";
+}
+function syncHealthFromUi(){
+  const native=!!(window.DiarioHealth||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.health));
+  if(native){refreshHealthKit();toast("Lettura di Apple Health avviata…");}
+  else toast("Apri Diario Salute sull'iPhone e abilita Salute: gli allenamenti compariranno qui.");
+}
+function bindActivityCommon(v){
+  v.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{const t=b.dataset.sport;if(t==="strength")openStrengthStart();else openSportStart(t);});
+  const bind=(id,fn)=>{const el=v.querySelector("#"+id);if(el)el.onclick=fn;};
+  bind("btnManualActivity",openSportManualEntry);
+  bind("btnIntervalTimer",openIntervalSetup);
+  bind("btnTrainGoals",openTrainGoals);
+  bind("btnHealthSync",syncHealthFromUi);
+  bind("btnHealthSync2",syncHealthFromUi);
+  bind("btnResumeAct",()=>{const aa=activeActivity();if(aa){S.sel=aa.id===today()?null:aa.id;render();ensureActivityTracking();}});
+  v.querySelectorAll("[data-editact]").forEach(b=>b.onclick=()=>openActivityEditor(b.dataset.day||cur(),b.dataset.editact));
+  v.querySelectorAll("[data-delact]").forEach(b=>b.onclick=()=>deleteActivity(b.dataset.day||cur(),b.dataset.delact));
+}
+function bindActiveActivity(v,aa){
+  ensureActivityTracking();
+  const p=$("#actPause");if(p)p.onclick=toggleActivityPause;
+  const f=$("#actFinish");if(f)f.onclick=openActivityFinish;
+  const inv=$("#actInvite");if(inv)inv.onclick=openActivityInvite;
+  const rc=$("#btnRecheckAct");if(rc)rc.onclick=recheckNow;
+  v.querySelectorAll("[data-reinvite-act]").forEach(b=>b.onclick=()=>{inviteActivityPartners([b.dataset.reinviteAct]);toast("Invito inviato a "+broName(b.dataset.reinviteAct));});
+}
+
 function viewAllena(){
   const id=cur(),d=day(id),adv=advice(),a=activeEntry(),w=d.workout;
   if(w&&a&&a.id===id){
@@ -5569,16 +6604,25 @@ function viewAllena(){
     <button type="button" class="pri block" id="wAddEx" data-key="waddex">+ Aggiungi esercizio</button>
     ${renderSavedSessions(id,d,true)}`;
   }
+  if(d.activity)return activeActivityView(id,d,d.activity);
 
   const removedPlans=new Set(arr(S.profile.removedPlans));
   const allPlans=workoutPlans();
-  const bros=arr(S.profile.gymBros);
+  const aa=activeActivity();
   return `${renderWeekBar()}${inviteCards()}
+  ${aa?`<section class="panel row between" data-key="resume-act">
+    <div class="grow"><b>${sportOf(aa.act.type).icon} ${esc(aa.act.name)} in corso</b><br><span class="xs muted">${fmtClock(activityElapsedMs(aa.act))} · ${esc(short(aa.id))}</span></div>
+    <button type="button" class="pri small" id="btnResumeAct">Riprendi</button>
+  </section>`:""}
   ${a?`<section class="panel row between" data-key="resume">
     <div class="grow"><b>Allenamento in corso</b><br><span class="xs muted">${esc(a.w.name)} · ${esc(short(a.id))}</span></div>
     <button type="button" class="pri small" id="wResume">Riprendi</button>
   </section>`:""}
+  ${trainingHero()}
+  ${sportHubSection()}
+  ${renderSavedActivities(id,d,false)}
   ${renderSavedSessions(id,d,false)}
+  ${renderTrainingHistory(id)}
 
   <section class="panel stack" data-key="advice">
     <div class="row between"><h3>Consigliato per il tuo obiettivo</h3><span class="tag">${esc(adv.badge)}</span></div>
@@ -5597,17 +6641,8 @@ function viewAllena(){
     </div>`).join(""):`<p class="xs muted">Non ci sono schede: creane una personalizzata con il pulsante qui sopra.</p>`}
   </section>
 
-  <section class="panel stack" data-key="bros">
-    <div class="row between">
-      <div><h3>GymBro & Sincronizzazione</h3><span class="xs muted">Il tuo ID: <b>${esc(S.profile.broCode)}</b></span></div>
-      <button type="button" class="small soft" id="btnNewBro">+ Aggiungi GymBro</button>
-    </div>
-    <div class="row between"><span class="netstat xs ${relayAlive()?"":"bad"}">${esc(netStatText())}</span><button type="button" class="small ghost" id="btnRecheck">Ricontrolla</button></div>
-    ${bros.length?`<div class="stack" style="gap:6px">
-      <div class="row">${bros.map(b=>`<span class="bro-chip" data-holdbro="${esc(b.code)}" style="user-select:none;-webkit-user-select:none"><b>${esc(b.name)}</b> <span class="xs muted">${esc(b.code)}</span></span>`).join("")}</div>
-      <span class="xs muted">Tieni premuto su un GymBro per modificarne il nome.</span>
-    </div>`:`<p class="xs muted">Aggiungi i tuoi amici con il loro Codice ID verificato per allenarvi insieme con schede sincronizzate in tempo reale.</p>`}
-  </section>`;
+  ${renderSportBroPanel()}
+  ${renderHealthCard()}`;
 }
 
 function renderSavedSessions(id,d,active){
@@ -5652,6 +6687,12 @@ function bindAllena(v){
   });
   const rc=$("#btnRecheck");if(rc)rc.onclick=recheckNow;
   const a=activeEntry();
+  const aa=activeActivity();
+  if(aa&&aa.id===cur()&&!(a&&a.id===cur())){
+    bindActivityCommon(v);
+    bindActiveActivity(v,aa);
+    return;
+  }
   if(a&&a.id===cur()){
     const find=el=>{
       const now=activeEntry();
@@ -5714,7 +6755,7 @@ function bindAllena(v){
       const myCode=S.profile.broCode;
       f.s.unlinked=!f.s.unlinked;
       if(!f.s.unlinked){f.s.vw=stamp(f.s.vw);f.s.vr=stamp(f.s.vr);f.s.wBy=myCode;f.s.rBy=myCode;}
-      toast(f.s.unlinked?"Serie desincronizzata: ora è personale solo sul tuo telefono":"Serie risincronizzata con il tuo GymBro");
+      toast(f.s.unlinked?"Serie desincronizzata: ora è personale solo sul tuo telefono":"Serie risincronizzata con il tuo Sport Bro");
       commit();
     });
     v.querySelectorAll("[data-sd]").forEach(btn=>btn.onclick=()=>{
@@ -5775,6 +6816,7 @@ function bindAllena(v){
     });
     const restorePlans=$("#btnRestoreWorkoutPlans");
     if(restorePlans)restorePlans.onclick=()=>editProfile(p=>{p.removedPlans=[];p.planOverrides=[];});
+    bindActivityCommon(v);
     bindHold(v);
   }
 }
@@ -6810,14 +7852,14 @@ function viewProfilo(){
   </section>
 
   <section class="panel stack">
-    <div class="row between"><h3>Account & Codice GymBro</h3><span class="tag">${esc(p.broCode)}</span></div>
+    <div class="row between"><h3>Account & Codice Sport Bro</h3><span class="tag">${esc(p.broCode)}</span></div>
     <div class="grid2">
       <label class="field">Il tuo nome<input id="pName" value="${esc(p.name)}" placeholder="Es. Luca"></label>
       <div class="field"><span>Il tuo Codice ID</span><button type="button" class="soft" id="copyBroCode">Copia ${esc(p.broCode)}</button></div>
     </div>
     <div class="row between">
-      <span class="xs muted">${p.gymBros.length} GymBro salvati (tocca o tieni premuto per rinominare)</span>
-      <button type="button" class="small soft" id="pAddBro">+ Aggiungi GymBro</button>
+      <span class="xs muted">${p.gymBros.length} Sport Bro salvati (tocca o tieni premuto per rinominare)</span>
+      <button type="button" class="small soft" id="pAddBro">+ Aggiungi Sport Bro</button>
     </div>
     ${p.gymBros.length?`<div class="stack" style="gap:6px">${p.gymBros.map((b,i)=>`<div class="subcard row between" data-holdbro="${esc(b.code)}" style="user-select:none;-webkit-user-select:none">
       <span class="grow" style="cursor:pointer" data-editbro="${esc(b.code)}"><b>${esc(b.name)}</b> <span class="xs muted">(${esc(b.code)})</span></span>
@@ -7047,7 +8089,7 @@ function bindViewEvents(){
     $("#chkCreatine").onchange=e=>editDay(cur(),d=>{d.creatine=e.target.checked;});
     v.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>editDay(cur(),d=>{d.train=b.dataset.tr;}));
     const sr=$("#skipReason");if(sr)sr.onchange=()=>editDay(cur(),d=>{d.skipReason=sr.value;});
-    const gt=$("#goTrainTab");if(gt)gt.onclick=()=>{const a=activeEntry();if(a)S.sel=a.id===today()?null:a.id;setTab("allena");};
+    const gt=$("#goTrainTab");if(gt)gt.onclick=()=>{const a=activeEntry(),aa=activeActivity();if(a)S.sel=a.id===today()?null:a.id;else if(aa)S.sel=aa.id===today()?null:aa.id;setTab("allena");};
   }else if(S.tab==="bilancia"){
     const saveScale=()=>{
       editDay(cur(),d=>{
@@ -7179,7 +8221,7 @@ function bindViewEvents(){
     v.querySelectorAll("[data-delbro]").forEach(b=>b.onclick=()=>{
       const bro=S.profile.gymBros[+b.dataset.delbro];
       if(!bro)return;
-      confirmSheet("Rimuovere il GymBro?",`${bro.name} verrà tolto dalla tua lista.`,"Rimuovi",()=>editProfile(p=>{
+      confirmSheet("Rimuovere lo Sport Bro?",`${bro.name} verrà tolto dalla tua lista.`,"Rimuovi",()=>editProfile(p=>{
         p.gymBros=p.gymBros.filter(x=>x.code!==bro.code);
         if(!p.removedBros.includes(bro.code))p.removedBros.push(bro.code);
       }));
@@ -7410,7 +8452,7 @@ function healthSnapshot(n=7,strict=false){
   for(let i=n-1;i>=0;i--){
     const date=addDays(td,-i),d=S.days[date];
     const r={data:date,giorno:parse(date).toLocaleDateString("it-IT",{weekday:"short"})};
-    const workoutDone=!!d&&(d.sessions.length>0||!!(d.workout&&d.workout.ex.some(e=>doneSets(e).length)));
+    const workoutDone=!!d&&(d.sessions.length>0||arr(d.activities).length>0||!!d.activity||!!(d.workout&&d.workout.ex.some(e=>doneSets(e).length)));
     if(!d||(!d.items.length&&!d.water&&!d.steps&&!d.sleepSet&&!d.train&&!workoutDone&&!d.energy&&!(d.weight>0))){rows.push({...r,registrato:false});continue;}
     const tot=totals(date),tg=targets(date);
     r.pasti_registrati=d.items.length;
@@ -7422,6 +8464,8 @@ function healthSnapshot(n=7,strict=false){
     if(d.sleepSet)r.sonno_ore=d.sleep;
     r.allenamento=workoutDone?"svolto":d.train==="skip"?"saltato":d.train==="rest"?"riposo":d.train==="yes"?"previsto":"non indicato";
     if(d.sessions.length)r.sedute=d.sessions.map(x=>x.name).slice(0,3);
+    if(arr(d.activities).length)r.attivita=d.activities.slice(-4).map(x=>`${x.name} ${Math.round(num(x.durationSec)/60)}min${num(x.distanceKm)>0.01?` ${x.distanceKm}km`:''}`);
+    if(d.activity)r.attivita_in_corso=SPORTS[d.activity.type]?SPORTS[d.activity.type].label:d.activity.name;
     if(d.train==="skip"&&d.skipReason)r.motivo_salto=d.skipReason.slice(0,60);
     if(d.energy)r.energia_1_5=d.energy;
     if(d.feel){const f=FEELS.find(x=>x[0]===d.feel);if(f)r.sensazione=f[1];}
