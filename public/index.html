@@ -2504,7 +2504,7 @@ function snapshot(w){
     nv:w.nv,
     ex:w.ex.map(e=>({
       id:e.id,name:e.name,note:e.note,o:e.o,del:e.del,dv:e.dv,
-      sets:e.sets.map(s=>s.unlinked?{u:1,del:s.del,dv:s.dv}:{w:s.w,r:s.r,t:s.t,vw:s.vw,vr:s.vr,del:s.del,dv:s.dv,wBy:s.wBy,rBy:s.rBy,stype:s.stype,rpe:s.rpe})
+      sets:e.sets.map(s=>s.unlinked?{u:1,uv:s.uv,del:s.del,dv:s.dv}:{w:s.w,r:s.r,t:s.t,vw:s.vw,vr:s.vr,uv:s.uv,del:s.del,dv:s.dv,wBy:s.wBy,rBy:s.rBy,stype:s.stype,rpe:s.rpe,done:!!s.done,vd:s.vd,doneBy:s.doneBy})
     }))
   };
 }
@@ -2522,11 +2522,16 @@ function activeShareSession(){
   if(aa&&aa.act.share)return{kind:"activity",id:aa.id,obj:aa.act,share:aa.act.share};
   return null;
 }
+function activitySportMeta(act){
+  const def=sportOf(act.type);
+  return{sport:act.type,label:def.label,icon:def.icon,color:def.color,mode:def.mode,desc:def.desc};
+}
 function activitySnapshot(act){
   return{
-    kind:"activity",sport:act.type,label:sportOf(act.type).label,name:act.name,
+    kind:"activity",...activitySportMeta(act),name:act.name,
     start:act.start,durationSec:Math.round(activityElapsedMs(act)/1000),
     distanceKm:Math.round(num(act.distanceKm)*100)/100,
+    extra:cleanExtra(act.extra),
     calories:estimateActivityCalories(act),paused:!!act.paused,finished:false
   };
 }
@@ -2557,7 +2562,7 @@ function mergeSnapshot(w,snap,fromCode){
   let observedClock=Math.max(num(snap.nv),num(NET.syncClock));
   for(const re of arr(snap.ex)){
     observedClock=Math.max(observedClock,num(re?.dv));
-    for(const rs of arr(re?.sets))observedClock=Math.max(observedClock,num(rs?.vw),num(rs?.vr),num(rs?.vd),num(rs?.dv));
+    for(const rs of arr(re?.sets))observedClock=Math.max(observedClock,num(rs?.vw),num(rs?.vr),num(rs?.vd),num(rs?.dv),num(rs?.uv));
   }
   if(observedClock>num(NET.syncClock)){NET.syncClock=observedClock;saveNet();}
   if(num(snap.nv)>w.nv&&snap.n){w.name=String(snap.n);w.nv=num(snap.nv);changed=true;}
@@ -2576,13 +2581,13 @@ function mergeSnapshot(w,snap,fromCode){
     for(let i=0;i<rSets.length;i++){
       const rs=rSets[i];
       if(!rs)continue;
-      if(!le.sets[i])le.sets[i]=cleanSet({});
+      if(!le.sets[i]){le.sets[i]=cleanSet({});changed=true;}
       const ls=le.sets[i];
       if(num(rs.dv)>ls.dv){
         ls.dv=num(rs.dv);ls.del=!!rs.del;if(ls.del)ls.hide=true;changed=true;
       }
-      if(rs.u){continue;}
-      if(ls.unlinked||ls.done)continue;
+      if(num(rs.uv)>ls.uv){ls.uv=num(rs.uv);ls.unlinked=!!rs.u;changed=true;}
+      if(rs.u||ls.unlinked)continue;
       if(syncVersionWins(rs.vw,ls.vw,rs.wBy,ls.wBy,fromCode)){
         ls.w=num(rs.w);ls.vw=num(rs.vw);ls.wBy=String(rs.wBy||fromCode||"");changed=true;
       }
@@ -2591,6 +2596,7 @@ function mergeSnapshot(w,snap,fromCode){
       }
       if(["N","W","D","F"].includes(rs.stype)&&ls.stype!==rs.stype){ls.stype=rs.stype;changed=true;}
       if(num(rs.rpe)!==ls.rpe){ls.rpe=Math.min(10,num(rs.rpe));changed=true;}
+      if(num(rs.vd)>ls.vd){ls.vd=num(rs.vd);ls.done=!!rs.done;ls.doneBy=String(rs.doneBy||fromCode||"");changed=true;}
     }
   }
   w.ex.sort((a,b)=>a.o-b.o);
@@ -2676,17 +2682,48 @@ function leaveShare(w,reason){
   saveNet();
   for(const[c,m]of Object.entries(w.share.members)){
     if(c!==myCode&&(m.status==="accepted"||m.status==="invited")){
-      send(c,{type:"leave",room:w.share.room,reason:reason||"left"});
+      send(c,{type:"leave",room:w.share.room,reason:reason||"left",snap:snapshot(w)});
     }
   }
 }
 function activityInviteSnap(act){
   return{
-    kind:"activity",sport:act.type,label:sportOf(act.type).label,name:act.name,
+    kind:"activity",...activitySportMeta(act),name:act.name,
     start:act.start,durationSec:Math.round(activityElapsedMs(act)/1000),
     distanceKm:Math.round(num(act.distanceKm)*100)/100,
+    extra:cleanExtra(act.extra),
     calories:estimateActivityCalories(act)
   };
+}
+function sharedSportDef(snap){
+  snap=obj(snap);const t=String(snap.sport||"");
+  const known=SPORTS[t]||customSportList().find(x=>x.id===t);
+  if(known)return known;
+  if(/^custom-[a-z0-9]{4,12}$/.test(t)&&snap.mode)return cleanCustomSport({id:t,label:snap.label||snap.name,icon:snap.icon,color:snap.color,mode:snap.mode,desc:snap.desc});
+  return SPORTS.other;
+}
+function ensureSharedSport(snap){
+  snap=obj(snap);const t=String(snap.sport||"");
+  if(SPORTS[t])return t;
+  if(/^custom-[a-z0-9]{4,12}$/.test(t)){
+    if(!customSportList().some(x=>x.id===t)){
+      const ns=cleanCustomSport({id:t,label:snap.label||snap.name,icon:snap.icon,color:snap.color,mode:snap.mode,desc:snap.desc});
+      S.profile.customSports=arr(S.profile.customSports).concat([ns]);
+      touch();
+    }
+    return t;
+  }
+  return sportExists(t)?t:"run";
+}
+function initialActivityExtra(def,opts){
+  opts=opts||{};const ex={};
+  if(def.mode==="pool"){ex.poolM=[25,50].includes(+opts.poolM)?+opts.poolM:25;ex.laps=0;}
+  else if(def.mode==="racket"||def.mode==="team"){ex.scoreA=0;ex.scoreB=0;ex.setsA=0;ex.setsB=0;}
+  else if(def.mode==="golf"){ex.hole=1;ex.strokes=0;ex.holeScores=[];}
+  else if(def.mode==="combat")ex.rounds=1;
+  else if(def.mode==="climb")ex.routes=0;
+  if(def.counter&&ex[def.counter.key]===undefined)ex[def.counter.key]=0;
+  return ex;
 }
 function inviteActivityPartners(codes){
   const aa=activeActivity();
@@ -2709,7 +2746,7 @@ function leaveActivityShare(act,reason){
   saveNet();
   for(const[c,m]of Object.entries(act.share.members)){
     if(c!==myCode&&(m.status==="accepted"||m.status==="invited")){
-      send(c,{type:"leave",kind:"activity",room:act.share.room,reason:reason||"left"});
+      send(c,{type:"leave",kind:"activity",room:act.share.room,reason:reason||"left",snap:activitySnapshot(act)});
     }
   }
 }
@@ -2734,12 +2771,13 @@ function openInvite(room){
   if(!inv)return;
   const sender=broName(inv.from.code,inv.from.name);
   const isAct=inv.kind==="activity";
-  const actDef=isAct?sportOf(inv.snap.sport):null;
-  const what=isAct?`${actDef.icon} ${esc(actDef.label)} · ${esc(inv.snap.name||actDef.label)}`:`<b>${esc(inv.snap.n||"Allenamento")}</b>`;
+  const actDef=isAct?sharedSportDef(inv.snap):null;
+  const actLabel=isAct?String(actDef.label||inv.snap.label||"Attività"):"";
+  const what=isAct?`${actDef.icon} ${esc(actLabel)}${inv.snap.name&&inv.snap.name!==actLabel?" · "+esc(inv.snap.name):""}`:`<b>${esc(inv.snap.n||"Allenamento")}</b>`;
   openSheet(`<div class="stack" data-invroom="${esc(room)}">
     <div class="row between"><h3>Invito ad allenarsi</h3><button type="button" class="small ghost" id="ivClose">Più tardi</button></div>
     <p class="sm"><b>${esc(sender)}</b> (${esc(inv.from.code)}) ti ha invitato: ${what}.</p>
-    ${isAct?`<p class="xs muted">Accettando parte il tuo timer${actDef.gps?" con GPS":""} e vedete in diretta tempo e distanza degli altri.</p>`:""}
+    ${isAct?`<p class="xs muted">Accettando parte il tuo timer${actDef.gps?" con GPS":""} e vedi in diretta tempo, distanza e statistiche dello sport degli altri.</p>`:""}
     <button type="button" class="pri block" id="ivAccept">${isAct?"Accetta e inizia":"Accetta e sincronizza"}</button>
     <button type="button" class="block danger" id="ivDecline">Rifiuta invito</button>
   </div>`,bd=>{
@@ -2762,14 +2800,16 @@ function openInvite(room){
         closeActiveActivity("finished");
         stopActivityTracking();
         const dayId=today(),d=day(dayId),now=Date.now();
-        const sport=sportExists(inv.snap.sport)?inv.snap.sport:"run",def=sportOf(sport);
+        const sport=ensureSharedSport(inv.snap),def=sportOf(sport);
         const members=obj(inv.members);
         members[S.profile.broCode]={name:S.profile.name||"Sport Bro",status:"accepted"};
         members[inv.from.code]={name:sender,status:"accepted"};
+        const myName=String(inv.snap.name||def.label);
         d.activity=cleanActivity({
-          id:uid(),type:sport,name:String(inv.snap.name||def.label),
+          id:uid(),type:sport,name:myName,
           start:now,live:true,useGps:!!def.gps,manual:false,
-          prevTrain:d.train,share:{room,host:inv.from.code,members},peers:{},distanceKm:0,route:[],splits:[]
+          prevTrain:d.train,share:{room,host:inv.from.code,members},peers:{},distanceKm:0,route:[],splits:[],
+          extra:initialActivityExtra(def,{poolM:obj(inv.snap.extra).poolM})
         });
         d.train="yes";
         S.sel=null;
@@ -3031,6 +3071,12 @@ function recheckNow(){
   toast("Sincronizzazione avviata…");
 }
 
+function storeActivityPeer(act,code,member,s,finished){
+  if(!act.peers)act.peers={};
+  if(!s||typeof s!=="object")return false;
+  act.peers[code]={name:broName(code,member&&member.name),dur:num(s.durationSec),dist:num(s.distanceKm),kcal:num(s.calories),extra:cleanExtra(s.extra),paused:!!s.paused,finished:!!finished,updatedAt:Date.now()};
+  return true;
+}
 function handleActivityIncoming(msg,aa,code,senderName){
   const act=aa.act,share=act.share,member=share.members[code];
   if(!member)return;
@@ -3040,6 +3086,7 @@ function handleActivityIncoming(msg,aa,code,senderName){
   if(msg.type==="decline"){
     if(member.status!=="declined"){member.status="declined";changed=true;toast(`${broName(code,senderName)} ha rifiutato l'invito`);}
   }else if(msg.type==="leave"){
+    if(msg.snap&&(msg.snap.kind==="activity"||msg.snap.sport)){storeActivityPeer(act,code,member,msg.snap,true);changed=true;}
     if(member.status!=="left"){member.status="left";changed=true;toast(`${broName(code,senderName)} ha terminato l'allenamento`);}
     if(act.peers&&act.peers[code])act.peers[code].finished=true;
   }else{
@@ -3050,17 +3097,20 @@ function handleActivityIncoming(msg,aa,code,senderName){
     if(member.status==="invited"){
       member.status="accepted";changed=true;
       toast(`${broName(code,senderName)} si è unito: ${sportOf(act.type).label.toLowerCase()}!`);
-      connectPeers();
     }
+    const beforeAccepted=new Set(Object.entries(share.members).filter(([c,m])=>c!==S.profile.broCode&&m.status==="accepted").map(([c])=>c));
     changed=mergeMembers(act,msg.members)||changed;
+    const fresh=Object.entries(share.members).filter(([c,m])=>c!==S.profile.broCode&&m.status==="accepted"&&!beforeAccepted.has(c)).map(([c])=>c);
     const s=obj(msg.snap);
-    if(s.kind==="activity"){
-      if(!act.peers)act.peers={};
-      act.peers[code]={name:broName(code,member.name),dur:num(s.durationSec),dist:num(s.distanceKm),kcal:num(s.calories),finished:false,updatedAt:Date.now()};
-      changed=true;
+    if(s.kind==="activity"||s.sport){
+      storeActivityPeer(act,code,member,s,false);changed=true;
     }
-    if(msg.type==="hello"&&share.members[code]?.status==="accepted"){
+    if((msg.type==="hello"||msg.type==="accept")&&share.members[code]?.status==="accepted"){
       send(code,{type:"state",kind:"activity",room:share.room,seq:++localStateSeq,snap:activitySnapshot(act),members:memberList(share)});
+    }
+    if(fresh.length){
+      fresh.forEach(c=>{if(c!==code&&share.members[c]?.status==="accepted")send(c,{type:"hello",kind:"activity",room:share.room,seq:++localStateSeq,snap:activitySnapshot(act),members:memberList(share)});});
+      connectPeers();
     }
   }
   if(changed){touch();if(S.tab==="allena")render();}
@@ -3142,6 +3192,7 @@ function handleIncoming(msg){
   if(msg.type==="decline"){
     if(member.status!=="declined"){member.status="declined";changed=true;toast(`${broName(code,senderName)} ha rifiutato l'invito`);}
   }else if(msg.type==="leave"){
+    if(msg.snap&&typeof msg.snap==="object")changed=mergeSnapshot(a.w,msg.snap,code)||changed;
     if(member.status!=="left"){member.status="left";changed=true;toast(`${broName(code,senderName)} ha terminato l'allenamento`);}
   }else if(msg.type==="accept"||msg.type==="hello"||msg.type==="state"){
     const seqKey=room+"|"+code;
@@ -3152,11 +3203,16 @@ function handleIncoming(msg){
     if(member.status==="invited"){
       member.status="accepted";changed=true;
       toast(`${broName(code,senderName)} si è unito all'allenamento!`);
+    }
+    const beforeAccepted=new Set(Object.entries(a.w.share.members).filter(([c,m])=>c!==S.profile.broCode&&m.status==="accepted").map(([c])=>c));
+    changed=mergeMembers(a.w,msg.members)||changed;
+    const fresh=Object.entries(a.w.share.members).filter(([c,m])=>c!==S.profile.broCode&&m.status==="accepted"&&!beforeAccepted.has(c)).map(([c])=>c);
+    changed=mergeSnapshot(a.w,msg.snap,code)||changed;
+    if((msg.type==="hello"||msg.type==="accept")&&member.status==="accepted")send(code,{type:"state",room,seq:++localStateSeq,snap:snapshot(a.w),members:memberList(a.w)});
+    if(fresh.length){
+      fresh.forEach(c=>{if(c!==code&&a.w.share.members[c]?.status==="accepted")send(c,{type:"hello",room,seq:++localStateSeq,snap:snapshot(a.w),members:memberList(a.w)});});
       connectPeers();
     }
-    changed=mergeMembers(a.w,msg.members)||changed;
-    changed=mergeSnapshot(a.w,msg.snap,code)||changed;
-    if(msg.type==="hello"&&member.status==="accepted")send(code,{type:"state",room,seq:++localStateSeq,snap:snapshot(a.w),members:memberList(a.w)});
   }
   if(changed){touch();render();}
 }
@@ -3282,7 +3338,7 @@ function cleanPeers(p){
   for(const[c,v]of Object.entries(obj(p))){
     if(!isValidBroCode(c))continue;
     const x=obj(v);
-    out[c]={name:String(x.name||"Sport Bro"),dur:num(x.dur),dist:num(x.dist),kcal:num(x.kcal),finished:!!x.finished,updatedAt:num(x.updatedAt)};
+    out[c]={name:String(x.name||"Sport Bro"),dur:num(x.dur),dist:num(x.dist),kcal:num(x.kcal),extra:cleanExtra(x.extra),paused:!!x.paused,finished:!!x.finished,updatedAt:num(x.updatedAt)};
   }
   return out;
 }
@@ -3322,7 +3378,7 @@ function cleanSet(s){
     w:num(s.w),r:num(s.r),t:num(s.t),
     stype:["N","W","D","F"].includes(s.stype)?s.stype:"N",
     rpe:num(s.rpe),
-    done:!!s.done,vd:num(s.vd),doneBy:String(s.doneBy||""),unlinked:!!s.unlinked,
+    done:!!s.done,vd:num(s.vd),doneBy:String(s.doneBy||""),unlinked:!!s.unlinked,uv:num(s.uv),
     vw:num(s.vw),vr:num(s.vr),del:!!s.del,dv:num(s.dv),hide:!!s.hide,
     wBy:String(s.wBy||""),rBy:String(s.rBy||"")
   };
@@ -6177,7 +6233,7 @@ function onActivityTick(){
   document.querySelectorAll("[data-act-kcal]").forEach(n=>n.textContent=fmt(estimateActivityCalories(act,dur)));
   document.querySelectorAll("[data-act-pace]").forEach(n=>n.textContent=def.pace==="speed"?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist));
   document.querySelectorAll("[data-act-pace100]").forEach(n=>n.textContent=fmtPace100(dur,dist));
-  if(act.share&&Date.now()-ACT_PUBLISH_AT>4500){ACT_PUBLISH_AT=Date.now();publishSoon();}
+  if(act.share&&Date.now()-ACT_PUBLISH_AT>3000){ACT_PUBLISH_AT=Date.now();publishSoon();}
   if(act.share&&Date.now()-ACT_LAST_SAVE>15000){ACT_LAST_SAVE=Date.now();flush();}
 }
 function startActivityGps(act){
@@ -6407,16 +6463,42 @@ function openActivityInvite(){
     bd.querySelector("#aiAdd").onclick=()=>openAddSportBro(code=>{if(code)inviteActivityPartners([code]);openActivityInvite();});
   });
 }
+function peerSummary(act,p){
+  if(!p)return"";
+  const def=sportOf(act.type),ex=cleanExtra(p.extra),dur=num(p.dur),dist=num(p.dist),bits=[fmtClock(dur*1000)];
+  if(p.paused)bits.push("in pausa");
+  if(def.mode==="pool"&&(ex.laps!==undefined||ex.poolM!==undefined)){
+    bits.push(`${Math.round(num(ex.laps))} vasche`);
+    if(dist>0.005)bits.push(`${fmt(dist,2)} km`);
+  }else if((def.mode==="racket"||def.mode==="team")&&ex.scoreA!==undefined){
+    bits.push(`${Math.round(num(ex.scoreA))}–${Math.round(num(ex.scoreB))}`);
+    if(num(ex.setsA)+num(ex.setsB))bits.push(`set ${Math.round(num(ex.setsA))}–${Math.round(num(ex.setsB))}`);
+  }else if(def.mode==="golf"&&(arr(ex.holeScores).length||num(ex.strokes)>0)){
+    bits.push(`${arr(ex.holeScores).length} buche · ${golfTotal(ex)} colpi`);
+    if(dist>0.005)bits.push(`${fmt(dist,2)} km`);
+  }else{
+    if(dist>0.01){
+      bits.push(`${fmt(dist,2)} km`);
+      if(dist>0.05&&dur>0)bits.push(def.pace==="speed"?fmtSpeedVal(dur,dist):fmtPaceVal(dur,dist));
+    }
+    if(def.mode==="combat"&&ex.rounds!==undefined)bits.push(`${Math.max(1,Math.round(num(ex.rounds)))} round`);
+    if(def.mode==="climb"&&ex.routes!==undefined)bits.push(`${Math.round(num(ex.routes))} vie`);
+    if(def.counter&&ex[def.counter.key]!==undefined)bits.push(`${Math.round(num(ex[def.counter.key]))} ${def.counter.label.toLowerCase()}`);
+  }
+  if(num(p.kcal)>0)bits.push(`${fmt(p.kcal)} kcal`);
+  if(p.finished)bits.push("terminato");
+  return bits.join(" · ");
+}
 function activityPeerPanel(act){
   const members=Object.entries(act.share.members).filter(([c])=>c!==S.profile.broCode);
   const rows=members.map(([code,m])=>{
     const p=act.peers&&act.peers[code];
     const label={invited:"Invito inviato, in attesa",accepted:"In diretta",declined:"Ha rifiutato",left:"Ha terminato"}[m.status]||"";
-    const stat=p&&m.status==="accepted"?` · ${fmtClock(num(p.dur)*1000)}${num(p.dist)>0.01?` · ${fmt(p.dist,2)} km`:num(p.kcal)>0?` · ${fmt(p.kcal)} kcal`:""}`:"";
+    const stat=p&&(m.status==="accepted"||m.status==="left")?` · ${peerSummary(act,p)}`:"";
     return`<div class="row between" data-key="am-${esc(code)}"><div class="grow"><span class="live-pill ${m.status==="accepted"?"":"off"}">${m.status==="accepted"?"<i class='live-dot'></i>":""}${esc(broName(code,m.name))}</span> <span class="xs muted">${label}${stat}</span></div>${m.status!=="accepted"?`<button type="button" class="small soft" data-reinvite-act="${esc(code)}">${m.status==="invited"?"Reinvia":"Invita"}</button>`:""}</div>`;
   }).join("");
   const err=netError&&Object.keys(NET.outbox).length?`<div class="note">Connessione assente: i dati ripartono appena torna la rete.</div>`:"";
-  return`<div class="subcard stack" style="gap:8px" data-key="actpartners">${rows}${err}<div class="row between"><span class="netstat xs ${relayAlive()?"":"bad"}">${esc(netStatText())}</span><button type="button" class="small ghost" id="btnRecheckAct">Sincronizza ora</button></div><span class="xs muted">Tempo e distanza in diretta con i tuoi Sport Bro</span></div>`;
+  return`<div class="subcard stack" style="gap:8px" data-key="actpartners">${rows}${err}<div class="row between"><span class="netstat xs ${relayAlive()?"":"bad"}">${esc(netStatText())}</span><button type="button" class="small ghost" id="btnRecheckAct">Sincronizza ora</button></div><span class="xs muted">Tempo, distanza e statistiche dello sport in diretta con i tuoi Sport Bro</span></div>`;
 }
 function splitsHtml(splits){
   let prev=0;
@@ -6746,13 +6828,7 @@ function startActivity(type,opts){
   const dayId=cur()||today(),d=day(dayId),now=Date.now();
   const useGps=!!opts.useGps&&!!def.gps;
   const name=String(opts.name||"").trim()||def.label;
-  const extra={};
-  if(def.mode==="pool"){extra.poolM=[25,50].includes(+opts.poolM)?+opts.poolM:25;extra.laps=0;}
-  else if(def.mode==="racket"||def.mode==="team"){extra.scoreA=0;extra.scoreB=0;extra.setsA=0;extra.setsB=0;}
-  else if(def.mode==="golf"){extra.hole=1;extra.strokes=0;extra.holeScores=[];}
-  else if(def.mode==="combat")extra.rounds=1;
-  else if(def.mode==="climb")extra.routes=0;
-  if(def.counter&&extra[def.counter.key]===undefined)extra[def.counter.key]=0;
+  const extra=initialActivityExtra(def,{poolM:opts.poolM});
   const act=cleanActivity({id:uid(),type,name,start:now,live:true,useGps,manual:false,prevTrain:d.train,distanceKm:0,route:[],splits:[],bros:[],caloriesManual:false,extra});
   d.activity=act;d.train="yes";
   if(dayId===today())S.sel=null;
@@ -7332,7 +7408,7 @@ function bindAllena(v){
       let lastIdx=-1;
       ex.sets.forEach((s,i)=>{if(setVisible(s))lastIdx=i;});
       const from=ex.sets[lastIdx]||{},old=ex.sets[lastIdx+1]||{},myCode=S.profile.broCode;
-      ex.sets[lastIdx+1]=cleanSet({w:from.w,r:from.r,t:from.t,unlinked:false,vw:stamp(old.vw),vr:stamp(old.vr),dv:stamp(old.dv),wBy:myCode,rBy:myCode});
+      ex.sets[lastIdx+1]=cleanSet({w:from.w,r:from.r,t:from.t,unlinked:false,vw:stamp(old.vw),vr:stamp(old.vr),dv:stamp(old.dv),vd:stamp(old.vd),uv:stamp(old.uv),wBy:myCode,rBy:myCode,doneBy:myCode});
       commit();
     });
     v.querySelectorAll("[data-delset]").forEach(b=>b.onclick=()=>{
@@ -7364,7 +7440,8 @@ function bindAllena(v){
       if(!f)return;
       const myCode=S.profile.broCode;
       f.s.unlinked=!f.s.unlinked;
-      if(!f.s.unlinked){f.s.vw=stamp(f.s.vw);f.s.vr=stamp(f.s.vr);f.s.wBy=myCode;f.s.rBy=myCode;}
+      f.s.uv=stamp(f.s.uv);
+      if(!f.s.unlinked){f.s.vw=stamp(f.s.vw);f.s.vr=stamp(f.s.vr);f.s.wBy=myCode;f.s.rBy=myCode;if(f.s.done){f.s.vd=stamp(f.s.vd);f.s.doneBy=myCode;}}
       toast(f.s.unlinked?"Serie desincronizzata: ora è personale solo sul tuo telefono":"Serie risincronizzata con il tuo Sport Bro");
       commit();
     });
@@ -7379,9 +7456,11 @@ function bindAllena(v){
         if(!prev){toast("Inserisci prima peso o ripetizioni");return;}
         f.s.w=prev.w;f.s.r=prev.r;f.s.t=prev.t;
         f.s.vw=stamp(f.s.vw);f.s.vr=stamp(f.s.vr);f.s.wBy=myCode;f.s.rBy=myCode;
-        if(!f.s.unlinked)publishSoon();
       }
       f.s.done=!f.s.done;
+      f.s.vd=stamp(f.s.vd);
+      f.s.doneBy=myCode;
+      if(!f.s.unlinked)publishSoon();
       touch();render();
       const restSec=f.ex.rest===undefined?90:num(f.ex.rest);
       if(f.s.done&&restSec>0)startRest(restSec);
