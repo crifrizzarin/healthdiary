@@ -466,10 +466,10 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
 .msg-applied button{min-height:28px;padding:2px 8px;font-size:12px}
 
 /* Scorrimento orizzontale tra le schermate principali */
-#view.swipe-next{animation:viewSwipeNext .36s cubic-bezier(.22,.85,.25,1)}
-#view.swipe-prev{animation:viewSwipePrev .36s cubic-bezier(.22,.85,.25,1)}
-@keyframes viewSwipeNext{from{opacity:0;transform:translateX(56px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes viewSwipePrev{from{opacity:0;transform:translateX(-56px) scale(.985)}to{opacity:1;transform:none}}
+#view.swipe-next{animation:viewSwipeNext .3s cubic-bezier(.25,.8,.25,1)}
+#view.swipe-prev{animation:viewSwipePrev .3s cubic-bezier(.25,.8,.25,1)}
+@keyframes viewSwipeNext{from{opacity:.45;transform:translate3d(34px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes viewSwipePrev{from{opacity:.45;transform:translate3d(-34px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion:reduce){#view.swipe-next,#view.swipe-prev,#page.page-in #pageBody{animation:none}}
 body{overflow-x:hidden}
 /* Scheletro di caricamento (skeleton) */
@@ -491,8 +491,8 @@ body{overflow-x:hidden}
 /* Pagina intera (sport, schede) */
 #page{position:fixed;inset:0;z-index:85;background-color:var(--bg);background-image:var(--bg-grad);overflow:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 #pageBody{max-width:680px;margin:0 auto}
-#page.page-in #pageBody{animation:pageIn .32s cubic-bezier(.22,.85,.25,1)}
-@keyframes pageIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+#page.page-in #pageBody{animation:pageIn .3s cubic-bezier(.25,.8,.25,1)}
+@keyframes pageIn{from{opacity:.3;transform:translate3d(28px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 .page-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;padding:2px 0 10px;background:linear-gradient(var(--bg) 72%,transparent)}
 .page-back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-sm);padding:0}
 .page-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -599,6 +599,43 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
 .train-goal .num{text-align:right;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
 .train-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .train-kpis .kpi-box b{font-size:14px;line-height:1.25}
+/* Nuovo hub Allenamento */
+.tr-title{font:800 24px/1.15 var(--head);letter-spacing:-.02em;margin:0}
+.tr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tr-stat{background:var(--sunk);border:1px solid var(--line);border-radius:16px;padding:11px 10px 10px;min-width:0}
+.tr-stat b{display:block;font:800 21px/1.1 var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-stat b em{font-style:normal;font:700 11px/1 var(--body);color:var(--muted);margin-left:2px}
+.tr-stat span{display:block;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:3px 0 7px}
+.tr-stat i{display:block;height:6px;border-radius:99px;background:var(--surface);overflow:hidden}
+.tr-stat i u{display:block;height:100%;border-radius:99px;background:var(--accent);text-decoration:none}
+.tr-mini{display:flex;flex-wrap:wrap;gap:6px}
+.tr-mini span{font-size:11px;font-weight:700;color:var(--muted);background:var(--sunk);border-radius:999px;padding:5px 10px}
+.tr-mini b{color:var(--ink);font-weight:800}
+.tr-sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tr-sec-head h3{margin:0}
+.tr-start{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:20px;padding:14px;background:var(--accent);color:var(--on-accent);cursor:pointer;box-shadow:var(--shadow-md);font:inherit}
+.tr-start:active{transform:scale(.99)}
+.tr-start-ico{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;flex:none}
+.tr-start b{display:block;font:800 17px/1.15 var(--head)}
+.tr-start small{display:block;font-size:11px;font-weight:600;opacity:.88;margin-top:2px;line-height:1.3}
+.tr-start-go{font-size:12px;font-weight:900;background:rgba(255,255,255,.22);border-radius:999px;padding:7px 12px;white-space:nowrap;flex:none}
+.tr-quick{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tr-quick::-webkit-scrollbar{display:none}
+.tr-q{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px 6px 6px;font-weight:700;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.tr-q:hover{border-color:var(--accent);background:var(--soft)}
+.tr-q-ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}
+.tr-links{display:flex;flex-wrap:wrap;gap:6px}
+.tr-links button{font-size:11.5px;padding:6px 11px;min-height:34px;border-radius:999px}
+.tr-plan{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;background:var(--sunk);border:1px solid transparent;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.tr-plan:hover{border-color:var(--accent);background:var(--soft)}
+.tr-plan .tp-ico{width:40px;height:40px;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:19px;flex:none}
+.tr-plan .tp-name{display:block;font:700 14px/1.25 var(--body);overflow-wrap:anywhere}
+.tr-plan .tp-sub{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.tr-plan .tp-go{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:11px;flex:none}
+.tr-plan .tp-btns{display:flex;gap:4px;flex:none}
+.tr-plan .tp-btns button{width:32px;height:32px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12px;padding:0;cursor:pointer}
+.tr-plan .tp-btns button.danger{color:var(--bad)}
+@media (max-width:420px){.tr-stat b{font-size:18px}.tr-stat b em{font-size:10px}.tr-start-go{padding:6px 10px}}
 .sport-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sport-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 5px 9px;min-height:96px;box-shadow:var(--shadow-sm);font-weight:700}
 .sport-tile:hover{border-color:var(--accent);background:var(--soft)}
@@ -6592,43 +6629,54 @@ function goalBar(label,val,goal,unit){
   return`<div class="train-goal"><span>${label}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="num">${fmt(val,unit?1:0)} / ${fmt(goal,0)}${unit?" "+unit:unit===undefined?"":unit}</span></div>`;
 }
 function trainingHero(){
-  const st=trainingStats(),g=S.profile.trainGoals,hk=window.diarioHealth;
-  const hkReady=!!(hk&&(hk.updated||arr(hk.workouts).length));
-  return`<section class="train-hero stack" data-key="thero">
+  const st=trainingStats(),g=S.profile.trainGoals;
+  const pct=(v,goal)=>goal>0?Math.min(100,Math.round(num(v)/num(goal)*100)):0;
+  const cell=(v,goal,label,suffix)=>`<div class="tr-stat"><b>${v}<em>/${fmt(goal,0)}${suffix?" "+suffix:""}</em></b><span>${label}</span><i><u style="width:${pct(v,goal)}%"></u></i></div>`;
+  return`<section class="panel stack" data-key="thero">
     <div class="row between" style="align-items:flex-start">
-      <div><h2>Allenamento</h2><span class="xs muted">Forza, corsa, bici, nuoto, HIIT e ogni sport</span></div>
-      <button type="button" class="small soft" id="btnHealthSync" title="Sincronizza Apple Health">${hkReady?"♥ Salute":"♥ Salute"}</button>
+      <div><h2 class="tr-title">Allenamento</h2><span class="xs muted">${esc(long(today()))}</span></div>
+      <button type="button" class="small soft" id="btnHealthSync" title="Sincronizza Apple Health">♥ Salute</button>
     </div>
-    <div class="train-goals">
-      ${goalBar("Sedute",st.sessions,g.sessions,"")}
-      ${goalBar("Minuti attivi",st.minutes,g.minutes,"")}
-      ${goalBar("Chilometri",st.km,g.km,"km")}
+    <div class="tr-stats">
+      ${cell(st.sessions,g.sessions,"Sedute")}
+      ${cell(st.minutes,g.minutes,"Minuti")}
+      ${cell(fmt(st.km,1),g.km,"Km")}
     </div>
-    <div class="train-kpis">
-      <div class="kpi-box"><span>Questa settimana</span><b>${st.sessions} sedute</b></div>
-      <div class="kpi-box"><span>Giorni attivi</span><b>${st.activeDays}/7</b></div>
-      <div class="kpi-box"><span>Distanza</span><b>${fmt(st.km,1)} km</b></div>
-      <div class="kpi-box"><span>Peso sollevato</span><b>${fmtTons(st.kg)}</b></div>
-    </div>
+    <div class="tr-mini"><span>🔥 <b>${st.activeDays}/7</b> giorni attivi</span><span>🏋️ <b>${fmtTons(st.kg)}</b> sollevati</span></div>
   </section>`;
 }
 function sportHubSection(){
-  const subs={strength:"Schede e muscoli",run:"GPS e parziali",walk:"GPS e passi",bike:"GPS e velocità",swim:"Vasche e ritmo",hike:"GPS e percorso",hiit:"Timer e calorie",mobility:"Stretching e yoga",row:"Tempo e colpi",other:"Timer o GPS"};
-  const moreCount=SPORT_CATS.reduce((a,c)=>a+c.keys.length,0);
+  const plans=workoutPlans(),removedCount=arr(S.profile.removedPlans).length;
+  const planMuscles=pl=>[...new Set(arr(pl.ex).map(e=>exInfo(e.name).muscle))].slice(0,3).join(" · ")||"Muscoli";
   return`<section class="panel stack" data-key="sports">
-    <div class="row between"><div><h3>Sport</h3><span class="xs muted">Scegli lo sport: la schermata cambia in base all'attività</span></div><span class="tag">${PRIMARY_SPORTS.length} + altri</span></div>
-    <div class="sport-grid">
-      ${PRIMARY_SPORTS.filter(sportExists).map(k=>{const def=sportOf(k);return`<button type="button" class="sport-tile" data-sport="${k}"><span class="sport-ico" style="background:${def.bg};color:${def.color}">${def.icon}</span><b>${esc(def.label)}</b><small>${esc(subs[k]||def.desc)}</small></button>`;}).join("")}
+    <div class="tr-sec-head"><h3>Inizia ora</h3><button type="button" class="small ghost" id="btnAllSports">Tutti gli sport ›</button></div>
+    <button type="button" class="tr-start" data-sport="strength">
+      <span class="tr-start-ico">🏋️</span>
+      <span class="grow"><b>Forza</b><small>Schede, mappa muscolare, serie e carichi</small></span>
+      <span class="tr-start-go">Inizia</span>
+    </button>
+    <div class="tr-quick">
+      ${PRIMARY_SPORTS.filter(k=>k!=="strength"&&sportExists(k)).map(k=>{const d=sportOf(k);return`<button type="button" class="tr-q" data-sport="${k}"><span class="tr-q-ico" style="background:${d.bg};color:${d.color}">${d.icon}</span>${esc(d.label)}</button>`;}).join("")}
     </div>
-    <div class="sport-more-row">
-      <button type="button" class="sport-more" id="btnAllSports"><span class="sm-ico" style="background:${SPORTS.tennis.bg}">🎾</span><span class="grow"><b>Tutti gli altri sport</b><small>Tennis, golf, calcio, sci, boxe e altri ${moreCount}</small></span><span class="sm-arrow">›</span></button>
-      <button type="button" class="sport-more" id="btnCustomSport"><span class="sm-ico" style="background:#ede9fe">✨</span><span class="grow"><b>Crea il tuo sport</b><small>Nome, icona e schermata</small></span><span class="sm-arrow">›</span></button>
+    <div class="tr-links">
+      <button type="button" class="small" id="btnCustomSport">✨ Crea il tuo sport</button>
+      <button type="button" class="small" id="btnManualActivity">＋ Attività manuale</button>
+      <button type="button" class="small" id="btnIntervalTimer">⏱ Timer intervalli</button>
+      <button type="button" class="small" id="btnTrainGoals">🎯 Obiettivi</button>
     </div>
-    <div class="tool-row">
-      <button type="button" class="soft" id="btnManualActivity">＋ Attività manuale</button>
-      <button type="button" id="btnIntervalTimer">⏱ Timer intervalli</button>
-      <button type="button" id="btnTrainGoals">🎯 Obiettivi settimanali</button>
+  </section>
+  <section class="panel stack" data-key="plans">
+    <div class="row between"><div><h3>Le tue schede</h3><span class="xs muted">Tocca una scheda per allenarti</span></div><button type="button" class="small soft" id="btnCreateWorkoutPlan">+ Nuova</button></div>
+    <div class="stack" style="gap:8px">
+      ${plans.map(pl=>`<div class="tr-plan" data-openplan="${esc(pl.id)}" role="button" tabindex="0">
+        <span class="tp-ico">🏋️</span>
+        <span class="grow" style="min-width:0"><b class="tp-name">${esc(pl.name)}</b><span class="tp-sub">${esc(planMuscles(pl))} · ${arr(pl.ex).length} esercizi</span></span>
+        <span class="tp-btns"><button type="button" data-editplan="${esc(pl.id)}" aria-label="Modifica scheda ${esc(pl.name)}">✎</button><button type="button" class="danger" data-delplan="${esc(pl.id)}" aria-label="Elimina scheda ${esc(pl.name)}">✕</button></span>
+        <span class="tp-go">▶</span>
+      </div>`).join("")||`<p class="xs muted">Nessuna scheda: creane una con "+ Nuova" oppure inizia un allenamento libero.</p>`}
     </div>
+    <button type="button" class="small soft block" id="btnFreeWork">+ Allenamento libero</button>
+    ${removedCount?`<button type="button" class="small ghost block" id="btnRestoreWorkoutPlans">Ripristina schede predefinite</button>`:""}
   </section>`;
 }
 function activityCardHtml(a,dayId){
@@ -9541,32 +9589,37 @@ routineSwReady=registerRoutineServiceWorker();
 loadNet();
 loadState();
 applyTheme();
-S.ready=true;
-showStatus();
-render();
-renderAuthGate();
-handleInviteLink();
-if(window.diarioHealth)healthKitIncoming(window.diarioHealth);   // dati gia' presenti prima del caricamento
-refreshHealthKit();
-startNetwork();
-initCloud();
-queuePush(3000);
-if(/[?&]open=advice\b/.test(location.search)){
-  S.tab="oggi";S.sel=null;render();
-  try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
-  setTimeout(async()=>{
-    await maybeAutoEveningAdvice(true);
-    const card=$("#eveningCard");if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
-  },1200);
-}else setTimeout(()=>maybeAutoEveningAdvice(),4000);
-setInterval(()=>maybeAutoEveningAdvice(),60*1000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshHealthKit();setTimeout(()=>maybeAutoEveningAdvice(),1500);}});
-if(hasUnlockedSession()&&NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
-
-const peerScript=document.createElement("script");
-peerScript.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-peerScript.onload=()=>{ensurePeer();};
-document.head.appendChild(peerScript);
+function bootApp(){
+  S.ready=true;
+  const bv=$("#view");if(bv)bv.removeAttribute("aria-busy");
+  showStatus();
+  render();
+  renderAuthGate();
+  handleInviteLink();
+  if(window.diarioHealth)healthKitIncoming(window.diarioHealth);   // dati gia' presenti prima del caricamento
+  refreshHealthKit();
+  startNetwork();
+  initCloud();
+  queuePush(3000);
+  if(/[?&]open=advice\b/.test(location.search)){
+    S.tab="oggi";S.sel=null;render();
+    try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
+    setTimeout(async()=>{
+      await maybeAutoEveningAdvice(true);
+      const card=$("#eveningCard");if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
+    },1200);
+  }else setTimeout(()=>maybeAutoEveningAdvice(),4000);
+  setInterval(()=>maybeAutoEveningAdvice(),60*1000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshHealthKit();setTimeout(()=>maybeAutoEveningAdvice(),1500);}});
+  if(hasUnlockedSession()&&NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
+  const peerScript=document.createElement("script");
+  peerScript.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+  peerScript.onload=()=>{ensurePeer();};
+  document.head.appendChild(peerScript);
+}
+/* Il caricamento a scheletro resta visibile almeno mezzo secondo, poi parte l'app. */
+const SKELETON_MIN_MS=600;
+setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(bootApp)),Math.max(0,SKELETON_MIN_MS-performance.now()));
 </script>
 </body>
 </html>
