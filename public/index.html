@@ -466,11 +466,37 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
 .msg-applied button{min-height:28px;padding:2px 8px;font-size:12px}
 
 /* Scorrimento orizzontale tra le schermate principali */
-#view.swipe-next{animation:viewSwipeNext .24s cubic-bezier(.22,.8,.22,1)}
-#view.swipe-prev{animation:viewSwipePrev .24s cubic-bezier(.22,.8,.22,1)}
-@keyframes viewSwipeNext{from{opacity:.55;transform:translateX(28px)}to{opacity:1;transform:none}}
-@keyframes viewSwipePrev{from{opacity:.55;transform:translateX(-28px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#view.swipe-next,#view.swipe-prev{animation:none}}
+#view.swipe-next{animation:viewSwipeNext .36s cubic-bezier(.22,.85,.25,1)}
+#view.swipe-prev{animation:viewSwipePrev .36s cubic-bezier(.22,.85,.25,1)}
+@keyframes viewSwipeNext{from{opacity:0;transform:translateX(56px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes viewSwipePrev{from{opacity:0;transform:translateX(-56px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#view.swipe-next,#view.swipe-prev,#page.page-in #pageBody{animation:none}}
+body{overflow-x:hidden}
+/* Scheletro di caricamento (skeleton) */
+.skel{position:relative;overflow:hidden;background:var(--sunk);border-radius:14px;--skel-hi:rgba(255,255,255,.6)}
+.skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--skel-hi),transparent);animation:skelShimmer 1.35s ease-in-out infinite}
+@keyframes skelShimmer{100%{transform:translateX(100%)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .skel{--skel-hi:rgba(255,255,255,.08)}}
+:root[data-theme="dark"] .skel{--skel-hi:rgba(255,255,255,.08)}
+.skel-sk{display:flex;flex-direction:column;gap:14px;padding-top:2px}
+.skel-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px}
+.skel-row{display:flex;align-items:center;gap:12px}
+.skel-col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.skel-line{height:12px;border-radius:99px}
+.skel-dot{width:44px;height:44px;border-radius:14px;flex:none}
+.skel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.skel-box{height:92px;border-radius:18px}
+.skel-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.skel-bars .skel{height:54px;border-radius:14px}
+/* Pagina intera (sport, schede) */
+#page{position:fixed;inset:0;z-index:85;background-color:var(--bg);background-image:var(--bg-grad);overflow:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#pageBody{max-width:680px;margin:0 auto}
+#page.page-in #pageBody{animation:pageIn .32s cubic-bezier(.22,.85,.25,1)}
+@keyframes pageIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.page-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;padding:2px 0 10px;background:linear-gradient(var(--bg) 72%,transparent)}
+.page-back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-sm);padding:0}
+.page-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.page-open{overflow:hidden}
 
 #sheet{
   position:fixed;inset:0;background:var(--scrim);z-index:80;
@@ -735,49 +761,49 @@ body.itimer-on .wrap{padding-bottom:250px}
 @keyframes zenPulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.04)}}
 .sp-timer.flavor-machine .sp-clock{font-size:58px}
 .sp-timer.flavor-focus .sp-clock{font-size:60px}
-/* Forza: stile Hevy con mappa muscolare */
-.hevy-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#0b0f14 0%,#111821 60%,#0c1117 100%);color:#f3f6f9;border-radius:26px;padding:15px;border:1px solid #1f2a36;box-shadow:0 18px 40px rgba(4,8,14,.28);display:flex;flex-direction:column;gap:14px;--mb-base:#26313d;--mb-on:#a3e635;--line:#24303c;--muted:#93a4b5;--surface:#151d27;--soft:#18222d;--ink:#f3f6f9}
-.hevy-hero::after{content:"";position:absolute;right:-64px;top:-64px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.17),transparent 70%);pointer-events:none}
+/* Forza: mappa muscolare */
+.hevy-hero{position:relative;overflow:hidden;background:var(--surface);color:var(--ink);border-radius:26px;padding:15px;border:1px solid var(--line);box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:14px;--mb-base:var(--sunk);--mb-on:var(--accent)}
+.hevy-hero::after{content:"";position:absolute;right:-64px;top:-64px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.16),transparent 70%);pointer-events:none}
 .hevy-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;position:relative;z-index:1}
 .hevy-top>div{min-width:0;flex:1}
-.hevy-kicker{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#a3e635;background:rgba(163,230,53,.12);padding:4px 9px;border-radius:999px}
-.hevy-hero #wTitle{font:800 21px/1.2 var(--head);color:#fff;background:transparent;border:0;padding:0;margin-top:6px;width:100%;min-width:0}
-.hevy-hero #wTitle:focus{outline:1px solid #a3e635;border-radius:6px}
-.hevy-finish{background:#a3e635;color:#0b0f14;border:0;border-radius:12px;padding:10px 15px;font-weight:900;font-size:13px;cursor:pointer;flex:none}
+.hevy-kicker{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--soft);padding:4px 9px;border-radius:999px}
+.hevy-hero #wTitle{font:800 21px/1.2 var(--head);color:var(--ink);background:transparent;border:0;padding:0;margin-top:6px;width:100%;min-width:0}
+.hevy-hero #wTitle:focus{outline:1px solid var(--accent);border-radius:6px}
+.hevy-finish{background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:10px 15px;font-weight:900;font-size:13px;cursor:pointer;flex:none}
 .hevy-muscles{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;position:relative;z-index:1}
-.hevy-body{background:rgba(255,255,255,.04);border:1px solid #1f2a36;border-radius:18px;padding:6px}
+.hevy-body{background:var(--sunk);border:1px solid var(--line);border-radius:18px;padding:6px}
 .hevy-body svg{display:block;width:100%;height:auto}
-.hevy-label{font-size:10px;font-weight:900;color:#8fa0b1;text-transform:uppercase;letter-spacing:.08em}
+.hevy-label{font-size:10px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .hevy-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
-.hevy-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#e7edf3;background:#18232e;border:1px solid #283746;border-radius:999px;padding:4px 9px}
-.hevy-chip i{width:6px;height:6px;border-radius:50%;background:#a3e635;display:inline-block}
-.hevy-chip em{font-style:normal;color:#93a4b5}
+.hevy-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.hevy-chip i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.hevy-chip em{font-style:normal;color:var(--muted)}
 .hevy-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.hevy-kpis div{background:rgba(255,255,255,.04);border:1px solid #1f2a36;border-radius:12px;padding:7px 4px;text-align:center;min-width:0}
-.hevy-kpis b{display:block;font:800 14px/1.15 var(--head);color:#fff;white-space:nowrap}
-.hevy-kpis span{display:block;font-size:9px;font-weight:800;color:#8fa0b1;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.hevy-kpis div{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center;min-width:0}
+.hevy-kpis b{display:block;font:800 14px/1.15 var(--head);color:var(--ink);white-space:nowrap}
+.hevy-kpis span{display:block;font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
 .body-svg{display:block}
 .body-svg .mb-off{fill:var(--mb-base,#dbe2e8)}
 .body-svg .mb-on{fill:var(--mb-on,#2f80ed)}
-.hevy-sheet{background:#0b1015;color:#f3f6f9;border-radius:20px;padding:12px;margin:-4px;--line:#1f2a36;--muted:#8fa0b1;--surface:#111821;--soft:#18222d;--sunk:#0e141b;--ink:#f3f6f9}
-.hevy-sheet h3{color:#fff}
-.hevy-sheet .row.between>button.ghost{color:#cbd5e1;background:#18232d;border:1px solid #24303c}
-.hevy-sheet .field{color:#93a4b5}
-.hevy-plan{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:#0e141b;border:1px solid #1f2a36;color:#f3f6f9;border-radius:16px;padding:11px 12px;cursor:pointer}
-.hevy-plan:hover{border-color:#a3e635}
+.hevy-sheet{background:transparent;color:var(--ink);border-radius:20px;padding:0;margin:0;--mb-base:var(--sunk);--mb-on:var(--accent)}
+.hevy-sheet h3{color:var(--ink)}
+.hevy-sheet .row.between>button.ghost{color:var(--ink);background:var(--soft);border:1px solid var(--line)}
+.hevy-sheet .field{color:var(--muted)}
+.hevy-plan{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:11px 12px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.hevy-plan:hover{border-color:var(--accent)}
 .hevy-plan .grow{min-width:0}
 .hevy-plan .grow b{display:block;font-size:14px}
-.hevy-plan .grow small{display:block;font-size:10px;color:#8fa0b1;font-weight:700;margin-top:2px;line-height:1.3}
-.hevy-plan .go{color:#a3e635;font-weight:900;font-size:12px;white-space:nowrap}
-.hevy-free-ico{width:38px;height:38px;border-radius:12px;background:rgba(163,230,53,.14);color:#a3e635;display:grid;place-items:center;font-size:19px;flex:none}
+.hevy-plan .grow small{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.3}
+.hevy-plan .go{color:var(--accent);font-weight:900;font-size:12px;white-space:nowrap}
+.hevy-free-ico{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:19px;flex:none}
 .hevy-plan-btns{display:flex;gap:4px;flex:none}
-.hevy-plan-btns button{background:#18232e;border:1px solid #283746;color:#cbd5e1;border-radius:9px;padding:6px 7px;font-size:11px;font-weight:700;cursor:pointer}
-.hevy-plan-btns button.danger{color:#fca5a5}
+.hevy-plan-btns button{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:6px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.hevy-plan-btns button.danger{color:var(--bad)}
 .ex-head{align-items:center}
 .ex-mini-body{width:52px;height:48px;border-radius:12px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;flex:none;--mb-base:#d8e0e8;--mb-on:#2f80ed}
 .ex-mini-body .body-svg{width:44px;height:42px}
 .ex-muscle-line b{color:var(--accent);font-weight:800}
-.sp-sheet-hevy-wrap{background:#0b1015;border-radius:22px}
+.sp-sheet-hevy-wrap{background:var(--surface);border-radius:22px}
 @media (max-width:420px){
   .hevy-muscles{grid-template-columns:104px minmax(0,1fr);gap:9px}
   .sp-hero-num b{font-size:52px}
@@ -816,12 +842,21 @@ body.itimer-on .wrap{padding-bottom:250px}
       </button>
     </div>
   </header>
-  <main id="view" class="stack"><div class="panel muted">Caricamento…</div></main>
+  <main id="view" class="stack" aria-busy="true"><div class="skel-sk" role="status" aria-label="Caricamento in corso">
+    <div class="skel-card">
+      <div class="skel-row"><div class="skel skel-dot"></div><div class="skel-col"><div class="skel skel-line" style="width:55%"></div><div class="skel skel-line" style="width:34%"></div></div></div>
+      <div class="skel skel-line" style="width:88%;height:44px;border-radius:16px"></div>
+      <div class="skel-bars"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </div>
+    <div class="skel-grid"><div class="skel skel-box"></div><div class="skel skel-box"></div><div class="skel skel-box"></div><div class="skel skel-box"></div></div>
+    <div class="skel-card"><div class="skel skel-line" style="width:42%"></div><div class="skel skel-line" style="width:82%"></div><div class="skel skel-line" style="width:64%"></div></div>
+  </div></main>
 </div>
 
 <nav aria-label="Sezioni"><div id="tabs"></div></nav>
 <div id="authGate" hidden></div>
 <div id="sheet" hidden><div role="dialog" aria-modal="true" id="sheetBody"></div></div>
+<div id="page" hidden><div id="pageBody"></div></div>
 <div id="rest" hidden></div>
 <div id="itimer" class="itimer" hidden></div>
 <div id="toast" hidden></div>
@@ -4347,11 +4382,11 @@ async function nativeNotifySync(){
   if(active){
     const horizon=14*86400e3;
     const toItem=([id,e])=>({id,at:Math.floor(e.at/1000),title:e.title,body:e.body,url:e.url||""});
-    // Prima gli avvisi normali dei prossimi giorni (max 46), poi i promemoria persistenti (ogni 15 min) nei posti rimasti (max 60 totali).
-    const base=Object.entries(plannedEvents(14,horizon,0)).map(toItem).sort((a,b)=>a.at-b.at).slice(0,46);
-    const room=Math.max(0,60-base.length);
-    const repeats=room?Object.entries(routineRepeatEvents(14,horizon)).map(toItem).sort((a,b)=>a.at-b.at).slice(0,room):[];
-    items=[...base,...repeats].sort((a,b)=>a.at-b.at);
+    // Avvisi normali e promemoria persistenti (ogni ora) dei prossimi giorni, in ordine di orario (max 60 totali).
+    const base=Object.entries(plannedEvents(14,horizon,0)).map(toItem);
+    const repeats=Object.entries(routineRepeatEvents(14,horizon)).map(toItem);
+    items=[...base,...repeats].sort((a,b)=>a.at-b.at).slice(0,60);
+
   }
   const r=await nativeNotifyCall("sync",{items});
   if(r){
@@ -4695,7 +4730,30 @@ function closeSheet(){
   const sh=$("#sheet");if(sh)sh.hidden=true;
 }
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const pg=$("#page");if(pg&&!pg.hidden)closePage();else if(!$("#sheet").hidden)closeSheet();});
+let pageOnClose=null;
+/* Pagina intera: si apre a tutto schermo e si chiude con la freccia in alto. */
+function openPage(html,bind,onClose){
+  if(sheetOnClose){try{sheetOnClose();}catch(e){}sheetOnClose=null;}
+  closeSheet();
+  const pg=$("#page"),bd=$("#pageBody");
+  bd.innerHTML=`<div class="page-bar"><button type="button" class="page-back" id="pageBack" aria-label="Torna indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div id="pageContent"></div>`;
+  const ct=bd.querySelector("#pageContent");
+  ct.innerHTML=html;
+  pg.hidden=false;
+  document.body.classList.add("page-open");
+  pg.scrollTop=0;
+  pg.classList.remove("page-in");void pg.offsetWidth;pg.classList.add("page-in");
+  pageOnClose=typeof onClose==="function"?onClose:null;
+  const bk=bd.querySelector("#pageBack");if(bk)bk.onclick=closePage;
+  if(bind)bind(ct);
+}
+function closePage(){
+  const pg=$("#page");if(!pg||pg.hidden)return;
+  if(pageOnClose){try{pageOnClose();}catch(e){}pageOnClose=null;}
+  pg.hidden=true;document.body.classList.remove("page-open");
+  const bd=$("#pageBody");if(bd)bd.innerHTML="";
+}
 function confirmSheet(title,text,okLabel,onOk){
   openSheet(`<div class="stack">
     <h3>${esc(title)}</h3><p class="sm muted">${esc(text)}</p>
@@ -5443,7 +5501,7 @@ function openRoutineTaskEditor(existing){
         </div>
         <label class="supp-row ${remind?"checked":""}">
           <input type="checkbox" id="rtRemind" ${remind?"checked":""}>
-          <span class="grow"><b>Promemoria persistente</b><br><span class="xs muted">Ti avvisa all'orario scelto e poi ogni 15 minuti finché non spunti l'attività</span></span>
+          <span class="grow"><b>Promemoria persistente</b><br><span class="xs muted">Ti avvisa all'orario scelto e poi ogni ora finché non spunti l'attività</span></span>
         </label>
         <label class="field">Note (opzionale)
           <input id="rtNote" placeholder="Es. A stomaco pieno…" value="${esc(noteDraft)}">
@@ -5883,7 +5941,7 @@ function viewRoutine(){
                 <b style="${done?"text-decoration:line-through;opacity:.75":""}">${esc(r.title)}</b>
                 ${overdue?`<span class="tag" style="background:var(--warn);color:#fff;font-size:10px;padding:2px 7px">Da spuntare</span>`:""}
               </div>
-              <span class="xs muted">${esc(routineScheduleLabel(r))}${r.remind?" · 🔔 ogni 15 min":""}</span>
+              <span class="xs muted">${esc(routineScheduleLabel(r))}${r.remind?" · 🔔 ogni ora":""}</span>
               ${r.note?`<div class="xs muted" style="margin-top:2px">${esc(r.note)}</div>`:""}
             </div>
             ${hasVideo?`<button type="button" class="small soft" data-rtvid="${esc(r.id)}" aria-label="Guarda video guida">▶ Video</button>`:""}
@@ -6831,7 +6889,7 @@ function startActivity(type,opts){
   const extra=initialActivityExtra(def,{poolM:opts.poolM});
   const act=cleanActivity({id:uid(),type,name,start:now,live:true,useGps,manual:false,prevTrain:d.train,distanceKm:0,route:[],splits:[],bros:[],caloriesManual:false,extra});
   d.activity=act;d.train="yes";
-  if(dayId===today())S.sel=null;
+  if(dayId===today())S.sel=null;closePage();
   touch();
   closeSheet();
   setTab("allena");
@@ -6845,8 +6903,8 @@ function startActivity(type,opts){
 function openStrengthStart(){
   const allPlans=workoutPlans();
   const planMuscles=pl=>[...new Set(pl.ex.map(e=>exInfo(e.name).muscle))].slice(0,4);
-  openSheet(`<div class="hevy-sheet stack">
-    <div class="row between"><div><span class="hevy-kicker">FORZA · STILE HEVY</span><h3 style="margin:6px 0 0">Scegli la scheda</h3></div><button type="button" class="small ghost" id="ssClose">Chiudi</button></div>
+  openPage(`<div class="hevy-sheet stack">
+    <div class="row between"><div><span class="hevy-kicker">FORZA</span><h3 style="margin:6px 0 0">Scegli la scheda</h3></div><button type="button" class="small ghost" id="ssClose">Chiudi</button></div>
     <p class="xs" style="color:#93a4b5;margin:0">Dentro ogni allenamento trovi la mappa muscolare, il gruppo che stai allenando, serie, carichi e storico.</p>
     <div class="stack" style="gap:8px">
       <div class="hevy-plan" data-ss-plan="__free" role="button" tabindex="0"><span class="hevy-free-ico">＋</span><div class="grow"><b>Allenamento libero</b><small>Aggiungi gli esercizi mentre ti alleni</small></div><span class="go">Inizia →</span></div>
@@ -6854,15 +6912,15 @@ function openStrengthStart(){
     </div>
     <button type="button" class="small block" id="ssCreate">+ Crea nuova scheda</button>
   </div>`,bd=>{
-    bd.querySelector("#ssClose").onclick=closeSheet;
-    const start=id=>{closeSheet();const pl=id==="__free"?null:allPlans.find(x=>x.id===id);promptStartWorkout(pl);};
+    bd.querySelector("#ssClose").onclick=closePage;
+    const start=id=>{closePage();const pl=id==="__free"?null:allPlans.find(x=>x.id===id);promptStartWorkout(pl);};
     bd.querySelectorAll("[data-ss-plan]").forEach(el=>{
       el.onclick=e=>{if(e.target.closest("[data-ss-edit],[data-ss-del]"))return;start(el.dataset.ssPlan);};
       el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();start(el.dataset.ssPlan);}};
     });
-    bd.querySelectorAll("[data-ss-edit]").forEach(b=>b.onclick=e=>{e.stopPropagation();const pl=allPlans.find(x=>x.id===b.dataset.ssEdit);closeSheet();if(pl)openWorkoutPlanEditor(pl);});
+    bd.querySelectorAll("[data-ss-edit]").forEach(b=>b.onclick=e=>{e.stopPropagation();const pl=allPlans.find(x=>x.id===b.dataset.ssEdit);closePage();if(pl)openWorkoutPlanEditor(pl);});
     bd.querySelectorAll("[data-ss-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();const pl=allPlans.find(x=>x.id===b.dataset.ssDel);if(!pl)return;confirmSheet("Eliminare questa scheda?",`La scheda “${pl.name}” non apparirà più nell'elenco.`,"Elimina",()=>{editProfile(p=>{if(pl.builtin){if(!Array.isArray(p.removedPlans))p.removedPlans=[];if(!p.removedPlans.includes(pl.id))p.removedPlans.push(pl.id);}else p.customPlans=arr(p.customPlans).filter(x=>x.id!==pl.id);});openStrengthStart();});});
-    bd.querySelector("#ssCreate").onclick=()=>{closeSheet();openWorkoutPlanEditor();};
+    bd.querySelector("#ssCreate").onclick=()=>{closePage();openWorkoutPlanEditor();};
   });
 }
 function openSportStart(type,preselected,gpsPref){
@@ -6893,7 +6951,7 @@ function openSportStart(type,preselected,gpsPref){
       </div>
       <button type="button" class="pri block" id="spGo" style="background:${def.color};border-color:${def.color}">${selected.size?`Avvia e invita ${selected.size} Sport Bro`:`Avvia ${esc(def.label.toLowerCase())}`}</button>
     </div>`;
-    bd.querySelector("#spClose").onclick=closeSheet;
+    bd.querySelector("#spClose").onclick=closePage;
     const gpsChk=bd.querySelector("#spGps");
     if(gpsChk)gpsChk.onchange=()=>{useGps=gpsChk.checked;draw(bd);};
     bd.querySelectorAll("[data-spm]").forEach(b=>b.onclick=()=>{poolM=+b.dataset.spm;draw(bd);});
@@ -6901,7 +6959,7 @@ function openSportStart(type,preselected,gpsPref){
     bd.querySelector("#spAddBro").onclick=()=>openAddSportBro(code=>{if(code)selected.add(code);openSportStart(type,[...selected],useGps);});
     bd.querySelector("#spGo").onclick=()=>{const name=bd.querySelector("#spName")?.value.trim()||"";startActivity(type,{bros:[...selected],useGps,name,poolM});};
   }
-  openSheet("",draw);
+  openPage("",draw);
 }
 function sportModeLabel(m){return{gps:"GPS e mappa",pool:"Vasche",racket:"Segnapunti",team:"Segnapunti",golf:"Scorecard",combat:"Round",climb:"Vie",timer:"Timer"}[m]||"Timer";}
 function sportOptionsHtml(sel,nixStrength){
@@ -6915,7 +6973,7 @@ function sportOptionsHtml(sel,nixStrength){
 function openSportsCatalog(cat,query){
   let curCat=cat||"Tutti",q=query||"";
   const secondaryAll=()=>SPORT_CATS.reduce((a,c)=>a.concat(c.keys.filter(sportExists)),[]);
-  openSheet("",bd=>{
+  openPage("",bd=>{
     const cats=[{id:"Tutti",label:"Tutti"},...SPORT_CATS.map(c=>({id:c.label,label:c.label})),{id:"Miei",label:"I tuoi sport"}];
     bd.innerHTML=`<div class="sheet-handle"></div><div class="stack">
       <div class="row between" style="align-items:flex-start"><div class="grow"><h3 style="margin:0">Tutti gli sport</h3><span class="xs muted" id="scCount"></span></div><button type="button" class="small ghost" id="scClose">Chiudi</button></div>
@@ -6947,7 +7005,7 @@ function openSportsCatalog(cat,query){
       bd.querySelector("#scCount").textContent=`${secondaryAll().length} sport oltre ai ${PRIMARY_SPORTS.length} principali, più i tuoi`;
       bd.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;q=bd.querySelector("#scSearch").value;if(curCat==="Miei")bd.querySelector("#scSearch").value="";render();});
       bd.querySelectorAll("[data-sport]").forEach(el=>{
-        const open=()=>{if(el.dataset.sport==="strength"){closeSheet();openStrengthStart();}else{openSportStart(el.dataset.sport);}};
+        const open=()=>{if(el.dataset.sport==="strength"){closePage();openStrengthStart();}else{openSportStart(el.dataset.sport);}};
         el.onclick=e=>{if(e.target.closest("[data-del-sport]"))return;open();};
         el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();open();}};
       });
@@ -6956,9 +7014,9 @@ function openSportsCatalog(cat,query){
         confirmSheet(`Eliminare “${d.label}”?`,`Le attività già salvate restano nel diario, ma lo sport non sarà più tra i tuoi.`,"Elimina",()=>{editProfile(p=>{p.customSports=arr(p.customSports).filter(s=>s.id!==id);});toast("Sport eliminato");openSportsCatalog(curCat==="Miei"?"Miei":"Tutti","");});
       });
     }
-    bd.querySelector("#scClose").onclick=closeSheet;
+    bd.querySelector("#scClose").onclick=closePage;
     bd.querySelector("#scSearch").oninput=e=>{q=e.target.value;render();};
-    bd.querySelector("#scNew").onclick=()=>openCustomSportEditor();
+    bd.querySelector("#scNew").onclick=()=>{closePage();openCustomSportEditor();};
     render();
   });
 }
@@ -6967,7 +7025,7 @@ const CS_COLORS=["#0ea5e9","#f97316","#8b5cf6","#ec4899","#22c55e","#eab308","#e
 const CS_MODES=[["gps","GPS e mappa","Distanza, percorso, passo, parziali"],["timer","Timer","Tempo, calorie e contatore"],["racket","Segnapunti","Punti e set"],["team","Risultato squadra","Punti, set e tempo"],["golf","Scorecard","Buche, colpi, totale"],["combat","Round","Round e tempo"]];
 function openCustomSportEditor(){
   let icon=CS_ICONS[0],color=CS_COLORS[0],mode="timer";
-  openSheet("",bd=>{
+  openPage("",bd=>{
     function draw(){
       bd.innerHTML=`<div class="sheet-handle"></div><div class="stack">
         <div class="row between"><h3 style="margin:0">Crea il tuo sport</h3><button type="button" class="small ghost" id="csClose">Annulla</button></div>
@@ -6982,7 +7040,7 @@ function openCustomSportEditor(){
       const nameEl=bd.querySelector("#csName"),descEl=bd.querySelector("#csDesc");
       const syncHead=()=>{const h=bd.querySelector(".sp-start-head b");if(h)h.textContent=nameEl.value.trim()||"Il tuo sport";};
       nameEl.oninput=syncHead;
-      bd.querySelector("#csClose").onclick=closeSheet;
+      bd.querySelector("#csClose").onclick=closePage;
       bd.querySelectorAll("[data-csicon]").forEach(b=>b.onclick=()=>{icon=b.dataset.csicon;const keepName=nameEl.value,keepDesc=descEl.value;draw();bd.querySelector("#csName").value=keepName;bd.querySelector("#csDesc").value=keepDesc;});
       bd.querySelectorAll("[data-cscolor]").forEach(b=>b.onclick=()=>{color=b.dataset.cscolor;const keepName=nameEl.value,keepDesc=descEl.value;draw();bd.querySelector("#csName").value=keepName;bd.querySelector("#csDesc").value=keepDesc;});
       bd.querySelectorAll("[data-csmode]").forEach(b=>b.onclick=()=>{mode=b.dataset.csmode;const keepName=nameEl.value,keepDesc=descEl.value;draw();bd.querySelector("#csName").value=keepName;bd.querySelector("#csDesc").value=keepDesc;});
@@ -6993,7 +7051,7 @@ function openCustomSportEditor(){
         let id="";do{id="custom-"+Math.random().toString(36).slice(2,8);}while(customSportList().some(x=>x.id===id));
         const ns=cleanCustomSport({id,label:name,icon,color,mode,desc:descEl.value.trim()});
         editProfile(p=>{if(!Array.isArray(p.customSports))p.customSports=[];p.customSports.push(ns);});
-        closeSheet();toast(`${name} creato e aggiunto ai tuoi sport`);openSportStart(id);
+        closePage();toast(`${name} creato e aggiunto ai tuoi sport`);openSportStart(id);
       };
     }
     draw();
@@ -7230,7 +7288,7 @@ function bindActiveActivity(v,aa){
   });
 }
 
-/* ---------- Forza stile Hevy: mappa muscolare, gruppo attivo e riepilogo ---------- */
+/* ---------- Forza: mappa muscolare, gruppo attivo e riepilogo ---------- */
 const MUSCLE_GROUPS={Petto:"petto",Schiena:"schiena",Gambe:"gambe",Glutei:"glutei",Polpacci:"polpacci",Spalle:"spalle",Bicipiti:"bicipiti",Tricipiti:"tricipiti",Addome:"addome",Avambracci:"avambracci","Total body":"all"};
 function muscleBodySvg(muscles,cls,variant){
   const list=Array.isArray(muscles)?muscles:[muscles],g=new Set();
@@ -8637,6 +8695,8 @@ function morph(from,to){
   }
 }
 
+const TAB_ORDER=["oggi","pasti","coach","progressi","routine","allena","profilo","bilancia"];
+function tabDir(to){const a=TAB_ORDER.indexOf(S.tab),b=TAB_ORDER.indexOf(to);return a>=0&&b>=0?b-a:1;}
 function setTab(tab,slide){
   if(tab!==S.tab)chat.scrolled=false;
   if(chat.listening)stopVoice(true);
@@ -8649,7 +8709,7 @@ function setTab(tab,slide){
     void v.offsetWidth;
     v.classList.add(slide>0?"swipe-next":"swipe-prev");
     clearTimeout(setTab._t);
-    setTab._t=setTimeout(()=>v.classList.remove("swipe-next","swipe-prev"),340);
+    setTab._t=setTimeout(()=>v.classList.remove("swipe-next","swipe-prev"),420);
   }
   window.scrollTo(0,0);
 }
@@ -8715,12 +8775,12 @@ function renderTabs(){
   $("#tabs").innerHTML=items.map(([id,lbl,svg])=>`<button type="button" data-tab="${id}" class="${id==="coach"?"tab-coach":""}" aria-current="${S.tab===id?"page":"false"}" aria-label="${lbl}">
     <svg viewBox="0 0 24 24">${svg}</svg><span>${lbl}</span>
   </button>`).join("");
-  $("#tabs").querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  $("#tabs").querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab,tabDir(b.dataset.tab)));
 
   const topProf=$("#btnProfileTop");
   if(topProf){
     topProf.setAttribute("aria-current",S.tab==="profilo"?"page":"false");
-    topProf.onclick=()=>setTab("profilo");
+    topProf.onclick=()=>setTab("profilo",tabDir("profilo"));
   }
 }
 
@@ -9181,8 +9241,8 @@ function healthSnapshot(n=7,strict=false){
 }
 
 /* ---------- Avvisi programmati (comuni a ntfy, al server personale e all'app) ---------- */
-const ROUTINE_REPEAT_MIN=15;
-/* Dopo l'orario dell'attività, promemoria ogni 15 minuti finché non viene spuntata (stesso giorno). */
+const ROUTINE_REPEAT_MIN=60;
+/* Dopo l'orario dell'attività, promemoria ogni ora finché non viene spuntata (stesso giorno). */
 function routineRepeatEvents(horizonDays,windowMs,maxPerDay=Infinity){
   const out={},p=S.profile,now=Date.now();
   for(let i=0;i<=horizonDays;i++){
@@ -9454,7 +9514,7 @@ setInterval(()=>{
       lastAlarmMin=key;notifyUser("Registra la giornata","Pasti, allenamento e acqua di oggi.","daily");
     }
   }
-  // Promemoria persistente: all'orario scelto e poi ogni 15 minuti finché non spunti l'attività (fino a fine giornata).
+  // Promemoria persistente: all'orario scelto e poi ogni ora finché non spunti l'attività (fino a fine giornata).
   const nowMin=now.getHours()*60+now.getMinutes();
   let changed=false;
   for(const r of arr(S.profile.routines)){
