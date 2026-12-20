@@ -6242,6 +6242,7 @@ function exerciseCard(w,dayId,ex){
   return`<section class="panel stack" data-key="ex-${esc(ex.id)}">
     <div class="row ex-head" style="gap:10px;flex-wrap:nowrap;align-items:flex-start">
       <div class="grow" style="min-width:0"><h3 style="margin:0">${esc(ex.name)}</h3><span class="xs muted ex-muscle-line"><b>${esc(info.muscle)}</b> · Ultima: ${esc(lastTxt)} · Max: ${esc(maxMain)}</span></div>
+      <button type="button" class="ex-mini-body" data-exbody="${esc(ex.name)}" data-muscle="${esc(info.muscle)}" aria-label="Apri mappa muscolare: ${esc(info.muscle)}">${muscleBodySvg(info.muscle,"ex")}</button>
       <button type="button" class="small ghost danger" data-rmex="${esc(ex.id)}" aria-label="Rimuovi esercizio">✕</button>
     </div>
     ${ex.note?`<div class="xs muted">${esc(ex.note)}</div>`:""}
@@ -7581,8 +7582,9 @@ function muscleBodySvg(muscles,cls,variant){
   </svg>`;
 }
 function openMuscleSheet(name,muscle){
+  const label=Array.isArray(muscle)?muscle.join(", "):muscle;
   openSheet(`<div class="stack">
-    <div class="row between" style="align-items:flex-start"><div class="grow"><h3 style="margin:0">${esc(name||muscle)}</h3><span class="xs muted">Muscolo allenato: <b>${esc(muscle)}</b></span></div><button type="button" class="small ghost" id="msClose">Chiudi</button></div>
+    <div class="row between" style="align-items:flex-start"><div class="grow"><h3 style="margin:0">${esc(name||label)}</h3><span class="xs muted">Muscolo allenato: <b>${esc(label)}</b></span></div><button type="button" class="small ghost" id="msClose">Chiudi</button></div>
     <div class="ms-body">${muscleBodySvg(muscle,"big","both")}</div>
     <p class="xs muted" style="text-align:center;margin:0">Vista davanti e dietro. In blu i muscoli allenati dall'esercizio.</p>
   </div>`,bd=>{const c=bd.querySelector("#msClose");if(c)c.onclick=closeSheet;});
@@ -7599,16 +7601,20 @@ function workoutMuscles(w){
 function strengthHero(w){
   const L=workoutLifted(w),ms=workoutMuscles(w);
   const mins=Math.max(1,Math.round(activityElapsedMs({start:num(w.startedAt),paused:false,pausedMs:0})/60000));
+  const names=ms.map(m=>m.name);
   const chips=ms.length?ms.map(m=>`<span class="hevy-chip"><i></i>${esc(m.name)} <em>${m.count}</em></span>`).join(""):`<span class="hevy-chip"><i></i>Nessun esercizio ancora</span>`;
   return`<section class="hevy-hero">
     <div class="hevy-top">
       <div><span class="hevy-kicker">ALLENAMENTO IN CORSO</span><input id="wTitle" value="${esc(w.name)}" aria-label="Nome allenamento"></div>
       <button type="button" id="wFinish" class="hevy-finish">Termina</button>
     </div>
-    <div class="hevy-kpis hevy-kpis-main"><div><b>${L.sets}</b><span>Serie</span></div><div><b>${fmtTons(L.kg)}</b><span>Volume</span></div><div><b>${mins}′</b><span>Minuti</span></div></div>
-    <div>
-      <div class="hevy-label">Muscoli allenati oggi</div>
-      <div class="hevy-chips">${chips}</div>
+    <div class="hevy-muscles">
+      <button type="button" class="hevy-body" data-wbody="1" aria-label="Apri mappa muscolare" style="padding:6px;cursor:pointer;appearance:none;-webkit-appearance:none">${muscleBodySvg(names,"hero","both")}</button>
+      <div style="min-width:0">
+        <div class="hevy-label">Muscoli allenati oggi</div>
+        <div class="hevy-chips">${chips}</div>
+        <div class="hevy-kpis"><div><b>${L.sets}</b><span>Serie</span></div><div><b>${fmtTons(L.kg)}</b><span>Volume</span></div><div><b>${mins}′</b><span>Minuti</span></div></div>
+      </div>
     </div>
   </section>`;
 }
@@ -7709,6 +7715,7 @@ function bindAllena(v){
     $("#wAddEx").onclick=openAddExercise;
     v.querySelectorAll("[data-reinvite]").forEach(b=>b.onclick=()=>{invitePartners([b.dataset.reinvite]);toast("Invito inviato a "+broName(b.dataset.reinvite));});
     v.querySelectorAll("[data-exbody]").forEach(b=>b.onclick=()=>openMuscleSheet(b.dataset.exbody,b.dataset.muscle));
+    const wb=v.querySelector("[data-wbody]");if(wb)wb.onclick=()=>{const now=activeEntry();if(!now)return;const ns=workoutMuscles(now.w).map(m=>m.name);openMuscleSheet("Muscoli allenati oggi",ns.length?ns:["Total body"]);};
     v.querySelectorAll("[data-rmex]").forEach(b=>b.onclick=()=>{
       const ex=activeEntry()?.w.ex.find(e=>e.id===b.dataset.rmex);
       if(!ex)return;
