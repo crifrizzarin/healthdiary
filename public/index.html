@@ -646,7 +646,6 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
 .live-btns{display:grid;grid-template-columns:1fr 1.35fr;gap:8px}
 .live-btns button{min-height:48px;font-size:15px}
 .goal-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:end}
-.health-card .tag{white-space:nowrap}
 .itimer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:35;width:min(360px,calc(100% - 24px));background:var(--surface);border:1.5px solid var(--accent);border-radius:20px;padding:12px 14px 14px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
 body.itimer-on .wrap{padding-bottom:250px}
 /* Catalogo sport e pulsanti extra */
@@ -819,8 +818,11 @@ body.itimer-on .wrap{padding-bottom:250px}
 .hevy-plan-btns button{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:6px 7px;font-size:11px;font-weight:700;cursor:pointer}
 .hevy-plan-btns button.danger{color:var(--bad)}
 .ex-head{align-items:center}
-.ex-mini-body{width:52px;height:48px;border-radius:12px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;flex:none;--mb-base:#d8e0e8;--mb-on:#2f80ed}
-.ex-mini-body .body-svg{width:44px;height:42px}
+.ex-mini-body{width:66px;height:62px;border-radius:14px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;flex:none;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;--mb-base:#c3ced9;--mb-on:#2f80ed}
+.ex-mini-body:active{transform:scale(.96)}
+.ex-mini-body .body-svg{width:56px;height:54px}
+.ms-body{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;--mb-base:#cbd5e1;--mb-on:#2f80ed}
+.ms-body .body-svg{display:block;width:100%;height:auto}
 .ex-muscle-line b{color:var(--accent);font-weight:800}
 .sp-sheet-hevy-wrap{background:var(--surface);border-radius:22px}
 @media (max-width:420px){
@@ -6148,7 +6150,7 @@ function exerciseCard(w,dayId,ex){
 
   return`<section class="panel stack" data-key="ex-${esc(ex.id)}">
     <div class="row ex-head" style="gap:10px;flex-wrap:nowrap">
-      <div class="ex-mini-body" aria-hidden="true">${muscleBodySvg(info.muscle,"ex")}</div>
+      <button type="button" class="ex-mini-body" data-exbody="${esc(ex.name)}" data-muscle="${esc(info.muscle)}" aria-label="Apri mappa muscolare: ${esc(info.muscle)}">${muscleBodySvg(info.muscle,"ex")}</button>
       <div class="grow" style="min-width:0"><h3 style="margin:0">${esc(ex.name)}</h3><span class="xs muted ex-muscle-line"><b>${esc(info.muscle)}</b> · Ultima: ${esc(lastTxt)} · Max: ${esc(maxMain)}</span></div>
       <button type="button" class="small ghost danger" data-rmex="${esc(ex.id)}" aria-label="Rimuovi esercizio">✕</button>
     </div>
@@ -6688,12 +6690,10 @@ function goalBar(label,val,goal,unit){
   return`<div class="train-goal"><span>${label}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="num">${fmt(val,unit?1:0)} / ${fmt(goal,0)}${unit?" "+unit:unit===undefined?"":unit}</span></div>`;
 }
 function trainingHero(){
-  const st=trainingStats(),g=S.profile.trainGoals,hk=window.diarioHealth;
-  const hkReady=!!(hk&&(hk.updated||arr(hk.workouts).length));
+  const st=trainingStats(),g=S.profile.trainGoals;
   return`<section class="train-hero stack" data-key="thero">
     <div class="row between" style="align-items:flex-start">
       <div><h2>Allenamento</h2><span class="xs muted">Forza, corsa, bici, nuoto, HIIT e ogni sport</span></div>
-      <button type="button" class="small soft" id="btnHealthSync" title="Sincronizza Apple Health">${hkReady?"♥ Salute":"♥ Salute"}</button>
     </div>
     <div class="train-goals">
       ${goalBar("Sedute",st.sessions,g.sessions,"")}
@@ -6796,23 +6796,6 @@ function renderSportBroPanel(){
       <div class="row">${bros.map(b=>`<span class="bro-chip" data-holdbro="${esc(b.code)}" style="user-select:none;-webkit-user-select:none"><b>${esc(b.name)}</b> <span class="xs muted">${esc(b.code)}</span></span>`).join("")}</div>
       <span class="xs muted">Tieni premuto su uno Sport Bro per modificarne il nome.</span>
     </div>`:`<p class="xs muted">Aggiungi i tuoi amici con il loro Codice ID: ricevono gli inviti e si allenano con te in qualsiasi sport.</p>`}
-  </section>`;
-}
-function renderHealthCard(){
-  const hk=window.diarioHealth||null;
-  const native=!!(window.DiarioHealth||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.health));
-  const hkW=arr(hk&&hk.workouts).length;
-  const updated=hk&&hk.updated?new Date(num(hk.updated)*1000).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
-  return`<section class="panel stack health-card" data-key="health">
-    <div class="row between">
-      <div><h3>Apple Health, Watch e braccialetti</h3><span class="xs muted">${native?"Collegato a Salute su questo iPhone":"Disponibile nell'app iPhone"}</span></div>
-      <span class="tag">${native?"iOS":"Web"}</span>
-    </div>
-    <p class="sm">${native?`Diario Salute legge da Apple Health gli allenamenti registrati da Apple Watch e dagli altri dispositivi collegati (Garmin, Fitbit, Coros e altri): compaiono qui con durata, distanza, calorie e frequenza cardiaca. Le attività GPS registrate qui vengono salvate in Salute.`:`Nell'app iPhone Diario Salute si collega ad Apple Health: importa gli allenamenti di Apple Watch e dei braccialetti che scrivono in Salute e salva le tue attività GPS. Sul web restano timer, GPS del browser e inserimento manuale.`}</p>
-    <div class="row between">
-      <span class="xs muted">${updated?`Ultimo aggiornamento: ${esc(updated)}`:"Nessuna lettura recente"}${hkW?` · ${hkW} allenamenti importati`:""}</span>
-      <button type="button" class="small soft" id="btnHealthSync2">${native?"Sincronizza ora":"Come collegare"}</button>
-    </div>
   </section>`;
 }
 /* ---------- Schermate live specifiche per ogni sport ---------- */
@@ -7319,11 +7302,6 @@ function todayTrainingSummary(){
   if(acts.length){const x=acts[acts.length-1],def=sportOf(x.type);return`<div class="subcard row between"><span class="sm"><b>${def.icon} ${esc(x.name)}</b> · ${fmtDurShort(x.durationSec)}${x.distanceKm>0.01?` · ${fmt(x.distanceKm,2)} km`:""}</span><span class="tag">Fatto</span></div>`;}
   return"";
 }
-function syncHealthFromUi(){
-  const native=!!(window.DiarioHealth||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.health));
-  if(native){refreshHealthKit();toast("Lettura di Apple Health avviata…");}
-  else toast("Apri Diario Salute sull'iPhone e abilita Salute: gli allenamenti compariranno qui.");
-}
 function bindActivityCommon(v){
   v.querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{const t=b.dataset.sport;if(t==="strength")openStrengthStart();else openSportStart(t);});
   const bind=(id,fn)=>{const el=v.querySelector("#"+id);if(el)el.onclick=fn;};
@@ -7331,8 +7309,6 @@ function bindActivityCommon(v){
   bind("btnManualActivity",openSportManualEntry);
   bind("btnIntervalTimer",openIntervalSetup);
   bind("btnTrainGoals",openTrainGoals);
-  bind("btnHealthSync",syncHealthFromUi);
-  bind("btnHealthSync2",syncHealthFromUi);
   bind("btnResumeAct",()=>{const aa=activeActivity();if(aa){S.sel=aa.id===today()?null:aa.id;render();ensureActivityTracking();}});
   v.querySelectorAll("[data-editact]").forEach(b=>b.onclick=()=>openActivityEditor(b.dataset.day||cur(),b.dataset.editact));
   v.querySelectorAll("[data-delact]").forEach(b=>b.onclick=()=>deleteActivity(b.dataset.day||cur(),b.dataset.delact));
@@ -7467,6 +7443,13 @@ function muscleBodySvg(muscles,cls,variant){
     ${pick==="front"?frontView:pick==="back"?backView:frontView+backView}
   </svg>`;
 }
+function openMuscleSheet(name,muscle){
+  openSheet(`<div class="stack">
+    <div class="row between" style="align-items:flex-start"><div class="grow"><h3 style="margin:0">${esc(name||muscle)}</h3><span class="xs muted">Muscolo allenato: <b>${esc(muscle)}</b></span></div><button type="button" class="small ghost" id="msClose">Chiudi</button></div>
+    <div class="ms-body">${muscleBodySvg(muscle,"big","both")}</div>
+    <p class="xs muted" style="text-align:center;margin:0">Vista davanti e dietro. In blu i muscoli allenati dall'esercizio.</p>
+  </div>`,bd=>{const c=bd.querySelector("#msClose");if(c)c.onclick=closeSheet;});
+}
 function workoutMuscles(w){
   const counts={},order=[];
   for(const e of arr(w&&w.ex).filter(exVisible)){
@@ -7524,8 +7507,7 @@ function viewAllena(){
   ${renderSavedActivities(id,d,false)}
   ${renderSavedSessions(id,d,false)}
   ${renderTrainingHistory(id)}
-  ${renderSportBroPanel()}
-  ${renderHealthCard()}`;
+  ${renderSportBroPanel()}`;
 }
 
 function renderSavedSessions(id,d,active){
@@ -7592,6 +7574,7 @@ function bindAllena(v){
     $("#wInvite").onclick=openInvitePartner;
     $("#wAddEx").onclick=openAddExercise;
     v.querySelectorAll("[data-reinvite]").forEach(b=>b.onclick=()=>{invitePartners([b.dataset.reinvite]);toast("Invito inviato a "+broName(b.dataset.reinvite));});
+    v.querySelectorAll("[data-exbody]").forEach(b=>b.onclick=()=>openMuscleSheet(b.dataset.exbody,b.dataset.muscle));
     v.querySelectorAll("[data-rmex]").forEach(b=>b.onclick=()=>{
       const ex=activeEntry()?.w.ex.find(e=>e.id===b.dataset.rmex);
       if(!ex)return;
@@ -8838,6 +8821,7 @@ const TAB_ORDER=["oggi","pasti","coach","progressi","routine","allena","profilo"
 function tabDir(to){const a=TAB_ORDER.indexOf(S.tab),b=TAB_ORDER.indexOf(to);return a>=0&&b>=0?b-a:1;}
 function setTab(tab,slide){
   const fromPill=tabPillFor(S.tab);
+  cancelPendingDrag();
   if(tab!==S.tab)chat.scrolled=false;
   if(chat.listening)stopVoice(true);
   if(tab!=="bilancia")scaleScan=null;
@@ -8900,7 +8884,7 @@ function swipeTo(dir){
   setTab(SWIPE_TABS[j],dir);
 }
 /* Trascinamento tra pagine stile Instagram: la pagina e la barra in basso seguono il dito, si può tenere ferma a metà e poi scatta avanti o torna indietro. */
-let drag=null,pagerAnimT=null,dragRaf=0,dragX=0;
+let drag=null,pagerAnimT=null,dragRaf=0,dragX=0,pagerPending=null;
 function dragSet(x){
   dragX=x;
   if(dragRaf)return;
@@ -8924,12 +8908,32 @@ function tabBtnCurrent(tab){
   const tabs=$("#tabs");if(!tabs)return;
   tabs.querySelectorAll("[data-tab]").forEach(b=>{b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false");});
 }
-function dragReset(){
+function cancelPendingDrag(){
+  pagerPending=null;
+  clearTimeout(pagerAnimT);
+  if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;}
+  drag=null;
   const pg=$("#pager"),gh=$("#viewGhost"),tabs=$("#tabs");
   if(pg){pg.classList.remove("dragging","animating");pg.style.removeProperty("--drag");}
   if(gh){gh.hidden=true;gh.innerHTML="";gh.style.left="";}
   if(tabs)tabs.classList.remove("dragging");
+}
+function settleDrag(){
+  if(!pagerPending)return;
+  const p=pagerPending;pagerPending=null;
+  clearTimeout(pagerAnimT);
+  const pg=$("#pager"),gh=$("#viewGhost");
   drag=null;
+  if(p.go){
+    if(gh)gh.hidden=true;
+    if(pg){pg.classList.remove("animating");pg.style.removeProperty("--drag");}
+    setTab(p.targetTab,null);
+    if(gh){gh.innerHTML="";gh.style.left="";}
+  }else{
+    cancelPendingDrag();
+    tabBtnCurrent(S.tab);
+    tabPillSet(tabPillFor(S.tab));
+  }
 }
 function dragEnd(){
   if(!drag)return;
@@ -8937,44 +8941,37 @@ function dragEnd(){
   if(!d.active){drag=null;return;}
   const pg=$("#pager");if(!pg){drag=null;return;}
   const W=d.W||pg.clientWidth||window.innerWidth;
-  const dx=(d.dx===undefined?dragX:d.dx),dt=Math.max(1,performance.now()-d.t0);
-  const vel=dx/dt;
-  const fast=Math.abs(vel)>0.45&&Math.abs(dx)>24;
-  const go=d.dir>0?(dx<-W*0.28||(dx<0&&fast)):(dx>W*0.28||(dx>0&&fast));
-  const target=d.dir>0?-W:W;
-  const targetTab=SWIPE_TABS[SWIPE_TABS.indexOf(S.tab)+d.dir];
+  const dx=d.dx||0;
+  const vel=d.vx||0;
+  const dir=d.dir;
+  const sameDir=dx*dir<0;
+  const prog=Math.abs(dx)/W;
+  const fast=sameDir&&Math.abs(vel)>0.38&&Math.abs(dx)>18;
+  const go=sameDir&&(prog>0.22||fast);
+  const target=dir>0?-W:W;
+  const targetTab=d.to;
   pg.classList.remove("dragging");
   pg.classList.add("animating");
-  const tabs=$("#tabs");
-  if(tabs)tabs.classList.remove("dragging");
+  const tabs=$("#tabs");if(tabs)tabs.classList.remove("dragging");
   tabPillSet(tabPillFor(go?targetTab:S.tab));
   tabBtnCurrent(go?targetTab:S.tab);
   dragSet(go?target:0);
+  pagerPending={go:go,targetTab:targetTab};
   clearTimeout(pagerAnimT);
-  pagerAnimT=setTimeout(()=>{
-    drag=null;
-    if(go){
-      const gh=$("#viewGhost");
-      if(gh)gh.hidden=true;
-      if(pg){pg.classList.remove("animating");pg.style.removeProperty("--drag");}
-      setTab(targetTab,null);
-      if(gh){gh.innerHTML="";gh.style.left="";}
-    }else{
-      dragReset();
-    }
-  },300);
+  pagerAnimT=setTimeout(settleDrag,300);
 }
 document.addEventListener("touchstart",e=>{
   swipeStart=null;
-  if(drag){dragEnd();dragReset();}
+  if(pagerPending)settleDrag();
+  if(drag){cancelPendingDrag();}
   if(!canSwipeNow()||e.touches.length!==1||!swipeTargetAllowed(e.target))return;
-  const t=e.touches[0];
-  drag={x0:t.clientX,y0:t.clientY,x:t.clientX,dx:0,dir:0,active:false,t0:performance.now()};
+  const t=e.touches[0],now=performance.now();
+  drag={x0:t.clientX,y0:t.clientY,x:t.clientX,dx:0,dir:0,active:false,t0:now,lastX:t.clientX,lastT:now,vx:0};
 },{passive:true});
 document.addEventListener("touchmove",e=>{
   if(!drag)return;
   if(e.touches.length!==1){dragEnd();return;}
-  const t=e.touches[0],dx=t.clientX-drag.x0,dy=t.clientY-drag.y0;
+  const t=e.touches[0],dx=t.clientX-drag.x0,dy=t.clientY-drag.y0,now=performance.now();
   if(!drag.active){
     if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}
     if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.1)return;
@@ -8990,7 +8987,13 @@ document.addEventListener("touchmove",e=>{
     const tabs=$("#tabs");if(tabs)tabs.classList.add("dragging");
     void pg.offsetWidth;
     drag.dir=dir;drag.active=true;drag.to=SWIPE_TABS[j];
+    drag.t0=now;drag.lastX=t.clientX;drag.lastT=now;drag.vx=0;
     tabPillSet(tabPillFor(S.tab));
+  }else{
+    const mdt=Math.max(1,now-drag.lastT);
+    const inst=(t.clientX-drag.lastX)/mdt;
+    drag.vx=drag.vx*0.5+inst*0.5;
+    drag.lastX=t.clientX;drag.lastT=now;
   }
   if(e.cancelable)e.preventDefault();
   let x=dx;
@@ -9005,10 +9008,17 @@ document.addEventListener("touchmove",e=>{
 },{passive:false});
 document.addEventListener("touchend",e=>{
   if(!drag)return;
-  if(e.changedTouches&&e.changedTouches.length)drag.x=e.changedTouches[0].clientX;
+  if(e.changedTouches&&e.changedTouches.length){
+    const t=e.changedTouches[0],now=performance.now();
+    drag.dx=t.clientX-drag.x0;
+    if(drag.active&&(drag.lastT||now)>0){const mdt=Math.max(1,now-drag.lastT);drag.vx=drag.vx*0.5+((t.clientX-drag.lastX)/mdt)*0.5;}
+  }
   dragEnd();
 },{passive:true});
-document.addEventListener("touchcancel",()=>{if(drag){if(drag.active)dragEnd();else drag=null;}},{passive:true});
+document.addEventListener("touchcancel",()=>{
+  if(drag&&drag.active){cancelPendingDrag();tabBtnCurrent(S.tab);tabPillSet(tabPillFor(S.tab));}
+  else drag=null;
+},{passive:true});
 document.addEventListener("keydown",e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
@@ -9814,6 +9824,8 @@ function finishBoot(){
   }else setTimeout(()=>maybeAutoEveningAdvice(),4000);
   setInterval(()=>maybeAutoEveningAdvice(),60*1000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshHealthKit();setTimeout(()=>maybeAutoEveningAdvice(),1500);}});
+  /* Apple Health si sincronizza da solo: all'apertura e ogni minuto mentre l'app è visibile. */
+  setInterval(()=>{if(document.visibilityState==="visible")refreshHealthKit();},60000);
   if(hasUnlockedSession()&&NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
   const peerScript=document.createElement("script");
   peerScript.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
