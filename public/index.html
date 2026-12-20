@@ -439,6 +439,18 @@ nav button.tab-coach[aria-current=page]{
 nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:380px){nav button{font-size:10px;letter-spacing:-.01em}nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
 .chat-list{display:flex;flex-direction:column;gap:10px;min-height:46vh}
+.pref-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.diet-next{background:linear-gradient(160deg,var(--surface) 20%,var(--soft) 150%);border:1px solid var(--line);border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:7px}
+.diet-next-k{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.diet-next h4{font:800 18px/1.2 var(--head);margin:0}
+.diet-macros{display:flex;flex-wrap:wrap;gap:6px}
+.diet-macro{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:12px;font-weight:800}
+.diet-macro small{color:var(--muted);font-weight:700;margin-left:3px;text-transform:uppercase;font-size:9px;letter-spacing:.04em}
+.diet-alt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:9px 11px}
+.diet-alt b{display:block;font-size:13.5px;font-weight:800}
+.diet-alt small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+body.chat-kb .chat-list{padding-bottom:70px}
+body.chat-kb .chat-input{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--kb,0px) + 10px);max-width:660px;margin:0 auto;z-index:30}
 .msg{max-width:92%;padding:11px 14px;border-radius:16px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
 .msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);border-bottom-right-radius:5px;white-space:pre-wrap}
 .msg.model{align-self:flex-start;background:var(--sunk);border:1px solid var(--line);border-bottom-left-radius:5px}
@@ -456,7 +468,7 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
 .chat-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chat-chips::-webkit-scrollbar{display:none}
 .chat-chips button{white-space:nowrap;min-height:34px;font-size:13px;padding:6px 13px;border-radius:99px;flex:0 0 auto}
-.chat-input{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:7px 7px 7px 12px;display:flex;gap:8px;align-items:flex-end;box-shadow:var(--shadow-md);margin-top:12px}
+.chat-input{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:7px 7px 7px 12px;display:flex;gap:8px;align-items:flex-end;box-shadow:var(--shadow-md);margin-top:12px}
 .chat-input textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;max-height:140px;min-height:40px;outline:none;padding:9px 0;line-height:1.4}
 .chat-input button{min-height:40px;border-radius:14px;flex:0 0 auto}
 .chat-input .chat-mic{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--soft);border-color:transparent;color:var(--accent)}
@@ -3695,8 +3707,24 @@ function cleanRoutine(r){
   }
   return clean;
 }
+const FOOD_DIETS=["onnivoro","vegetariano","vegano","pescatario","senza_glutine","senza_lattosio"];
+const FOOD_DIET_LABEL={onnivoro:"Onnivoro",vegetariano:"Vegetariano",vegano:"Vegano",pescatario:"Pescatario",senza_glutine:"Senza glutine",senza_lattosio:"Senza lattosio"};
+const FOOD_AVOID=["Latticini","Uova","Glutine","Frutta a guscio","Pesce e frutti di mare","Carne di maiale","Carne rossa","Soia","Legumi"];
+function foodPrefsOf(p){
+  const raw=obj(obj(p).foodPrefs);
+  return{diet:FOOD_DIETS.includes(raw.diet)?raw.diet:"onnivoro",avoid:FOOD_AVOID.filter(a=>arr(raw.avoid).includes(a)),notes:String(raw.notes||"").slice(0,160)};
+}
+function foodPrefsText(p){
+  const fp=foodPrefsOf(p||S.profile),parts=[];
+  if(fp.diet!=="onnivoro")parts.push("tipo di alimentazione: "+FOOD_DIET_LABEL[fp.diet]);
+  if(fp.avoid.length)parts.push("alimenti da evitare: "+fp.avoid.join(", "));
+  if(fp.notes.trim())parts.push("altre note: "+fp.notes.trim());
+  return parts.join("; ")||"nessuna preferenza";
+}
 function cleanProfile(p){
   p=obj(p);
+  const rawFp=obj(p.foodPrefs);
+  const fp={diet:FOOD_DIETS.includes(rawFp.diet)?rawFp.diet:"onnivoro",avoid:FOOD_AVOID.filter(a=>arr(rawFp.avoid).includes(a)),notes:String(rawFp.notes||"").slice(0,160)};
   const cleanPlan=pl=>{
     pl=obj(pl);
     return{id:String(pl.id||uid()),name:String(pl.name||"Scheda"),ex:arr(pl.ex).map(e=>({name:String(e.name||"Esercizio"),sets:Math.min(20,Math.max(1,num(e.sets)||3)),min:e.min===undefined?8:num(e.min),max:e.max===undefined?12:num(e.max)}))};
@@ -3757,7 +3785,8 @@ function cleanProfile(p){
     planOverrides:overrides,
     removedPlans:[...new Set(arr(p.removedPlans).map(String))],
     customEx:ce,
-    customFoods:cf
+    customFoods:cf,
+    foodPrefs:fp
   };
 }
 
@@ -4554,27 +4583,32 @@ window.addEventListener("diarionotifyopen",e=>{
 });
 function dietCoachSignature(id){
   const d=day(id),t=targets(id),tot=totals(id);
-  return JSON.stringify({id,goal:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",age:S.profile.age||18,kcal:t.kcal,p:t.p,c:t.c,f:t.f,tot,items:d.items.map(x=>[x.name,x.g,x.meal])});
+  return JSON.stringify({id,goal:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",age:S.profile.age||18,kcal:t.kcal,p:t.p,c:t.c,f:t.f,tot,prefs:foodPrefsText(),items:d.items.map(x=>[x.name,x.g,x.meal])});
 }
-
-async function generateDietCoachAdvice(id,prefs=""){
+function cleanDietMeal(m){
+  if(typeof m==="string"){const t=m.trim();return t?{name:t,portion:"",kcal:0,p:0,c:0,f:0,why:""}:null;}
+  m=obj(m);const name=String(m.name||m.dish||"").trim();if(!name)return null;
+  return{name,portion:String(m.portion||m.portionSize||"").trim(),kcal:Math.max(0,Math.round(num(m.kcal))),p:Math.max(0,Math.round(num(m.p))),c:Math.max(0,Math.round(num(m.c))),f:Math.max(0,Math.round(num(m.f))),why:String(m.why||"").trim()};
+}
+async function generateDietCoachAdvice(id){
   await initCloud();
   if(!CLOUD.ready||!CLOUD.ai||!CLOUD.mods?.getGenerativeModel)throw new Error(CLOUD.initErr||"Firebase AI Logic non è disponibile.");
   const d=day(id),t=targets(id),tot=totals(id),under19=isYoung(),teen=isMinor()&&!under19;
+  const prefs=foodPrefsText();
   const foods=d.items.map(x=>`${x.meal}: ${x.name}${x.g>0?` (${x.g} g)`:""}`).join("; ")||"nessun alimento registrato oggi";
   const context=under19?{
     fascia_eta:"minore di 19 anni",
     programma:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",
     allenamento_oggi:d.train,
     alimenti_registrati:foods,
-    preferenze_o_allergie:prefs||"non specificate"
+    vincoli_alimentari:prefs
   }:{
     fascia_eta:"adulto",
     programma:S.profile.goal==="maintain"?"diet":S.profile.goal||"diet",
     target_giornaliero:{kcal:t.kcal,proteine_g:t.p,carboidrati_g:t.c,grassi_g:t.f},
     consumato_finora:{kcal:tot.kcal,proteine_g:tot.p,carboidrati_g:tot.c,grassi_g:tot.f},
     alimenti_registrati:foods,
-    preferenze_o_allergie:prefs||"non specificate"
+    vincoli_alimentari:prefs
   };
   const goal=S.profile.goal==="maintain"?"diet":S.profile.goal||"diet";
   const goalRules=under19?{
@@ -4588,7 +4622,7 @@ async function generateDietCoachAdvice(id,prefs=""){
     diet:"Programma DIETA: giornata varia e pratica intorno ai target.",
     recomp:"Programma RICOMPOSIZIONE: proteine alte e target rispettati."
   };
-  const prompt=`Sei il mio coach alimentare. Parlami in italiano dando del tu, in modo diretto e breve. ${goalRules[goal]||goalRules.diet} Parla dei cibi che ho davvero registrato oggi, chiamandoli per nome: cosa va bene per il mio programma e cosa cambierei. Poi dimmi cosa mangiare al prossimo pasto. Non scrivere premesse, avvertenze, commenti su quanto è completo il diario, né formule come "ti propongo di equilibrare". Se non c'è nessun cibo registrato, chiedimi in una frase cosa ho mangiato e suggerisci un pasto adatto al programma. Rispetta preferenze e allergie. ${under19?"Ho meno di 14 anni: non indicare calorie, grammi di macronutrienti o variazioni di peso e non suggerire restrizioni.":teen?"Ho meno di 19 anni: attieniti ai target dell'app (cut e bulk moderati, adatti a chi cresce), non suggerire restrizioni, digiuni, pasti saltati né variazioni di peso.":"Non cambiare i target e non suggerire restrizioni estreme."} Non consigliare integratori e non fare diagnosi. Restituisci solo JSON valido: {"summary":"2-3 frasi su quello che ho mangiato rispetto al programma","nextMeal":"cosa mangiare adesso","mealIdeas":["alternativa 1","alternativa 2"]}. Contesto: ${JSON.stringify(context)}`;
+  const prompt=`Sei il coach alimentare di Diario Salute: un nutrizionista pratico che dice cosa mangiare adesso. Parlami in italiano dando del tu, in modo diretto e breve. ${goalRules[goal]||goalRules.diet} Parla dei cibi che ho davvero registrato oggi, chiamandoli per nome: cosa va bene per il mio programma e cosa cambierei. Poi consigliami il prossimo pasto (${mealForNow()}). Vincoli alimentari da rispettare in modo rigoroso: ${prefs}. Non proporre mai un alimento da evitare, nemmeno come ingrediente o alternativa; se il tipo di alimentazione esclude intere categorie, rispettalo sempre. Scegli piatti italiani comuni, semplici e facili da preparare o trovare. Adatta porzione e valori a quanto ho già mangiato oggi rispetto ai target. Non scrivere premesse, avvertenze, commenti su quanto è completo il diario, né formule come "ti propongo di equilibrare". Se non c'è nessun cibo registrato, chiedimi in una frase cosa ho mangiato e consiglia comunque il pasto adatto. ${under19?"Ho meno di 14 anni: non indicare calorie, grammi di macronutrienti o variazioni di peso e non suggerire restrizioni.":teen?"Ho meno di 19 anni: attieniti ai target dell'app (cut e bulk moderati, adatti a chi cresce), non suggerire restrizioni, digiuni, pasti saltati né variazioni di peso.":"Non cambiare i target e non suggerire restrizioni estreme."} Non consigliare integratori e non fare diagnosi. Restituisci solo JSON valido: {"summary":"2-3 frasi su quello che ho mangiato rispetto al programma","nextMeal":{"name":"nome del piatto","portion":"porzione pratica, es. 120 g di pasta + 150 g di pollo","kcal":450,"p":35,"c":50,"f":12,"why":"1 frase sul perché va bene adesso"},"alternatives":[{"name":"alternativa 1","portion":"porzione","kcal":400,"p":30},{"name":"alternativa 2","portion":"porzione","kcal":350,"p":25},{"name":"alternativa 3","portion":"porzione","kcal":380,"p":28}]}. Contesto: ${JSON.stringify(context)}`;
   const models=["gemini-3.5-flash-lite","gemini-3.5-flash"];
   let lastErr=null;
   for(const modelName of models){
@@ -4598,11 +4632,14 @@ async function generateDietCoachAdvice(id,prefs=""){
       const result=await Promise.race([model.generateContent(prompt),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("I consigli AI stanno impiegando troppo. Riprova tra poco.")),30000);})]);
       const raw=result.response.text()||"{}";
       const parsed=JSON.parse(raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""));
-      if(!parsed.summary)throw new Error("Risposta non valida dal coach. Riprova.");
+      const altRaw=arr(parsed.alternatives&&parsed.alternatives.length?parsed.alternatives:parsed.mealIdeas);
+      const nextMeal=cleanDietMeal(parsed.nextMeal)||cleanDietMeal(altRaw[0]);
+      const alternatives=altRaw.map(cleanDietMeal).filter(Boolean).slice(0,3);
+      if(!parsed.summary&&!nextMeal)throw new Error("Risposta non valida dal coach. Riprova.");
       return{
-        summary:String(parsed.summary),
-        nextMeal:String(parsed.nextMeal||""),
-        mealIdeas:Array.isArray(parsed.mealIdeas)?parsed.mealIdeas.map(String).slice(0,3):[]
+        summary:String(parsed.summary||""),
+        nextMeal,
+        alternatives
       };
     }catch(err){
       lastErr=err;
@@ -5931,28 +5968,34 @@ function renderWeekBar(){
 function renderDietCoachCard(id){
   const goal=S.profile.goal==="maintain"?"diet":S.profile.goal||"diet";
   const goalLabels={cut:"Cut",recomp:"Ricomposizione",diet:"Dieta",bulk:"Bulk"};
+  const fp=foodPrefsOf(S.profile),showMacros=!isYoung();
   const signature=dietCoachSignature(id);
   const result=dietCoach.result&&dietCoach.result.signature===signature?dietCoach.result:null;
-  const resultHtml=result?`<div class="subcard stack" aria-live="polite" style="gap:8px">
-    <b>${esc(result.summary)}</b>
-    ${result.nextMeal?`<div><span class="xs muted">Prossimo pasto</span><div>${esc(result.nextMeal)}</div></div>`:""}
-    ${result.mealIdeas.length?`<div><span class="xs muted">In alternativa</span><ul class="xs" style="margin:4px 0 0;padding-left:18px">${result.mealIdeas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+  const nm=result&&result.nextMeal,alts=result?arr(result.alternatives):[];
+  const macro=(v,l)=>v?`<span class="diet-macro">${v}<small>${l}</small></span>`:"";
+  const resultHtml=result?`<div class="stack" aria-live="polite" style="gap:9px">
+    ${result.summary?`<p class="sm" style="margin:0">${esc(result.summary)}</p>`:""}
+    ${nm?`<div class="diet-next">
+      <div class="diet-next-k">Prossimo pasto · ${esc(mealForNow())}</div>
+      <h4>${esc(nm.name)}</h4>
+      ${nm.portion?`<div class="sm muted">${esc(nm.portion)}</div>`:""}
+      ${showMacros&&(nm.kcal||nm.p||nm.c||nm.f)?`<div class="diet-macros">${macro(nm.kcal,"kcal")}${macro(nm.p?nm.p+" g":"","proteine")}${macro(nm.c?nm.c+" g":"","carboidrati")}${macro(nm.f?nm.f+" g":"","grassi")}</div>`:""}
+      ${nm.why?`<div class="xs muted">${esc(nm.why)}</div>`:""}
+    </div>`:""}
+    ${alts.length?`<div><div class="hevy-label">In alternativa</div><div class="stack" style="gap:6px;margin-top:6px">${alts.map(a=>`<div class="diet-alt"><div class="grow"><b>${esc(a.name)}</b>${a.portion?`<small>${esc(a.portion)}</small>`:""}</div>${showMacros&&(a.kcal||a.p)?`<div class="xs muted num" style="text-align:right;white-space:nowrap">${a.kcal?`${a.kcal} kcal`: ""}${a.kcal&&a.p?" · ":""}${a.p?`P ${a.p} g`:""}</div>`:""}</div>`).join("")}</div></div>`:""}
+    <div class="xs muted">Preferenze attive: ${esc(foodPrefsText())}</div>
   </div>`:"";
+  const dietChips=FOOD_DIETS.map(d=>`<button type="button" class="ex-chip${fp.diet===d?" on":""}" data-fdiet="${d}" aria-pressed="${fp.diet===d}">${esc(FOOD_DIET_LABEL[d])}</button>`).join("");
+  const avoidChips=FOOD_AVOID.map(a=>`<button type="button" class="ex-chip${fp.avoid.includes(a)?" on":""}" data-avoid="${esc(a)}" aria-pressed="${fp.avoid.includes(a)}">${esc(a)}</button>`).join("");
   return`<details class="panel diet-det" id="dietCoachCard" ${dietCoach.open||dietCoach.busy||result||dietCoach.error?"open":""}>
     <summary class="row between"><span><b>Coach alimentare</b><span class="xs muted" style="display:block">Cosa mangiare adesso, in base ai pasti di ${id===today()?"oggi":esc(long(id))}</span></span><span class="tag">${esc(goalLabels[goal]||"Dieta")}</span></summary>
     <div class="stack" style="margin-top:12px">
-    <label class="field">Programma
-      <select id="dietCoachGoal">
-        <option value="cut" ${goal==="cut"?"selected":""}>Cut</option>
-        <option value="recomp" ${goal==="recomp"?"selected":""}>Ricomposizione</option>
-        <option value="diet" ${goal==="diet"?"selected":""}>Dieta</option>
-        <option value="bulk" ${goal==="bulk"?"selected":""}>Bulk</option>
-      </select>
+    <div><div class="hevy-label">Come mangio</div><div class="pref-chips">${dietChips}</div></div>
+    <div><div class="hevy-label">Alimenti da evitare</div><div class="pref-chips">${avoidChips}</div></div>
+    <label class="field">Altre allergie o note (facoltativo)
+      <input id="dietCoachNotes" maxlength="160" placeholder="Es. allergia alle arachidi…" value="${esc(fp.notes)}" autocomplete="off">
     </label>
-    <label class="field">Preferenze o alimenti da evitare
-      <input id="dietCoachPrefs" maxlength="240" placeholder="Facoltativo: vegetariano, allergie…" value="${esc(dietCoachPrefs)}">
-    </label>
-    <button type="button" class="pri block" id="btnDietCoach" ${dietCoach.busy?"disabled":""}>${dietCoach.busy?"Preparo i consigli…":"Consigliami"}</button>
+    <button type="button" class="pri block" id="btnDietCoach" ${dietCoach.busy?"disabled":""}>${dietCoach.busy?"Preparo i consigli…":"Cosa mangio adesso?"}</button>
     ${dietCoach.error?`<div class="note" role="alert">${esc(dietCoach.error)}</div>`:""}
     ${resultHtml}
     </div>
@@ -8291,11 +8334,58 @@ function stopVoice(cancel){
   if(rec){try{if(cancel&&rec.abort)rec.abort();else rec.stop();}catch(e){}}
   updateVoiceUI();
 }
+const MIC_CONSENT_KEY="diario_mic_consent_v1";
+let micReadyInSession=false;
+function micConsentGiven(){try{return localStorage.getItem(MIC_CONSENT_KEY)==="1";}catch(e){return false;}}
+function askMicConsent(Ctor){
+  openSheet(`<div class="stack">
+    <h3>Accetti di utilizzare il microfono?</h3>
+    <p class="sm muted">Serve per dettare i messaggi al coach. Puoi smettere quando vuoi toccando di nuovo il microfono. La prima volta il telefono o il browser chiede il permesso.</p>
+    <button type="button" class="pri block" id="micYes">Sì, accetta</button>
+    <button type="button" class="block" id="micNo">No, grazie</button>
+  </div>`,bd=>{
+    bd.querySelector("#micNo").onclick=closeSheet;
+    bd.querySelector("#micYes").onclick=()=>{
+      try{localStorage.setItem(MIC_CONSENT_KEY,"1");}catch(e){}
+      closeSheet();
+      beginVoice(Ctor);
+    };
+  });
+}
+async function ensureMicAccess(){
+  if(micReadyInSession)return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return true;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  try{stream.getTracks().forEach(t=>t.stop());}catch(e){}
+  micReadyInSession=true;
+  return true;
+}
 function startVoice(){
   if(chat.busy)return;
   if(chat.listening){stopVoice(true);return;}
   const Ctor=speechRecognitionCtor();
-  if(!Ctor){toast("Il microfono per parlare non è disponibile in questo browser. Scrivi il messaggio oppure usa l'app iPhone.");return;}
+  if(!Ctor){toast("Il microfono per parlare non è disponibile qui. Scrivi il messaggio.");return;}
+  if(!micConsentGiven()){askMicConsent(Ctor);return;}
+  beginVoice(Ctor);
+}
+async function beginVoice(Ctor){
+  if(chat.busy||chat.listening)return;
+  if(micReadyInSession||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){launchVoice(Ctor);return;}
+  try{
+    await ensureMicAccess();
+  }catch(err){
+    const name=String(err&&err.name||"");
+    if(name==="NotFoundError"||name==="DevicesNotFoundError"||name==="OverconstrainedError"){toast("Microfono non trovato su questo dispositivo.");return;}
+    if(name==="NotAllowedError"||name==="PermissionDeniedError"||name==="SecurityError"){
+      toast("Permesso microfono negato. Abilita il microfono per Diario Salute nelle impostazioni del telefono o del browser, poi riprova.");
+      return;
+    }
+    // Altri errori: prova comunque con il riconoscimento vocale.
+  }
+  launchVoice(Ctor);
+}
+function launchVoice(Ctor){
+  if(chat.busy||chat.listening)return;
   chatLoad();
   voiceCancel=false;voiceFinal="";voiceInterim="";
   try{
@@ -8314,7 +8404,7 @@ function startVoice(){
       const code=e&&e.error||"";
       if(code==="aborted")return;
       if(code==="no-speech"&&!voiceFinal&&!voiceInterim){toast("Non ho sentito nulla. Riprova.");return;}
-      const messages={"not-allowed":"Permesso microfono negato: abilitalo nelle impostazioni del browser.","service-not-allowed":"Permesso microfono negato: abilitalo nelle impostazioni del browser.","audio-capture":"Microfono non trovato.","network":"Riconoscimento vocale non disponibile: controlla la connessione."};
+      const messages={"not-allowed":"Permesso microfono negato. Abilita il microfono per Diario Salute nelle impostazioni del telefono o del browser, poi riprova.","service-not-allowed":"Permesso riconoscimento vocale negato. Abilitalo nelle impostazioni del telefono, poi riprova.","audio-capture":"Microfono non trovato.","network":"Riconoscimento vocale non disponibile: controlla la connessione."};
       if(messages[code])toast(messages[code]);
       voiceCancel=true;
     };
@@ -8577,16 +8667,23 @@ function bindCoach(){
   chatLoad();
   const dietDet=$("#dietCoachCard");
   if(dietDet)dietDet.ontoggle=()=>{dietCoach.open=dietDet.open;};
-  const dietGoal=$("#dietCoachGoal");
-  if(dietGoal)dietGoal.onchange=e=>setGoal(e.target.value);
-  const dietPrefs=$("#dietCoachPrefs");
-  if(dietPrefs)dietPrefs.oninput=()=>{dietCoachPrefs=dietPrefs.value;};
+  const savePrefs=fn=>{editProfile(p=>{p.foodPrefs=Object.assign({diet:"onnivoro",avoid:[],notes:""},foodPrefsOf(p));fn(p.foodPrefs);});dietCoach.open=true;dietCoach.result=null;dietCoach.error="";render();};
+  document.querySelectorAll("[data-fdiet]").forEach(b=>b.onclick=()=>savePrefs(fp=>{fp.diet=b.dataset.fdiet;}));
+  document.querySelectorAll("[data-avoid]").forEach(b=>b.onclick=()=>savePrefs(fp=>{const a=b.dataset.avoid;fp.avoid=arr(fp.avoid).includes(a)?fp.avoid.filter(x=>x!==a):arr(fp.avoid).concat([a]);}));
+  const dietNotes=$("#dietCoachNotes");
+  if(dietNotes)dietNotes.onchange=()=>{
+    const val=dietNotes.value.slice(0,160);
+    if(foodPrefsOf(S.profile).notes===val)return;
+    editProfile(p=>{p.foodPrefs=Object.assign({diet:"onnivoro",avoid:[],notes:""},foodPrefsOf(p));p.foodPrefs.notes=val;});
+    dietCoach.open=true;dietCoach.result=null;render();
+  };
   const dietBtn=$("#btnDietCoach");
   if(dietBtn)dietBtn.onclick=async()=>{
+    if(dietNotes){const val=dietNotes.value.slice(0,160);if(foodPrefsOf(S.profile).notes!==val)editProfile(p=>{p.foodPrefs=Object.assign({diet:"onnivoro",avoid:[],notes:""},foodPrefsOf(p));p.foodPrefs.notes=val;});}
     const requestId=cur(),signature=dietCoachSignature(requestId);
     dietCoach.busy=true;dietCoach.error="";dietCoach.open=true;render();
     try{
-      const result=await generateDietCoachAdvice(requestId,dietCoachPrefs.trim());
+      const result=await generateDietCoachAdvice(requestId);
       dietCoach.result={...result,signature};
     }catch(err){
       dietCoach.error=err&&err.message?err.message:"Non riesco a generare i consigli in questo momento.";
@@ -8615,6 +8712,33 @@ function bindCoach(){
   if(clr)clr.onclick=()=>{if(chat.busy||!confirm("Cancellare questa conversazione?"))return;if(chat.listening)stopVoice(true);chat.msgs=[];chat.error="";chatSave();render();};
   if(!chat.scrolled){chat.scrolled=true;if(chat.msgs.length)chatScrollEnd();}
   if(chat.listening)updateVoiceUI();
+  bindChatKeyboard();
+}
+let chatKbBound=false;
+function updateChatKb(){
+  const input=$("#chatInput");
+  const active=!!input&&document.activeElement===input;
+  const vv=window.visualViewport;
+  const gap=vv?Math.max(0,Math.round(window.innerHeight-vv.height-(vv.offsetTop||0))):0;
+  document.body.classList.toggle("chat-kb",active);
+  document.documentElement.style.setProperty("--kb",(active?gap:0)+"px");
+}
+function bindChatKeyboard(){
+  if(chatKbBound)return;chatKbBound=true;
+  const vv=window.visualViewport;
+  if(vv){vv.addEventListener("resize",updateChatKb);vv.addEventListener("scroll",updateChatKb);}
+  window.addEventListener("resize",updateChatKb);
+  window.addEventListener("scroll",()=>{if(document.body.classList.contains("chat-kb"))updateChatKb();},{passive:true});
+  document.addEventListener("focusin",e=>{
+    if(!e.target||e.target.id!=="chatInput")return;
+    updateChatKb();
+    setTimeout(updateChatKb,80);
+    setTimeout(()=>{updateChatKb();if(chat.msgs.length)chatScrollEnd();},360);
+  });
+  document.addEventListener("focusout",e=>{
+    if(!e.target||e.target.id!=="chatInput")return;
+    setTimeout(updateChatKb,80);
+  });
 }
 
 /* ---------- Consiglio della sera ---------- */
@@ -8965,6 +9089,8 @@ function setTab(tab,slide){
   cancelPendingDrag();
   if(tab!==S.tab)chat.scrolled=false;
   if(chat.listening)stopVoice(true);
+  document.body.classList.remove("chat-kb");document.documentElement.style.setProperty("--kb","0px");
+  const actEl=document.activeElement;if(actEl&&actEl.id==="chatInput")actEl.blur();
   if(tab!=="bilancia")scaleScan=null;
   S.tab=tab;
   render();
