@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Diario Salute</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -104,7 +104,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   margin:0;padding:0;
   background-color:var(--bg);
@@ -635,8 +635,8 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
 .act-live-box{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:11px 8px;text-align:center}
 .act-live-box b{display:block;font:700 23px/1.15 var(--head);font-variant-numeric:tabular-nums}
 .act-live-box span{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.act-route{background:var(--sunk);border:1px solid var(--line);border-radius:15px;overflow:hidden;min-height:104px}
-.act-route svg{display:block;width:100%;height:148px}
+.act-route{background:var(--sunk);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.act-route svg{display:block;width:100%;height:auto;aspect-ratio:3/2}
 .route-empty{padding:30px 14px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
 .act-emoji{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none}
 .act-card{background:var(--sunk);border:1px solid var(--line);border-radius:15px;padding:11px 12px;display:flex;flex-direction:column;gap:7px}
@@ -1522,17 +1522,17 @@ const EXERCISES = `Panca piana bilanciere|Petto|w
 Panca inclinata manubri|Petto|w
 Chest press|Petto|w
 Croci ai cavi|Petto|w
-Lat machine|Schiena|w
-Rematore bilanciere|Schiena|w
-Rematore manubrio|Schiena|w
-Pulley basso|Schiena|w
+Lat machine|Schiena alta|w
+Rematore bilanciere|Schiena alta|w
+Rematore manubrio|Schiena alta|w
+Pulley basso|Schiena alta|w
 Stacco da terra|Schiena|w
 Squat|Gambe|w
 Leg press|Gambe|w
 Affondi con manubri|Gambe|w
-Stacco rumeno|Gambe|w
-Leg extension|Gambe|w
-Leg curl|Gambe|w
+Stacco rumeno|Femorali|w
+Leg extension|Quadricipiti|w
+Leg curl|Femorali|w
 Hip thrust|Glutei|w
 Calf raise|Polpacci|w
 Military press|Spalle|w
@@ -1551,10 +1551,10 @@ Push up declinati|Petto|b
 Push up a diamante|Tricipiti|b
 Pike push up|Spalle|b
 Dip alle parallele|Tricipiti|b
-Trazioni|Schiena|b
-Trazioni presa supina|Schiena|b
-Trazioni negative|Schiena|b
-Rematore inverso|Schiena|b
+Trazioni|Schiena alta|b
+Trazioni presa supina|Schiena alta|b
+Trazioni negative|Schiena alta|b
+Rematore inverso|Schiena alta|b
 Squat a corpo libero|Gambe|b
 Squat bulgaro|Gambe|b
 Affondi|Gambe|b
@@ -1565,7 +1565,7 @@ Burpees|Total body|b
 Plank|Addome|t
 Plank laterale|Addome|t
 Hollow hold|Addome|t
-Dead hang|Schiena|t
+Dead hang|Dorsali|t
 Wall sit|Gambe|t
 Corsa|Cardio|c
 Camminata|Cardio|c
@@ -1593,37 +1593,37 @@ Chest press inclinata|Petto|w
 Chest press convergente|Petto|w
 Press macchina presa stretta|Petto|w
 Landmine press|Petto|w
-Lat machine presa larga|Schiena|w
-Lat machine presa stretta|Schiena|w
-Lat machine presa neutra|Schiena|w
-Lat machine inversa|Schiena|w
-Pulldown braccia tese|Schiena|w
-Pullover al cavo alto|Schiena|w
-Rematore bilanciere presa inversa|Schiena|w
-Rematore Pendlay|Schiena|w
-Rematore T-bar|Schiena|w
-Rematore chest-supported|Schiena|w
-Rematore manubri su panca inclinata|Schiena|w
-Rematore al cavo singolo|Schiena|w
-Rematore alla macchina|Schiena|w
-Pulley presa larga|Schiena|w
-Pulley presa stretta|Schiena|w
-Seal row|Schiena|w
-Meadows row|Schiena|w
+Lat machine presa larga|Schiena alta|w
+Lat machine presa stretta|Schiena alta|w
+Lat machine presa neutra|Schiena alta|w
+Lat machine inversa|Schiena alta|w
+Pulldown braccia tese|Dorsali|w
+Pullover al cavo alto|Dorsali|w
+Rematore bilanciere presa inversa|Schiena alta|w
+Rematore Pendlay|Schiena alta|w
+Rematore T-bar|Schiena alta|w
+Rematore chest-supported|Schiena alta|w
+Rematore manubri su panca inclinata|Schiena alta|w
+Rematore al cavo singolo|Schiena alta|w
+Rematore alla macchina|Schiena alta|w
+Pulley presa larga|Schiena alta|w
+Pulley presa stretta|Schiena alta|w
+Seal row|Schiena alta|w
+Meadows row|Schiena alta|w
 Stacco sumo|Schiena|w
 Stacco con trap bar|Schiena|w
 Stacco a gambe tese|Schiena|w
-Rack pull|Schiena|w
-Iperestensioni|Schiena|w
-Reverse hyperextension|Schiena|w
-Good morning|Schiena|w
-Scrollate bilanciere|Schiena|w
-Scrollate manubri|Schiena|w
-Trazioni presa larga|Schiena|b
-Trazioni presa neutra|Schiena|b
-Chin up|Schiena|b
-Australian pull up|Schiena|b
-Scapular pull up|Schiena|b
+Rack pull|Schiena bassa|w
+Iperestensioni|Schiena bassa|w
+Reverse hyperextension|Schiena bassa|w
+Good morning|Schiena bassa|w
+Scrollate bilanciere|Trapezi|w
+Scrollate manubri|Trapezi|w
+Trazioni presa larga|Schiena alta|b
+Trazioni presa neutra|Schiena alta|b
+Chin up|Schiena alta|b
+Australian pull up|Schiena alta|b
+Scapular pull up|Dorsali|b
 Muscle up|Total body|b
 Squat frontale|Gambe|w
 Squat high bar|Gambe|w
@@ -1644,16 +1644,16 @@ Affondi indietro|Gambe|w
 Affondi laterali|Gambe|w
 Step up|Gambe|w
 Step down|Gambe|w
-Sissy squat|Gambe|w
+Sissy squat|Quadricipiti|w
 Spanish squat|Gambe|w
-Leg extension singola|Gambe|w
-Leg curl sdraiato|Gambe|w
-Leg curl seduto|Gambe|w
-Leg curl in piedi|Gambe|w
-Nordic curl|Gambe|b
-Glute ham raise|Gambe|b
-Stacco rumeno manubri|Gambe|w
-Stacco rumeno a una gamba|Gambe|w
+Leg extension singola|Quadricipiti|w
+Leg curl sdraiato|Femorali|w
+Leg curl seduto|Femorali|w
+Leg curl in piedi|Femorali|w
+Nordic curl|Femorali|b
+Glute ham raise|Femorali|b
+Stacco rumeno manubri|Femorali|w
+Stacco rumeno a una gamba|Femorali|w
 Stacco valigia|Gambe|w
 Hip thrust bilanciere|Glutei|w
 Hip thrust macchina|Glutei|w
@@ -6368,7 +6368,7 @@ function routeSvgInner(route){
     <g fill="none" stroke="#cfdce4" stroke-width="1.5"><path d="M18 24 q42 10 60 32 q14 18 0 40"/><path d="M290 22 q-30 20 -18 44 q12 20 44 22"/><path d="M40 200 q30 -24 68 -6 q22 12 24 36"/><path d="M230 204 q26 -26 62 -14"/></g>
     <g fill="#d7e2e8"><rect x="122" y="76" width="26" height="18" rx="3"/><rect x="206" y="130" width="34" height="22" rx="3"/><rect x="26" y="128" width="28" height="20" rx="3"/></g>`;
   if(pts.length<2){
-    return`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mappa GPS in attesa">${base}<circle cx="180" cy="118" r="28" fill="rgba(255,255,255,.78)" stroke="#c3d0d9" stroke-width="1.5" stroke-dasharray="5 5"/><circle cx="180" cy="118" r="7" fill="var(--sp,#fc4c02)"><animate attributeName="r" values="6;10;6" dur="1.8s" repeatCount="indefinite"/></circle><text x="180" y="170" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700" font-family="system-ui,sans-serif">GPS in attesa del segnale…</text></svg>`;
+    return`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mappa GPS in attesa">${base}<circle cx="180" cy="118" r="28" fill="rgba(255,255,255,.78)" stroke="#c3d0d9" stroke-width="1.5" stroke-dasharray="5 5"/><circle cx="180" cy="118" r="7" fill="var(--sp,#fc4c02)"><animate attributeName="r" values="6;10;6" dur="1.8s" repeatCount="indefinite"/></circle><text x="180" y="170" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700" font-family="system-ui,sans-serif">GPS in attesa del segnale…</text></svg>`;
   }
   const step=Math.max(1,Math.ceil(pts.length/420));
   const sub=pts.filter((_,i)=>i%step===0||i===pts.length-1);
@@ -6376,10 +6376,12 @@ function routeSvgInner(route){
   const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLng=Math.min(...lngs),maxLng=Math.max(...lngs);
   const midLat=(minLat+maxLat)/2,midLng=(minLng+maxLng)/2;
   const range=Math.max(0.0004,maxLat-minLat,maxLng-minLng);
-  const xy=sub.map(p=>[180+(p.lng-midLng)/range*260,120-(p.lat-midLat)/range*158]);
+  const spanLng=Math.max(1e-6,maxLng-minLng),spanLat=Math.max(1e-6,maxLat-minLat);
+  const kxy=Math.min(260/spanLng,158/spanLat);
+  const xy=sub.map(p=>[180+(p.lng-midLng)*kxy,120-(p.lat-midLat)*kxy]);
   const poly=xy.map(c=>c[0].toFixed(1)+","+c[1].toFixed(1)).join(" ");
   const s=xy[0],e=xy[xy.length-1];
-  return`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mappa percorso GPS">${base}<polyline points="${poly}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${poly}" fill="none" stroke="var(--sp,#fc4c02)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="5.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="7" fill="var(--sp,#fc4c02)" stroke="#fff" stroke-width="2.5"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="12" fill="none" stroke="var(--sp,#fc4c02)" stroke-width="2" opacity=".35"><animate attributeName="r" values="9;17;9" dur="1.8s" repeatCount="indefinite"/></circle></svg>`;
+  return`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mappa percorso GPS">${base}<polyline points="${poly}" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${poly}" fill="none" stroke="var(--sp,#fc4c02)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="5.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="7" fill="var(--sp,#fc4c02)" stroke="#fff" stroke-width="2.5"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="12" fill="none" stroke="var(--sp,#fc4c02)" stroke-width="2" opacity=".35"><animate attributeName="r" values="9;17;9" dur="1.8s" repeatCount="indefinite"/></circle></svg>`;
 }
 function onActivityTick(){
   const aa=activeActivity();
@@ -6753,6 +6755,7 @@ function activityCardHtml(a,dayId){
       ${a.avgHr>0?`<span>♥ <b>${fmt(a.avgHr)}</b> bpm</span>`:""}
     </div>
     ${chips.length?`<div class="act-meta">${chips.map(c=>`<span><b>${esc(c)}</b></span>`).join("")}</div>`:""}
+    ${arr(a.route).length>=2?`<div class="act-route" style="--sp:${def.color||"#fc4c02"}">${routeSvgInner(a.route)}</div>`:""}
     ${a.notes?`<span class="xs muted">${esc(a.notes)}</span>`:""}
   </div>`;
 }
@@ -7359,12 +7362,20 @@ function bindActiveActivity(v,aa){
 }
 
 /* ---------- Forza: mappa muscolare, gruppo attivo e riepilogo ---------- */
-const MUSCLE_GROUPS={Petto:"petto",Schiena:"schiena",Gambe:"gambe",Glutei:"glutei",Polpacci:"polpacci",Spalle:"spalle",Bicipiti:"bicipiti",Tricipiti:"tricipiti",Addome:"addome",Avambracci:"avambracci","Total body":"all"};
+const MUSCLE_GROUPS={Petto:"petto",Schiena:"schiena","Schiena alta":"schienaAlta","Schiena bassa":"schienaBassa",Trapezi:"trapezi",Dorsali:"dorsali",Lombari:"lombari",Gambe:"gambe",Quadricipiti:"quadricipiti",Femorali:"femorali",Glutei:"glutei",Polpacci:"polpacci",Spalle:"spalle",Bicipiti:"bicipiti",Tricipiti:"tricipiti",Addome:"addome",Avambracci:"avambracci","Total body":"all"};
 function muscleBodySvg(muscles,cls,variant){
   const list=Array.isArray(muscles)?muscles:[muscles],g=new Set();
-  for(const n of list){const k=MUSCLE_GROUPS[n];if(k==="all")["petto","schiena","gambe","glutei","polpacci","spalle","bicipiti","tricipiti","addome","avambracci"].forEach(x=>g.add(x));else if(k)g.add(k);}
-  const front=["petto","addome","spalle","bicipiti","gambe","polpacci","avambracci"].some(k=>g.has(k));
-  const back=["schiena","glutei","tricipiti","gambe","polpacci","spalle","avambracci"].some(k=>g.has(k));
+  const ADD=(...ks)=>ks.forEach(x=>g.add(x));
+  for(const n of list){const k=MUSCLE_GROUPS[n];
+    if(k==="all")ADD("petto","trapezi","dorsali","lombari","quadricipiti","femorali","glutei","polpacci","spalle","bicipiti","tricipiti","addome","avambracci");
+    else if(k==="schiena")ADD("trapezi","dorsali","lombari");
+    else if(k==="schienaAlta")ADD("trapezi","dorsali");
+    else if(k==="schienaBassa")ADD("lombari");
+    else if(k==="gambe")ADD("quadricipiti","femorali");
+    else if(k)g.add(k);
+  }
+  const front=["petto","addome","spalle","bicipiti","quadricipiti","polpacci","avambracci"].some(k=>g.has(k));
+  const back=["trapezi","dorsali","lombari","glutei","tricipiti","femorali","polpacci","spalle","avambracci"].some(k=>g.has(k));
   const hasAll=list.includes("Total body");
   const pick=variant==="both"||hasAll?"both":variant==="front"?"front":variant==="back"?"back":front?"front":back?"back":"front";
   const vb=pick==="front"?"8 0 60 152":pick==="back"?"72 0 60 152":"0 0 140 152";
@@ -7400,8 +7411,8 @@ function muscleBodySvg(muscles,cls,variant){
       <rect x="31.3" y="52.7" width="6.1" height="6.7" rx="1.9" class="${on("addome")}"/><rect x="38.6" y="52.7" width="6.1" height="6.7" rx="1.9" class="${on("addome")}"/>
       <rect x="31.3" y="60.1" width="6.1" height="7.1" rx="1.9" class="${on("addome")}"/><rect x="38.6" y="60.1" width="6.1" height="7.1" rx="1.9" class="${on("addome")}"/>
       <path d="M38 45.4 V67.5" ${ink} opacity=".45"/>
-      <path d="M28 91 Q32 89.5 36.6 91.5 Q37.2 101 35.8 112.5 Q32.5 116 28.6 112.5 Q26.8 102 28 91 Z" class="${on("gambe")}"/>
-      <path d="M48 91 Q44 89.5 39.4 91.5 Q38.8 101 40.2 112.5 Q43.5 116 47.4 112.5 Q49.2 102 48 91 Z" class="${on("gambe")}"/>
+      <path d="M28 91 Q32 89.5 36.6 91.5 Q37.2 101 35.8 112.5 Q32.5 116 28.6 112.5 Q26.8 102 28 91 Z" class="${on("quadricipiti")}"/>
+      <path d="M48 91 Q44 89.5 39.4 91.5 Q38.8 101 40.2 112.5 Q43.5 116 47.4 112.5 Q49.2 102 48 91 Z" class="${on("quadricipiti")}"/>
       <path d="M29.2 115.2 H35.2 M40.8 115.2 H46.8" ${ink} opacity=".55"/>
       <path d="M28.8 118.4 Q31.9 116.8 35.3 118.6 Q35.5 130 32 140.5 Q29.1 134 28.8 118.4 Z" class="${on("polpacci")}"/>
       <path d="M47.2 118.4 Q44.1 116.8 40.7 118.6 Q40.5 130 44 140.5 Q46.9 134 47.2 118.4 Z" class="${on("polpacci")}"/>
@@ -7419,10 +7430,10 @@ function muscleBodySvg(muscles,cls,variant){
       <path d="M92.6 118 L99.6 118 Q99.8 132 96 142 Q92.8 134 92.6 118 Z" ${base}/>
       <path d="M111.4 118 L104.4 118 Q104.2 132 108 142 Q111.2 134 111.4 118 Z" ${base}/>
       <ellipse cx="95.6" cy="146.5" rx="5.6" ry="3.2" ${base}/><ellipse cx="108.4" cy="146.5" rx="5.6" ry="3.2" ${base}/>
-      <path d="M94 27.5 Q102 25 110 27.5 L106.5 33.5 Q103 38 102 44 Q101 38 97.5 33.5 Z" class="${on("schiena")}"/>
-      <path d="M91.5 36.5 Q96 39.5 100.5 38.5 L100.5 62 Q95.5 64 91 59.5 Q89.5 48 91.5 36.5 Z" class="${on("schiena")}"/>
-      <path d="M112.5 36.5 Q108 39.5 103.5 38.5 L103.5 62 Q108.5 64 113 59.5 Q114.5 48 112.5 36.5 Z" class="${on("schiena")}"/>
-      <path d="M95.5 62.5 H108.5 Q108.5 73 102 79 Q95.5 73 95.5 62.5 Z" class="${on("schiena")}"/>
+      <path d="M94 27.5 Q102 25 110 27.5 L106.5 33.5 Q103 38 102 44 Q101 38 97.5 33.5 Z" class="${on("trapezi")}"/>
+      <path d="M91.5 36.5 Q96 39.5 100.5 38.5 L100.5 62 Q95.5 64 91 59.5 Q89.5 48 91.5 36.5 Z" class="${on("dorsali")}"/>
+      <path d="M112.5 36.5 Q108 39.5 103.5 38.5 L103.5 62 Q108.5 64 113 59.5 Q114.5 48 112.5 36.5 Z" class="${on("dorsali")}"/>
+      <path d="M95.5 62.5 H108.5 Q108.5 73 102 79 Q95.5 73 95.5 62.5 Z" class="${on("lombari")}"/>
       <path d="M102 44 V78" ${ink} opacity=".5"/>
       <path d="M84.6 31 Q88.5 28.5 91.4 31 L90.6 39.5 Q86.5 41.5 83.4 38.5 Z" class="${on("spalle")}"/>
       <path d="M119.4 31 Q115.5 28.5 112.6 31 L113.4 39.5 Q117.5 41.5 120.6 38.5 Z" class="${on("spalle")}"/>
@@ -7433,8 +7444,8 @@ function muscleBodySvg(muscles,cls,variant){
       <path d="M91 79.5 Q96.5 77.5 101 81.5 Q101.8 90 96.5 92.5 Q91.5 91 90.6 85 Q90.4 82 91 79.5 Z" class="${on("glutei")}"/>
       <path d="M113 79.5 Q107.5 77.5 103 81.5 Q102.2 90 107.5 92.5 Q112.5 91 113.4 85 Q113.6 82 113 79.5 Z" class="${on("glutei")}"/>
       <path d="M102 79 V90" ${ink} opacity=".5"/>
-      <path d="M91.5 93.5 Q96 91.5 100.6 93.5 Q101 103 99.4 113.5 Q95.5 116.5 92 113 Q89.8 103 91.5 93.5 Z" class="${on("gambe")}"/>
-      <path d="M112.5 93.5 Q108 91.5 103.4 93.5 Q103 103 104.6 113.5 Q108.5 116.5 112 113 Q114.2 103 112.5 93.5 Z" class="${on("gambe")}"/>
+      <path d="M91.5 93.5 Q96 91.5 100.6 93.5 Q101 103 99.4 113.5 Q95.5 116.5 92 113 Q89.8 103 91.5 93.5 Z" class="${on("femorali")}"/>
+      <path d="M112.5 93.5 Q108 91.5 103.4 93.5 Q103 103 104.6 113.5 Q108.5 116.5 112 113 Q114.2 103 112.5 93.5 Z" class="${on("femorali")}"/>
       <path d="M93.2 115.2 H99.2 M104.8 115.2 H110.8" ${ink} opacity=".55"/>
       <path d="M92.8 118.2 Q96.1 116.6 99.7 118.6 Q99.4 130 96 140.5 Q93 134 92.8 118.2 Z" class="${on("polpacci")}"/>
       <path d="M111.2 118.2 Q107.9 116.6 104.3 118.6 Q104.6 130 108 140.5 Q111 134 111.2 118.2 Z" class="${on("polpacci")}"/>
@@ -8912,6 +8923,7 @@ function cancelPendingDrag(){
   pagerPending=null;
   clearTimeout(pagerAnimT);
   if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;}
+  dragX=0;
   drag=null;
   const pg=$("#pager"),gh=$("#viewGhost"),tabs=$("#tabs");
   if(pg){pg.classList.remove("dragging","animating");pg.style.removeProperty("--drag");}
@@ -8922,6 +8934,8 @@ function settleDrag(){
   if(!pagerPending)return;
   const p=pagerPending;pagerPending=null;
   clearTimeout(pagerAnimT);
+  if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;}
+  dragX=0;
   const pg=$("#pager"),gh=$("#viewGhost");
   drag=null;
   if(p.go){
@@ -9019,6 +9033,9 @@ document.addEventListener("touchcancel",()=>{
   if(drag&&drag.active){cancelPendingDrag();tabBtnCurrent(S.tab);tabPillSet(tabPillFor(S.tab));}
   else drag=null;
 },{passive:true});
+/* Blocca lo zoom con due dita e con il doppio tocco: l'app non si deve rimpicciolire o ingrandire. */
+["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));
+document.addEventListener("dblclick",e=>{if(e.cancelable)e.preventDefault();},{passive:false});
 document.addEventListener("keydown",e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
