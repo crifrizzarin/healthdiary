@@ -472,22 +472,37 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
 @keyframes viewSwipePrev{from{opacity:.45;transform:translate3d(-34px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion:reduce){#view.swipe-next,#view.swipe-prev,#page.page-in #pageBody{animation:none}}
 body{overflow-x:hidden}
-/* Scheletro di caricamento (skeleton) */
+/* Scheletro di caricamento (skeleton): ricalca la schermata Oggi */
 .skel{position:relative;overflow:hidden;background:var(--sunk);border-radius:14px;--skel-hi:rgba(255,255,255,.6)}
 .skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--skel-hi),transparent);animation:skelShimmer 1.35s ease-in-out infinite}
 @keyframes skelShimmer{100%{transform:translateX(100%)}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .skel{--skel-hi:rgba(255,255,255,.08)}}
 :root[data-theme="dark"] .skel{--skel-hi:rgba(255,255,255,.08)}
-.skel-sk{display:flex;flex-direction:column;gap:14px;padding-top:2px}
-.skel-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px}
-.skel-row{display:flex;align-items:center;gap:12px}
+.skel-sk{display:flex;flex-direction:column;gap:12px;padding-top:2px}
+.skel-week{display:flex;gap:4px;align-items:center}
+.skel-week .skel{height:54px;flex:1;border-radius:12px}
+.skel-card{background:var(--surface-elev);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:14px}
+.skel-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px}
+.skel-row{display:flex;align-items:center;gap:14px}
 .skel-col{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .skel-line{height:12px;border-radius:99px}
-.skel-dot{width:44px;height:44px;border-radius:14px;flex:none}
-.skel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.skel-box{height:92px;border-radius:18px}
+.skel-ring{width:116px;height:116px;border-radius:50%;flex:none}
+.skel-kpi{height:32px;border-radius:12px}
+.skel-macro{display:grid;grid-template-columns:92px minmax(0,1fr) 86px;gap:10px;align-items:center}
+.skel-macro .skel-line{height:10px}
+.skel-btn{height:46px;border-radius:14px}
 .skel-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.skel-bars .skel{height:54px;border-radius:14px}
+.skel-bars .skel{height:40px;border-radius:12px}
+@media (max-width:420px){.skel-ring{width:102px;height:102px}.skel-macro{grid-template-columns:82px minmax(0,1fr) 78px;gap:7px}}
+/* Paginazione a scorrimento (stile Instagram) */
+#pager{position:relative;overflow:hidden}
+#pager #view,#pager #viewGhost{transform:translate3d(var(--drag,0px),0,0);will-change:transform}
+#pager.dragging #view,#pager.dragging #viewGhost{transition:none}
+#pager.animating #view,#pager.animating #viewGhost{transition:transform .28s cubic-bezier(.25,.8,.25,1)}
+#viewGhost{position:absolute;top:0;width:100%;pointer-events:none}
+/* Icone sport in SVG */
+.sic{width:1.1em;height:1.1em;display:inline-block;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sport-ico .sic,.sp-ico .sic,.act-emoji .sic,.sm-ico .sic,.cat-sport .sic,.sp-start-head .sic{width:60%;height:60%;display:block;vertical-align:0}
 /* Pagina intera (sport, schede) */
 #page{position:fixed;inset:0;z-index:85;background-color:var(--bg);background-image:var(--bg-grad);overflow:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 #pageBody{max-width:680px;margin:0 auto}
@@ -599,44 +614,6 @@ summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;paddin
 .train-goal .num{text-align:right;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
 .train-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .train-kpis .kpi-box b{font-size:14px;line-height:1.25}
-/* Nuovo hub Allenamento */
-.tr-title{font:800 24px/1.15 var(--head);letter-spacing:-.02em;margin:0}
-.tr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tr-stat{background:var(--sunk);border:1px solid var(--line);border-radius:16px;padding:11px 10px 10px;min-width:0}
-.tr-stat b{display:block;font:800 21px/1.1 var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tr-stat b em{font-style:normal;font:700 11px/1 var(--body);color:var(--muted);margin-left:2px}
-.tr-stat span{display:block;font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:3px 0 7px}
-.tr-stat i{display:block;height:6px;border-radius:99px;background:var(--surface);overflow:hidden}
-.tr-stat i u{display:block;height:100%;border-radius:99px;background:var(--accent);text-decoration:none}
-.tr-mini{display:flex;flex-wrap:wrap;gap:6px}
-.tr-mini span{font-size:11px;font-weight:700;color:var(--muted);background:var(--sunk);border-radius:999px;padding:5px 10px}
-.tr-mini b{color:var(--ink);font-weight:800}
-.tr-sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tr-sec-head h3{margin:0}
-.tr-start{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:20px;padding:14px;background:var(--accent);color:var(--on-accent);cursor:pointer;box-shadow:var(--shadow-md);font:inherit}
-.tr-start:active{transform:scale(.99)}
-.tr-start-ico{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;flex:none}
-.tr-start b{display:block;font:800 17px/1.15 var(--head)}
-.tr-start small{display:block;font-size:11px;font-weight:600;opacity:.88;margin-top:2px;line-height:1.3}
-.tr-start-go{font-size:12px;font-weight:900;background:rgba(255,255,255,.22);border-radius:999px;padding:7px 12px;white-space:nowrap;flex:none}
-.tr-quick{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.tr-quick::-webkit-scrollbar{display:none}
-.tr-q{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px 6px 6px;font-weight:700;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow-sm)}
-.tr-q:hover{border-color:var(--accent);background:var(--soft)}
-.tr-q-ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}
-.tr-links{display:flex;flex-wrap:wrap;gap:6px}
-.tr-links button{font-size:11.5px;padding:6px 11px;min-height:34px;border-radius:999px}
-.tr-plan{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;background:var(--sunk);border:1px solid transparent;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
-.tr-plan:hover{border-color:var(--accent);background:var(--soft)}
-.tr-plan .tp-ico{width:40px;height:40px;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:19px;flex:none}
-.tr-plan .tp-name{display:block;font:700 14px/1.25 var(--body);overflow-wrap:anywhere}
-.tr-plan .tp-sub{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
-.tr-plan .tp-go{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:11px;flex:none}
-.tr-plan .tp-btns{display:flex;gap:4px;flex:none}
-.tr-plan .tp-btns button{width:32px;height:32px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12px;padding:0;cursor:pointer}
-.tr-plan .tp-btns button.danger{color:var(--bad)}
-@media (max-width:420px){.tr-stat b{font-size:18px}.tr-stat b em{font-size:10px}.tr-start-go{padding:6px 10px}}
-.sport-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sport-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;text-align:center;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 5px 9px;min-height:96px;box-shadow:var(--shadow-sm);font-weight:700}
 .sport-tile:hover{border-color:var(--accent);background:var(--soft)}
 .sport-tile b{font-size:13px;line-height:1.15}
@@ -879,15 +856,34 @@ body.itimer-on .wrap{padding-bottom:250px}
       </button>
     </div>
   </header>
+  <div id="pager">
   <main id="view" class="stack" aria-busy="true"><div class="skel-sk" role="status" aria-label="Caricamento in corso">
+    <div class="skel-week"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="skel-card">
-      <div class="skel-row"><div class="skel skel-dot"></div><div class="skel-col"><div class="skel skel-line" style="width:55%"></div><div class="skel skel-line" style="width:34%"></div></div></div>
-      <div class="skel skel-line" style="width:88%;height:44px;border-radius:16px"></div>
-      <div class="skel-bars"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      <div class="skel-row">
+        <div class="skel skel-ring"></div>
+        <div class="skel-col" style="gap:8px"><div class="skel skel-kpi"></div><div class="skel skel-kpi"></div><div class="skel skel-kpi"></div><div class="skel skel-kpi"></div></div>
+      </div>
+      <div class="skel-col" style="gap:13px">
+        <div class="skel-macro"><div class="skel skel-line" style="width:70px"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:56px"></div></div>
+        <div class="skel-macro"><div class="skel skel-line" style="width:80px"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:48px"></div></div>
+        <div class="skel-macro"><div class="skel skel-line" style="width:52px"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:54px"></div></div>
+      </div>
+      <div class="skel skel-btn"></div>
     </div>
-    <div class="skel-grid"><div class="skel skel-box"></div><div class="skel skel-box"></div><div class="skel skel-box"></div><div class="skel skel-box"></div></div>
-    <div class="skel-card"><div class="skel skel-line" style="width:42%"></div><div class="skel skel-line" style="width:82%"></div><div class="skel skel-line" style="width:64%"></div></div>
+    <div class="skel-panel">
+      <div class="skel-row" style="justify-content:space-between"><div class="skel skel-line" style="width:38%"></div><div class="skel skel-line" style="width:22%"></div></div>
+      <div class="skel skel-line" style="height:9px"></div>
+      <div class="skel-bars"><div class="skel" style="height:40px;border-radius:12px"></div><div class="skel" style="height:40px;border-radius:12px"></div><div class="skel" style="height:40px;border-radius:12px"></div></div>
+    </div>
+    <div class="skel-panel">
+      <div class="skel skel-line" style="width:46%"></div>
+      <div class="skel skel-line" style="height:50px;border-radius:14px"></div>
+      <div class="skel skel-line" style="height:50px;border-radius:14px"></div>
+    </div>
   </div></main>
+  <div id="viewGhost" class="stack" hidden aria-hidden="true"></div>
+  </div>
 </div>
 
 <nav aria-label="Sezioni"><div id="tabs"></div></nav>
@@ -3229,7 +3225,7 @@ function handleIncoming(msg){
     saveNet();
     beep();
     const invSnap=obj(msg.snap),actDef=kind==="activity"?sportOf(invSnap.sport):null;
-    toast(kind==="activity"?`${broName(code,senderName)} ti invita: ${actDef.icon} ${invSnap.name||actDef.label}`:`${broName(code,senderName)} ti invita ad allenarti!`);
+    toast(kind==="activity"?`${broName(code,senderName)} ti invita: ${invSnap.name||actDef.label}`:`${broName(code,senderName)} ti invita ad allenarti!`);
     render();
     if(hasUnlockedSession()&&$("#sheet").hidden)openInvite(room);
     return;
@@ -3316,6 +3312,65 @@ const mkSport=(label,icon,color,desc,opts)=>{
   opts=opts||{};
   return{label,icon,color,soft:hexSoft(color),bg:hexSoft(color),desc,gps:!!opts.gps,manualKm:!!opts.manualKm,met:opts.met||6,mode:opts.mode||"timer",cat:opts.cat||"Altro",pace:opts.pace||"pace",counter:opts.counter||null,sideA:opts.sideA||null,sideB:opts.sideB||null,flavor:opts.flavor||""};
 };
+/* Icone sport in SVG (al posto delle emoji) */
+const SPORT_SVG={
+  strength:'<path d="M7 9v6M4.5 10.5v3M17 9v6M19.5 10.5v3M7 12h10"/>',
+  run:'<circle cx="14.5" cy="4.5" r="2"/><path d="M12.5 8l-2.5 4 3 2-1 5M12.5 8l4 1.5 2.5 3.5M10 12l-3 1.5M13 14l4 1.5-1 4.5"/>',
+  walk:'<circle cx="13" cy="4.5" r="2"/><path d="M12.5 8l-1 5 2 3v5M11.5 13l-2.5 4M12.5 12l3 3.5 1 4.5"/>',
+  bike:'<circle cx="6" cy="16.5" r="3"/><circle cx="18" cy="16.5" r="3"/><path d="M6 16.5l4-7h5l-3 7M10 9.5h4M15 9.5l3 7M8.5 7.5h2"/>',
+  swim:'<circle cx="17.5" cy="6.5" r="2"/><path d="M3 14.5c2-1 4-1 6 0s4 1 6 0 4-1 6 0M5.5 11l4.5-2 5 3.5M3 19c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/>',
+  hike:'<path d="M2.5 19.5l6.5-11.5 4 7 3-4 5.5 8.5z"/><circle cx="17.5" cy="5.5" r="2"/>',
+  hiit:'<path d="M12 3c3 4 6 6.2 6 10.2a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3.2 2 3.2 0-3 0-5.4 1-8.4z"/><path d="M12 13c1.5 1.6 2.5 2.6 2.5 4a2.5 2.5 0 0 1-5 0c0-1.4.8-2.6 2.5-4z"/>',
+  mobility:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v5M7 10.5l5 2 5-2M6 18c2-2 4-3 6-3s4 1 6 3M9 20h6"/>',
+  row:'<circle cx="16" cy="6" r="2"/><path d="M4.5 18.5l7-7.5 3.5 2 4.5-1.5M9.5 11l-3-3M13 13l-1 6"/>',
+  other:'<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
+  tennis:'<circle cx="12" cy="12" r="8.5"/><path d="M5.5 6.5c3 3 3 8 0 11M18.5 6.5c-3 3-3 8 0 11"/>',
+  padel:'<circle cx="10" cy="9.5" r="5.5"/><path d="M14 13.5l5.5 6M8 9.5h4M10 7.5v4"/>',
+  pickleball:'<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9" r=".6"/><circle cx="14" cy="8" r=".6"/><circle cx="15" cy="13" r=".6"/><circle cx="10" cy="14" r=".6"/>',
+  badminton:'<path d="M20 4l-9 9M15 7l2 2M18 4l2 2M8 8l8 8"/><circle cx="6.5" cy="17.5" r="2.5"/>',
+  pingpong:'<circle cx="10" cy="9.5" r="5.5"/><path d="M14 13.5l5.5 6"/><circle cx="17" cy="6.5" r="2"/>',
+  squash:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.2"/>',
+  calcio:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5l4 2.7v5.6l-4 2.7-4-2.7V10.2z"/>',
+  basket:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6.2 6.2c2.6 2.2 2.6 9.4 0 11.6M17.8 6.2c-2.6 2.2-2.6 9.4 0 11.6"/>',
+  pallavolo:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c-2.5 4-1.5 8.5 2.5 12.5M12 20.5c2.5-4 1.5-8.5-2.5-12.5M4.5 9c4 1 8 0 10.5-2.5M19.5 15c-4-1-8 0-10.5 2.5"/>',
+  rugby:'<ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9 13l6-6M9.5 9.5l2 2M12.5 12.5l2 2"/>',
+  baseball:'<circle cx="12" cy="12" r="8.5"/><path d="M6.5 5.5c2.5 3.5 2.5 9.5 0 13M17.5 5.5c-2.5 3.5-2.5 9.5 0 13"/>',
+  hockey:'<path d="M7 4v10a4 4 0 0 0 4 4h8"/><path d="M19 15.5l2.5 2.5"/>',
+  surf:'<path d="M2.5 15.5c4 0 7-2 9.5-7.5 4 2 7 4.5 9.5 7.5-3 0-6 1-9.5 1s-6.5-1-9.5-1z"/><path d="M12 8l2.5-4.5"/>',
+  sup:'<path d="M12 3v9M12 4l4.5 8H12M2.5 16c2-1 4-1 6 0s4 1 6 0 4-1 6 0M4 20.5h16"/>',
+  kayak:'<circle cx="12" cy="7" r="2"/><path d="M12 9.5v5M7 12l5 1.5 5-1.5M3 18c3-1 6-1 9 0s6 1 9 0"/>',
+  canoa:'<path d="M3 16c3 2 15 2 18 0M5 12l7-3 7 3M12 9V4M14 5l4 4"/>',
+  vela:'<path d="M12 3v13M12 4l6.5 11H12M12 7L7 15h5M2.5 19c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/>',
+  windsurf:'<path d="M12 3v11M12 4l5 9h-5M2.5 17.5c2-1 4-1 6 0s4 1 6 0 4-1 6 0M4 20.5l16-2"/>',
+  snorkeling:'<ellipse cx="12" cy="10.5" rx="7" ry="4.5"/><path d="M9.5 15v2a2.5 2.5 0 0 0 5 0v-2M19 10.5h2v6"/>',
+  tuffi:'<circle cx="17" cy="4.5" r="2"/><path d="M5 5l7 5M8 10l5-2M2.5 14c2-1 4-1 6 0s4 1 6 0M2.5 19c2-1 4-1 6 0s4 1 6 0"/>',
+  sci:'<circle cx="14.5" cy="4.5" r="2"/><path d="M12.5 8l-2 5 3 1.5-1 3M10.5 13l-4 2M13.5 14.5l2 4M3 19.5l17-3.5"/>',
+  snowboard:'<circle cx="15" cy="4.5" r="2"/><path d="M12.5 8l1.5 4.5 3.5 1M9.5 13.5l5-2M4.5 18.5l14-5"/>',
+  ciaspole:'<path d="M2.5 19.5l6.5-11.5 4 7 3-4 5.5 8.5z"/><circle cx="17.5" cy="5.5" r="2"/>',
+  arrampicata:'<circle cx="13.5" cy="4.5" r="2"/><path d="M11.5 8l-2 4 2 3-1 5M11.5 12l4-2.5M11.5 15l-4 1.5M13 15l4 3"/>',
+  boxe:'<path d="M7.5 20.5v-6a4 4 0 0 1-2-3V8a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v7a3 3 0 0 1-3 3h-1v2.5z"/><path d="M7.5 13.5h7"/>',
+  kickboxing:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7.5l-1 5 2 2-1 4.5M11 12.5l-4-2M13 10.5l4 2 1 4M13 14.5l4 1"/>',
+  judo:'<circle cx="9" cy="5" r="2"/><circle cx="16" cy="6" r="2"/><path d="M8 8l1 5 4 2M15 9l-2 4-4 2 1 4M9 13l-3 5M13 15l4 4"/>',
+  mma:'<path d="M5 19l4-4M15 9l4-4M7 11l6 6"/><circle cx="17" cy="17" r="2.5"/><circle cx="7" cy="7" r="2.5"/>',
+  scherma:'<path d="M5 19l8.5-8.5M13.5 10.5l4.5-6.5 2 2-6.5 4.5M5 19l-.5.5M11 13l2 2"/>',
+  yoga:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v5M7 10.5l5 2 5-2M6 18c2-2 4-3 6-3s4 1 6 3M9 20h6"/>',
+  pilates:'<circle cx="12" cy="4.5" r="2"/><path d="M4 11.5h16M12 7.5v6M8 20l4-6 4 6"/>',
+  stretching:'<circle cx="15.5" cy="4.5" r="2"/><path d="M4 9.5h7.5l3 3M11.5 9.5V17M8 20h7"/>',
+  danza:'<circle cx="13.5" cy="4.5" r="2"/><path d="M12 8l-2 4 3 2-2 5M10 12l-4 1M13 10l4 2 1 4"/>',
+  ginnastica:'<circle cx="12" cy="4.5" r="2"/><path d="M6 7.5l6 3 6-3M12 10.5v6M8 20l4-3.5 4 3.5"/>',
+  calisthenics:'<path d="M4 5h16M8 5v4M16 5v4"/><circle cx="12" cy="9.5" r="2"/><path d="M12 11.5v5M9 20l3-3.5 3 3.5"/>',
+  golf:'<path d="M6 21V4M6 4h8l-2 3 2 3H6"/><circle cx="17" cy="18" r="2"/>',
+  bocce:'<circle cx="9" cy="14" r="4"/><circle cx="17" cy="8" r="2"/>',
+  cyclette:'<circle cx="7" cy="17" r="3"/><circle cx="17" cy="16" r="2.5"/><path d="M7 17l4-7h4l2 6M11 10h4M9 5.5h3"/>',
+  ellittica:'<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M6 17l4-6 4 2 4 4M10 11h4M12 13l-2 4"/>',
+  tapis:'<path d="M4 19.5h13a2 2 0 0 0 2-2V7M4 19.5V9.5h9M8 13.5h3"/>',
+  corda:'<circle cx="12" cy="5" r="2"/><path d="M8 8l-2 3M16 8l2 3M6 11c0 6 12 6 12 0"/><circle cx="6" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
+  crossfit:'<circle cx="12" cy="14.5" r="6"/><path d="M9 9.5a3 3 0 0 1 6 0"/>',
+  pattinaggio:'<circle cx="13" cy="4.5" r="2"/><path d="M12 8l-2 5 3 2-2 4M10 13l-4 2M13 15l5 1M5 20h14"/>',
+  skateboard:'<path d="M3 16.5h18M6.5 16.5l-2 2.5M17.5 16.5l2 2.5"/><circle cx="8" cy="8" r="2"/><path d="M10 7l4 2 2 4.5M12 5.5l4-1"/>',
+  equitazione:'<path d="M4 20.5h16M8 20.5v-5l3-5 5 2 2-4 2.5 3-2.5 5-3 1v3"/><circle cx="17.5" cy="5" r="1.5"/>'
+};
+function sportIcon(key){const b=SPORT_SVG[key]||SPORT_SVG.other;return `<svg class="sic" viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;}
 const SPORTS={
   strength:mkSport("Forza","🏋️","#2f80ed","Pesi, macchine, corpo libero e schede",{mode:"strength",met:5}),
   run:mkSport("Corsa","🏃","#fc4c02","GPS, mappa, passo e parziali",{mode:"gps",gps:true,manualKm:true,met:9.8}),
@@ -3377,6 +3432,7 @@ const SPORTS={
   skateboard:mkSport("Skateboard","🛹","#6366f1","GPS, distanza e velocità",{mode:"gps",gps:true,manualKm:true,met:5.5,cat:"Altro",pace:"speed"}),
   equitazione:mkSport("Equitazione","🏇","#b45309","Tempo e calorie",{mode:"timer",met:4,cat:"Altro"})
 };
+for(const k in SPORTS){SPORTS[k].icon=sportIcon(k);}
 const PRIMARY_SPORTS=["strength","run","walk","bike","swim","hike","hiit","mobility","row","other"];
 const SPORT_CATS=["Racchetta","Squadra","Acqua","Neve & montagna","Combattimento","Corpo & mente","Precisione","Cardio","Altro"].map(label=>({label,keys:Object.keys(SPORTS).filter(k=>SPORTS[k].cat===label&&!PRIMARY_SPORTS.includes(k))}));
 const SPORT_KEYS=Object.keys(SPORTS);
@@ -3771,14 +3827,9 @@ function renderAuthGate(){
     return;
   }
   if(CLOUD.configured&&!CLOUD.authChecked){
-    gate.hidden=false;
-    gate.innerHTML=`<div class="auth-wrap" style="min-height:80vh;justify-content:center;align-items:center;text-align:center">
-      <div class="brand-badge" style="width:52px;height:52px;border-radius:16px">
-        <svg viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-      </div>
-      <h2>Diario Salute</h2>
-      <p class="sm muted">Verifica accesso account in corso…</p>
-    </div>`;
+    /* Durante la verifica dell'account si vede solo lo scheletro di caricamento. */
+    gate.hidden=true;
+    gate.innerHTML="";
     return;
   }
 
@@ -4127,6 +4178,7 @@ function subscribeCloudUser(user){
     try{localStorage.setItem(STORE_KEY,JSON.stringify({days:S.days,profile:S.profile}));}catch(e){}
   }
   renderAuthGate();
+  finishBootIfDeferred();
   if(!user||!CLOUD.db||!CLOUD.mods){
     if(S.tab==="profilo")render();
     return;
@@ -4513,6 +4565,7 @@ async function initCloud(){
       CLOUD.ready=false;
       CLOUD.authChecked=true;
       renderAuthGate();
+      finishBootIfDeferred();
       return false;
     }
     CLOUD.configured=true;
@@ -4559,6 +4612,7 @@ async function initCloud(){
       CLOUD.initErr=e&&e.message?e.message:String(e);
       CLOUD.err="Errore inizializzazione Firebase: "+CLOUD.initErr;
       renderAuthGate();
+      finishBootIfDeferred();
       if(S.tab==="profilo")render();
       return false;
     }finally{
@@ -6629,54 +6683,43 @@ function goalBar(label,val,goal,unit){
   return`<div class="train-goal"><span>${label}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="num">${fmt(val,unit?1:0)} / ${fmt(goal,0)}${unit?" "+unit:unit===undefined?"":unit}</span></div>`;
 }
 function trainingHero(){
-  const st=trainingStats(),g=S.profile.trainGoals;
-  const pct=(v,goal)=>goal>0?Math.min(100,Math.round(num(v)/num(goal)*100)):0;
-  const cell=(v,goal,label,suffix)=>`<div class="tr-stat"><b>${v}<em>/${fmt(goal,0)}${suffix?" "+suffix:""}</em></b><span>${label}</span><i><u style="width:${pct(v,goal)}%"></u></i></div>`;
-  return`<section class="panel stack" data-key="thero">
+  const st=trainingStats(),g=S.profile.trainGoals,hk=window.diarioHealth;
+  const hkReady=!!(hk&&(hk.updated||arr(hk.workouts).length));
+  return`<section class="train-hero stack" data-key="thero">
     <div class="row between" style="align-items:flex-start">
-      <div><h2 class="tr-title">Allenamento</h2><span class="xs muted">${esc(long(today()))}</span></div>
-      <button type="button" class="small soft" id="btnHealthSync" title="Sincronizza Apple Health">♥ Salute</button>
+      <div><h2>Allenamento</h2><span class="xs muted">Forza, corsa, bici, nuoto, HIIT e ogni sport</span></div>
+      <button type="button" class="small soft" id="btnHealthSync" title="Sincronizza Apple Health">${hkReady?"♥ Salute":"♥ Salute"}</button>
     </div>
-    <div class="tr-stats">
-      ${cell(st.sessions,g.sessions,"Sedute")}
-      ${cell(st.minutes,g.minutes,"Minuti")}
-      ${cell(fmt(st.km,1),g.km,"Km")}
+    <div class="train-goals">
+      ${goalBar("Sedute",st.sessions,g.sessions,"")}
+      ${goalBar("Minuti attivi",st.minutes,g.minutes,"")}
+      ${goalBar("Chilometri",st.km,g.km,"km")}
     </div>
-    <div class="tr-mini"><span>🔥 <b>${st.activeDays}/7</b> giorni attivi</span><span>🏋️ <b>${fmtTons(st.kg)}</b> sollevati</span></div>
+    <div class="train-kpis">
+      <div class="kpi-box"><span>Questa settimana</span><b>${st.sessions} sedute</b></div>
+      <div class="kpi-box"><span>Giorni attivi</span><b>${st.activeDays}/7</b></div>
+      <div class="kpi-box"><span>Distanza</span><b>${fmt(st.km,1)} km</b></div>
+      <div class="kpi-box"><span>Peso sollevato</span><b>${fmtTons(st.kg)}</b></div>
+    </div>
   </section>`;
 }
 function sportHubSection(){
-  const plans=workoutPlans(),removedCount=arr(S.profile.removedPlans).length;
-  const planMuscles=pl=>[...new Set(arr(pl.ex).map(e=>exInfo(e.name).muscle))].slice(0,3).join(" · ")||"Muscoli";
+  const subs={strength:"Schede e muscoli",run:"GPS e parziali",walk:"GPS e passi",bike:"GPS e velocità",swim:"Vasche e ritmo",hike:"GPS e percorso",hiit:"Timer e calorie",mobility:"Stretching e yoga",row:"Tempo e colpi",other:"Timer o GPS"};
+  const moreCount=SPORT_CATS.reduce((a,c)=>a+c.keys.length,0);
   return`<section class="panel stack" data-key="sports">
-    <div class="tr-sec-head"><h3>Inizia ora</h3><button type="button" class="small ghost" id="btnAllSports">Tutti gli sport ›</button></div>
-    <button type="button" class="tr-start" data-sport="strength">
-      <span class="tr-start-ico">🏋️</span>
-      <span class="grow"><b>Forza</b><small>Schede, mappa muscolare, serie e carichi</small></span>
-      <span class="tr-start-go">Inizia</span>
-    </button>
-    <div class="tr-quick">
-      ${PRIMARY_SPORTS.filter(k=>k!=="strength"&&sportExists(k)).map(k=>{const d=sportOf(k);return`<button type="button" class="tr-q" data-sport="${k}"><span class="tr-q-ico" style="background:${d.bg};color:${d.color}">${d.icon}</span>${esc(d.label)}</button>`;}).join("")}
+    <div class="row between"><div><h3>Sport</h3><span class="xs muted">Scegli lo sport: la schermata cambia in base all'attività</span></div><span class="tag">${PRIMARY_SPORTS.length} + altri</span></div>
+    <div class="sport-grid">
+      ${PRIMARY_SPORTS.filter(sportExists).map(k=>{const def=sportOf(k);return`<button type="button" class="sport-tile" data-sport="${k}"><span class="sport-ico" style="background:${def.bg};color:${def.color}">${def.icon}</span><b>${esc(def.label)}</b><small>${esc(subs[k]||def.desc)}</small></button>`;}).join("")}
     </div>
-    <div class="tr-links">
-      <button type="button" class="small" id="btnCustomSport">✨ Crea il tuo sport</button>
-      <button type="button" class="small" id="btnManualActivity">＋ Attività manuale</button>
-      <button type="button" class="small" id="btnIntervalTimer">⏱ Timer intervalli</button>
-      <button type="button" class="small" id="btnTrainGoals">🎯 Obiettivi</button>
+    <div class="sport-more-row">
+      <button type="button" class="sport-more" id="btnAllSports"><span class="sm-ico" style="background:${SPORTS.tennis.bg};color:${SPORTS.tennis.color}">${sportIcon("tennis")}</span><span class="grow"><b>Tutti gli altri sport</b><small>Tennis, golf, calcio, sci, boxe e altri ${moreCount}</small></span><span class="sm-arrow">›</span></button>
+      <button type="button" class="sport-more" id="btnCustomSport"><span class="sm-ico" style="background:#ede9fe;color:#6d28d9">${sportIcon("other")}</span><span class="grow"><b>Crea il tuo sport</b><small>Nome, icona e schermata</small></span><span class="sm-arrow">›</span></button>
     </div>
-  </section>
-  <section class="panel stack" data-key="plans">
-    <div class="row between"><div><h3>Le tue schede</h3><span class="xs muted">Tocca una scheda per allenarti</span></div><button type="button" class="small soft" id="btnCreateWorkoutPlan">+ Nuova</button></div>
-    <div class="stack" style="gap:8px">
-      ${plans.map(pl=>`<div class="tr-plan" data-openplan="${esc(pl.id)}" role="button" tabindex="0">
-        <span class="tp-ico">🏋️</span>
-        <span class="grow" style="min-width:0"><b class="tp-name">${esc(pl.name)}</b><span class="tp-sub">${esc(planMuscles(pl))} · ${arr(pl.ex).length} esercizi</span></span>
-        <span class="tp-btns"><button type="button" data-editplan="${esc(pl.id)}" aria-label="Modifica scheda ${esc(pl.name)}">✎</button><button type="button" class="danger" data-delplan="${esc(pl.id)}" aria-label="Elimina scheda ${esc(pl.name)}">✕</button></span>
-        <span class="tp-go">▶</span>
-      </div>`).join("")||`<p class="xs muted">Nessuna scheda: creane una con "+ Nuova" oppure inizia un allenamento libero.</p>`}
+    <div class="tool-row">
+      <button type="button" class="soft" id="btnManualActivity">+ Attività manuale</button>
+      <button type="button" id="btnIntervalTimer">Timer intervalli</button>
+      <button type="button" id="btnTrainGoals">Obiettivi settimanali</button>
     </div>
-    <button type="button" class="small soft block" id="btnFreeWork">+ Allenamento libero</button>
-    ${removedCount?`<button type="button" class="small ghost block" id="btnRestoreWorkoutPlans">Ripristina schede predefinite</button>`:""}
   </section>`;
 }
 function activityCardHtml(a,dayId){
@@ -6732,7 +6775,7 @@ function renderTrainingHistory(excludeId){
     ${items.slice(0,8).map(it=>{
       if(it.kind==="act")return`<div class="stack" style="gap:3px" data-key="h-${esc(it.x.id)}"><span class="xs muted" style="padding-left:4px">${esc(long(it.d))}</span>${activityCardHtml(it.x,it.d)}</div>`;
       const x=it.x,totSets=x.ex.reduce((n,e)=>n+arr(e.sets).length,0);
-      return`<div class="act-card" data-key="h-${esc(x.id)}"><div class="act-row"><div class="act-emoji" style="background:${SPORTS.strength.bg}">🏋️</div><div class="grow"><b>${esc(x.name)}</b><br><span class="xs muted">${esc(long(it.d))} · ${totSets} serie${x.bros.length?" · con "+esc(x.bros.join(", ")):""}</span></div></div></div>`;
+      return`<div class="act-card" data-key="h-${esc(x.id)}"><div class="act-row"><div class="act-emoji" style="background:${SPORTS.strength.bg};color:${SPORTS.strength.color}">${SPORTS.strength.icon}</div><div class="grow"><b>${esc(x.name)}</b><br><span class="xs muted">${esc(long(it.d))} · ${totSets} serie${x.bros.length?" · con "+esc(x.bros.join(", ")):""}</span></div></div></div>`;
     }).join("")}
   </section>`;
 }
@@ -6956,7 +6999,7 @@ function openStrengthStart(){
     <p class="xs" style="color:#93a4b5;margin:0">Dentro ogni allenamento trovi la mappa muscolare, il gruppo che stai allenando, serie, carichi e storico.</p>
     <div class="stack" style="gap:8px">
       <div class="hevy-plan" data-ss-plan="__free" role="button" tabindex="0"><span class="hevy-free-ico">＋</span><div class="grow"><b>Allenamento libero</b><small>Aggiungi gli esercizi mentre ti alleni</small></div><span class="go">Inizia →</span></div>
-      ${allPlans.map(pl=>`<div class="hevy-plan" data-ss-plan="${esc(pl.id)}" role="button" tabindex="0"><span class="hevy-free-ico">🏋️</span><div class="grow"><b>${esc(pl.name)}</b><small>${esc(planMuscles(pl).join(" · ")||"Muscoli")} · ${pl.ex.length} esercizi</small></div><span class="go">Avvia →</span><div class="hevy-plan-btns"><button type="button" data-ss-edit="${esc(pl.id)}" aria-label="Modifica scheda">✎</button><button type="button" class="danger" data-ss-del="${esc(pl.id)}" aria-label="Elimina scheda">✕</button></div></div>`).join("")}
+      ${allPlans.map(pl=>`<div class="hevy-plan" data-ss-plan="${esc(pl.id)}" role="button" tabindex="0"><span class="hevy-free-ico">${sportIcon("strength")}</span><div class="grow"><b>${esc(pl.name)}</b><small>${esc(planMuscles(pl).join(" · ")||"Muscoli")} · ${pl.ex.length} esercizi</small></div><span class="go">Avvia →</span><div class="hevy-plan-btns"><button type="button" data-ss-edit="${esc(pl.id)}" aria-label="Modifica scheda">✎</button><button type="button" class="danger" data-ss-del="${esc(pl.id)}" aria-label="Elimina scheda">✕</button></div></div>`).join("")}
     </div>
     <button type="button" class="small block" id="ssCreate">+ Crea nuova scheda</button>
   </div>`,bd=>{
@@ -7012,8 +7055,8 @@ function openSportStart(type,preselected,gpsPref){
 function sportModeLabel(m){return{gps:"GPS e mappa",pool:"Vasche",racket:"Segnapunti",team:"Segnapunti",golf:"Scorecard",combat:"Round",climb:"Vie",timer:"Timer"}[m]||"Timer";}
 function sportOptionsHtml(sel,nixStrength){
   const prim=PRIMARY_SPORTS.filter(k=>sportExists(k)&&(!nixStrength||k!=="strength"));
-  let h=prim.map(k=>`<option value="${esc(k)}" ${sel===k?"selected":""}>${SPORTS[k].icon} ${esc(SPORTS[k].label)}</option>`).join("");
-  h+=SPORT_CATS.map(cat=>{const ks=cat.keys.filter(sportExists);return ks.length?`<optgroup label="${esc(cat.label)}">${ks.map(k=>`<option value="${esc(k)}" ${sel===k?"selected":""}>${SPORTS[k].icon} ${esc(SPORTS[k].label)}</option>`).join("")}</optgroup>`:"";}).join("");
+  let h=prim.map(k=>`<option value="${esc(k)}" ${sel===k?"selected":""}>${esc(SPORTS[k].label)}</option>`).join("");
+  h+=SPORT_CATS.map(cat=>{const ks=cat.keys.filter(sportExists);return ks.length?`<optgroup label="${esc(cat.label)}">${ks.map(k=>`<option value="${esc(k)}" ${sel===k?"selected":""}>${esc(SPORTS[k].label)}</option>`).join("")}</optgroup>`:"";}).join("");
   const cs=customSportList();
   if(cs.length)h+=`<optgroup label="I tuoi sport">${cs.map(s=>`<option value="${esc(s.id)}" ${sel===s.id?"selected":""}>${s.icon} ${esc(s.label)}</option>`).join("")}</optgroup>`;
   return h;
@@ -7266,7 +7309,7 @@ function openAddSportBro(onAdded){
 
 function todayTrainingSummary(){
   const id=cur(),aa=activeActivity(),a=activeEntry();
-  if(a&&a.id===id){const L=workoutLifted(a.w);return`<div class="subcard row between"><span class="sm"><b>🏋️ ${esc(a.w.name)}</b> in corso${L.sets?` · ${fmtTons(L.kg)}`:""}</span><span class="tag">Live</span></div>`;}
+  if(a&&a.id===id){const L=workoutLifted(a.w);return`<div class="subcard row between"><span class="sm"><b>${sportIcon("strength")} ${esc(a.w.name)}</b> in corso${L.sets?` · ${fmtTons(L.kg)}`:""}</span><span class="tag">Live</span></div>`;}
   if(aa&&aa.id===id){const def=sportOf(aa.act.type);return`<div class="subcard row between"><span class="sm"><b>${def.icon} ${esc(aa.act.name)}</b> in corso</span><span class="tag">Live</span></div>`;}
   const acts=arr(day(id).activities);
   if(acts.length){const x=acts[acts.length-1],def=sportOf(x.type);return`<div class="subcard row between"><span class="sm"><b>${def.icon} ${esc(x.name)}</b> · ${fmtDurShort(x.durationSec)}${x.distanceKm>0.01?` · ${fmt(x.distanceKm,2)} km`:""}</span><span class="tag">Fatto</span></div>`;}
@@ -7345,35 +7388,80 @@ function muscleBodySvg(muscles,cls,variant){
   const back=["schiena","glutei","tricipiti","gambe","polpacci","spalle","avambracci"].some(k=>g.has(k));
   const hasAll=list.includes("Total body");
   const pick=variant==="both"||hasAll?"both":variant==="front"?"front":variant==="back"?"back":front?"front":back?"back":"front";
-  const vb=pick==="front"?"8 0 60 156":pick==="back"?"72 0 60 156":"0 0 140 156";
+  const vb=pick==="front"?"8 0 60 152":pick==="back"?"72 0 60 152":"0 0 140 152";
   const on=k=>g.has(k)?"mb-on":"mb-off";
+  const base='fill="var(--mb-base)" opacity=".38"';
+  const ink='fill="none" stroke="var(--mb-base)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"';
+  const frontView=`<g>
+      <ellipse cx="38" cy="11" rx="7.6" ry="8.6" ${base}/>
+      <path d="M31.5 10.5q0 8.5 6.5 9.5 6.5-1 6.5-9.5" ${ink} opacity=".7"/>
+      <path d="M34.2 19h7.6v6.5h-7.6z" ${base}/>
+      <path d="M26 29 Q30 25.5 34 25.5 L42 25.5 Q46 25.5 50 29 L52.5 44 Q53.5 53 51 62 Q49.5 70 50 78 L49.5 90 Q44 94 38 94 Q32 94 26.5 90 L26 78 Q26.5 70 25 62 Q22.5 53 23.5 44 Z" ${base}/>
+      <path d="M25.5 30 Q20 31 18.5 36 L14.5 52 Q13.5 58 15.5 60 L19.5 60 L24 47 Z" ${base}/>
+      <path d="M50.5 30 Q56 31 57.5 36 L61.5 52 Q62.5 58 60.5 60 L56.5 60 L52 47 Z" ${base}/>
+      <path d="M14.5 60 L20 61 L19 73.5 L14 72.5 Z" ${base}/><path d="M61.5 60 L56 61 L57 73.5 L62 72.5 Z" ${base}/>
+      <circle cx="15.6" cy="77" r="3.4" ${base}/><circle cx="60.4" cy="77" r="3.4" ${base}/>
+      <path d="M26.6 91 H37.2 Q37.5 103 36 116 H28.4 Q26 103 26.6 91 Z" ${base}/>
+      <path d="M49.4 91 H38.8 Q38.5 103 40 116 H47.6 Q50 103 49.4 91 Z" ${base}/>
+      <path d="M28.6 118 L35.6 118 Q35.8 132 32 142 Q28.8 134 28.6 118 Z" ${base}/>
+      <path d="M47.4 118 L40.4 118 Q40.2 132 44 142 Q47.2 134 47.4 118 Z" ${base}/>
+      <ellipse cx="31.6" cy="146.5" rx="5.6" ry="3.2" ${base}/><ellipse cx="44.4" cy="146.5" rx="5.6" ry="3.2" ${base}/>
+      <path d="M25.8 31 Q31 27.5 37.4 29.5 L37.4 43.5 Q31.5 47.5 25.4 43.5 Z" class="${on("petto")}"/>
+      <path d="M50.2 31 Q45 27.5 38.6 29.5 L38.6 43.5 Q44.5 47.5 50.6 43.5 Z" class="${on("petto")}"/>
+      <path d="M38 29.6 V44" ${ink} opacity=".55"/>
+      <path d="M20.6 31 Q24.5 28.5 27.4 31 L26.6 39.5 Q22.5 41.5 19.4 38.5 Z" class="${on("spalle")}"/>
+      <path d="M55.4 31 Q51.5 28.5 48.6 31 L49.4 39.5 Q53.5 41.5 56.6 38.5 Z" class="${on("spalle")}"/>
+      <path d="M21.8 40.5 Q19.8 43 19.2 46 L17.8 57.5 Q20 59.6 22.2 57.5 L24.2 46 Z" class="${on("bicipiti")}"/>
+      <path d="M54.2 40.5 Q56.2 43 56.8 46 L58.2 57.5 Q56 59.6 53.8 57.5 L51.8 46 Z" class="${on("bicipiti")}"/>
+      <path d="M16.6 59 L21.8 60 L20.2 73 L15.4 72 Z" class="${on("avambracci")}"/>
+      <path d="M59.4 59 L54.2 60 L55.8 73 L60.6 72 Z" class="${on("avambracci")}"/>
+      <path d="M26.8 47.5 Q29.6 49 30.9 51.2 L30.9 67 Q28.4 66 27 62 Q25.8 54 26.8 47.5 Z" class="${on("addome")}"/>
+      <path d="M49.2 47.5 Q46.4 49 45.1 51.2 L45.1 67 Q47.6 66 49 62 Q50.2 54 49.2 47.5 Z" class="${on("addome")}"/>
+      <rect x="31.3" y="45.4" width="6.1" height="6.6" rx="1.9" class="${on("addome")}"/><rect x="38.6" y="45.4" width="6.1" height="6.6" rx="1.9" class="${on("addome")}"/>
+      <rect x="31.3" y="52.7" width="6.1" height="6.7" rx="1.9" class="${on("addome")}"/><rect x="38.6" y="52.7" width="6.1" height="6.7" rx="1.9" class="${on("addome")}"/>
+      <rect x="31.3" y="60.1" width="6.1" height="7.1" rx="1.9" class="${on("addome")}"/><rect x="38.6" y="60.1" width="6.1" height="7.1" rx="1.9" class="${on("addome")}"/>
+      <path d="M38 45.4 V67.5" ${ink} opacity=".45"/>
+      <path d="M28 91 Q32 89.5 36.6 91.5 Q37.2 101 35.8 112.5 Q32.5 116 28.6 112.5 Q26.8 102 28 91 Z" class="${on("gambe")}"/>
+      <path d="M48 91 Q44 89.5 39.4 91.5 Q38.8 101 40.2 112.5 Q43.5 116 47.4 112.5 Q49.2 102 48 91 Z" class="${on("gambe")}"/>
+      <path d="M29.2 115.2 H35.2 M40.8 115.2 H46.8" ${ink} opacity=".55"/>
+      <path d="M28.8 118.4 Q31.9 116.8 35.3 118.6 Q35.5 130 32 140.5 Q29.1 134 28.8 118.4 Z" class="${on("polpacci")}"/>
+      <path d="M47.2 118.4 Q44.1 116.8 40.7 118.6 Q40.5 130 44 140.5 Q46.9 134 47.2 118.4 Z" class="${on("polpacci")}"/>
+    </g>`;
+  const backView=`<g>
+      <ellipse cx="102" cy="11" rx="7.6" ry="8.6" ${base}/>
+      <path d="M98.2 19h7.6v6.5h-7.6z" ${base}/>
+      <path d="M90 29 Q94 25.5 98 25.5 L106 25.5 Q110 25.5 114 29 L116.5 44 Q117.5 53 115 62 Q113.5 70 114 78 L113.5 90 Q108 94 102 94 Q96 94 90.5 90 L90 78 Q90.5 70 89 62 Q86.5 53 87.5 44 Z" ${base}/>
+      <path d="M89.5 30 Q84 31 82.5 36 L78.5 52 Q77.5 58 79.5 60 L83.5 60 L88 47 Z" ${base}/>
+      <path d="M114.5 30 Q120 31 121.5 36 L125.5 52 Q126.5 58 124.5 60 L120.5 60 L116 47 Z" ${base}/>
+      <path d="M78.5 60 L84 61 L83 73.5 L78 72.5 Z" ${base}/><path d="M125.5 60 L120 61 L121 73.5 L126 72.5 Z" ${base}/>
+      <circle cx="79.6" cy="77" r="3.4" ${base}/><circle cx="124.4" cy="77" r="3.4" ${base}/>
+      <path d="M90.6 91 H101.2 Q101.5 103 100 116 H92.4 Q90 103 90.6 91 Z" ${base}/>
+      <path d="M113.4 91 H102.8 Q102.5 103 104 116 H111.6 Q114 103 113.4 91 Z" ${base}/>
+      <path d="M92.6 118 L99.6 118 Q99.8 132 96 142 Q92.8 134 92.6 118 Z" ${base}/>
+      <path d="M111.4 118 L104.4 118 Q104.2 132 108 142 Q111.2 134 111.4 118 Z" ${base}/>
+      <ellipse cx="95.6" cy="146.5" rx="5.6" ry="3.2" ${base}/><ellipse cx="108.4" cy="146.5" rx="5.6" ry="3.2" ${base}/>
+      <path d="M94 27.5 Q102 25 110 27.5 L106.5 33.5 Q103 38 102 44 Q101 38 97.5 33.5 Z" class="${on("schiena")}"/>
+      <path d="M91.5 36.5 Q96 39.5 100.5 38.5 L100.5 62 Q95.5 64 91 59.5 Q89.5 48 91.5 36.5 Z" class="${on("schiena")}"/>
+      <path d="M112.5 36.5 Q108 39.5 103.5 38.5 L103.5 62 Q108.5 64 113 59.5 Q114.5 48 112.5 36.5 Z" class="${on("schiena")}"/>
+      <path d="M95.5 62.5 H108.5 Q108.5 73 102 79 Q95.5 73 95.5 62.5 Z" class="${on("schiena")}"/>
+      <path d="M102 44 V78" ${ink} opacity=".5"/>
+      <path d="M84.6 31 Q88.5 28.5 91.4 31 L90.6 39.5 Q86.5 41.5 83.4 38.5 Z" class="${on("spalle")}"/>
+      <path d="M119.4 31 Q115.5 28.5 112.6 31 L113.4 39.5 Q117.5 41.5 120.6 38.5 Z" class="${on("spalle")}"/>
+      <path d="M85.8 40.5 Q87.8 43 88.2 46 L89.8 57.5 Q87.6 59.6 85.4 57.5 L83.4 46 Z" class="${on("tricipiti")}"/>
+      <path d="M118.2 40.5 Q116.2 43 115.8 46 L114.2 57.5 Q116.4 59.6 118.6 57.5 L120.6 46 Z" class="${on("tricipiti")}"/>
+      <path d="M80.6 59 L85.8 60 L84.2 73 L79.4 72 Z" class="${on("avambracci")}"/>
+      <path d="M123.4 59 L118.2 60 L119.8 73 L124.6 72 Z" class="${on("avambracci")}"/>
+      <path d="M91 79.5 Q96.5 77.5 101 81.5 Q101.8 90 96.5 92.5 Q91.5 91 90.6 85 Q90.4 82 91 79.5 Z" class="${on("glutei")}"/>
+      <path d="M113 79.5 Q107.5 77.5 103 81.5 Q102.2 90 107.5 92.5 Q112.5 91 113.4 85 Q113.6 82 113 79.5 Z" class="${on("glutei")}"/>
+      <path d="M102 79 V90" ${ink} opacity=".5"/>
+      <path d="M91.5 93.5 Q96 91.5 100.6 93.5 Q101 103 99.4 113.5 Q95.5 116.5 92 113 Q89.8 103 91.5 93.5 Z" class="${on("gambe")}"/>
+      <path d="M112.5 93.5 Q108 91.5 103.4 93.5 Q103 103 104.6 113.5 Q108.5 116.5 112 113 Q114.2 103 112.5 93.5 Z" class="${on("gambe")}"/>
+      <path d="M93.2 115.2 H99.2 M104.8 115.2 H110.8" ${ink} opacity=".55"/>
+      <path d="M92.8 118.2 Q96.1 116.6 99.7 118.6 Q99.4 130 96 140.5 Q93 134 92.8 118.2 Z" class="${on("polpacci")}"/>
+      <path d="M111.2 118.2 Q107.9 116.6 104.3 118.6 Q104.6 130 108 140.5 Q111 134 111.2 118.2 Z" class="${on("polpacci")}"/>
+    </g>`;
   return`<svg class="body-svg ${cls||""}" viewBox="${vb}" role="img" aria-label="Mappa muscolare">
-    <g>
-      <circle cx="38" cy="12" r="8.5" fill="var(--mb-base)" opacity=".5"/><rect x="34" y="19" width="8" height="6" rx="2" fill="var(--mb-base)" opacity=".5"/>
-      <path d="M25 28 Q38 22 51 28 L54 56 Q52 74 48 86 H28 Q24 74 22 56 Z" fill="var(--mb-base)" opacity=".4"/>
-      <path d="M26 29 Q38 24 38 31 V46 Q31 49 25 45 Z" class="${on("petto")}"/><path d="M50 29 Q38 24 38 31 V46 Q45 49 51 45 Z" class="${on("petto")}"/>
-      <rect x="31" y="48" width="14" height="6" rx="2.5" class="${on("addome")}"/><rect x="31" y="55.5" width="14" height="6" rx="2.5" class="${on("addome")}"/><rect x="31" y="63" width="14" height="6" rx="2.5" class="${on("addome")}"/>
-      <circle cx="22" cy="34" r="6.5" class="${on("spalle")}"/><circle cx="54" cy="34" r="6.5" class="${on("spalle")}"/>
-      <path d="M17 40 L23 42 L21 59 L15 57 Z" class="${on("bicipiti")}"/><path d="M59 40 L53 42 L55 59 L61 57 Z" class="${on("bicipiti")}"/>
-      <path d="M15 57 L21 59 L19 76 L13 74 Z" class="${on("avambracci")}"/><path d="M61 57 L55 59 L57 76 L63 74 Z" class="${on("avambracci")}"/>
-      <circle cx="15" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/><circle cx="61" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/>
-      <path d="M28 86 H37 V114 H29 Q26 100 28 86 Z" class="${on("gambe")}"/><path d="M48 86 H39 V114 H47 Q50 100 48 86 Z" class="${on("gambe")}"/>
-      <path d="M29 116 H36.5 V141 Q32 147 29 140 Z" class="${on("polpacci")}"/><path d="M47 116 H39.5 V141 Q44 147 47 140 Z" class="${on("polpacci")}"/>
-      <ellipse cx="32" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/><ellipse cx="44" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/>
-    </g>
-    <g>
-      <circle cx="102" cy="12" r="8.5" fill="var(--mb-base)" opacity=".5"/><rect x="98" y="19" width="8" height="6" rx="2" fill="var(--mb-base)" opacity=".5"/>
-      <path d="M89 28 Q102 22 115 28 L118 56 Q116 74 112 86 H92 Q88 74 86 56 Z" fill="var(--mb-base)" opacity=".4"/>
-      <path d="M90 29 Q102 24 114 29 L116 50 Q102 56 88 50 Z" class="${on("schiena")}"/><path d="M91 52 Q102 57 113 52 L111 72 Q102 76 93 72 Z" class="${on("schiena")}"/>
-      <circle cx="86" cy="34" r="6.5" class="${on("spalle")}"/><circle cx="118" cy="34" r="6.5" class="${on("spalle")}"/>
-      <path d="M81 40 L87 42 L85 59 L79 57 Z" class="${on("tricipiti")}"/><path d="M123 40 L117 42 L119 59 L125 57 Z" class="${on("tricipiti")}"/>
-      <path d="M79 57 L85 59 L83 76 L77 74 Z" class="${on("avambracci")}"/><path d="M125 57 L119 59 L121 76 L127 74 Z" class="${on("avambracci")}"/>
-      <circle cx="79" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/><circle cx="125" cy="79" r="3.2" fill="var(--mb-base)" opacity=".5"/>
-      <ellipse cx="96.5" cy="82" rx="6.5" ry="7.5" class="${on("glutei")}"/><ellipse cx="107.5" cy="82" rx="6.5" ry="7.5" class="${on("glutei")}"/>
-      <path d="M92 88 H101 V114 H93 Q90 100 92 88 Z" class="${on("gambe")}"/><path d="M112 88 H103 V114 H111 Q114 100 112 88 Z" class="${on("gambe")}"/>
-      <path d="M93 116 H100.5 V141 Q96 147 93 140 Z" class="${on("polpacci")}"/><path d="M111 116 H103.5 V141 Q108 147 111 140 Z" class="${on("polpacci")}"/>
-      <ellipse cx="96" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/><ellipse cx="108" cy="147" rx="5.5" ry="3" fill="var(--mb-base)" opacity=".5"/>
-    </g>
+    ${pick==="front"?frontView:pick==="back"?backView:frontView+backView}
   </svg>`;
 }
 function workoutMuscles(w){
@@ -8764,6 +8852,16 @@ function setTab(tab,slide){
 
 /* Scorri a sinistra/destra per passare tra Oggi, Pasti, Progressi e Routine (l'assistente AI si apre dal tasto centrale). */
 const SWIPE_TABS=["oggi","pasti","progressi","routine"];
+function viewHtmlFor(tab){
+  if(tab==="oggi")return inviteCards()+viewOggi();
+  if(tab==="bilancia")return viewBilancia();
+  if(tab==="pasti")return viewPasti();
+  if(tab==="allena")return viewAllena();
+  if(tab==="progressi")return viewProgressi();
+  if(tab==="routine")return viewRoutine();
+  if(tab==="coach")return viewCoach();
+  return viewProfilo();
+}
 let swipeStart=null;
 function canSwipeNow(){
   if(!S.ready||!SWIPE_TABS.includes(S.tab))return false;
@@ -8787,21 +8885,82 @@ function swipeTo(dir){
   if(i<0||j<0||j>=SWIPE_TABS.length)return;
   setTab(SWIPE_TABS[j],dir);
 }
+/* Trascinamento tra pagine stile Instagram: la pagina segue il dito, si può tenere ferma a metà e poi scatta avanti o torna indietro. */
+let drag=null,pagerAnimT=null;
+function dragSet(x){const pg=$("#pager");if(pg)pg.style.setProperty("--drag",x+"px");}
+function dragReset(){
+  const pg=$("#pager"),gh=$("#viewGhost");
+  if(pg){pg.classList.remove("dragging","animating");pg.style.removeProperty("--drag");}
+  if(gh){gh.hidden=true;gh.innerHTML="";gh.style.left="";}
+  drag=null;
+}
+function dragEnd(){
+  if(!drag)return;
+  const d=drag;
+  if(!d.active){drag=null;return;}
+  const pg=$("#pager");if(!pg){drag=null;return;}
+  const W=d.W||pg.clientWidth||window.innerWidth;
+  const dx=d.x-d.x0,dt=Math.max(1,performance.now()-d.t0);
+  const vel=dx/dt;
+  const fast=Math.abs(vel)>0.45&&Math.abs(dx)>24;
+  const go=d.dir>0?(dx<-W*0.28||(dx<0&&fast)):(dx>W*0.28||(dx>0&&fast));
+  const target=d.dir>0?-W:W;
+  pg.classList.remove("dragging");
+  pg.classList.add("animating");
+  dragSet(go?target:0);
+  clearTimeout(pagerAnimT);
+  pagerAnimT=setTimeout(()=>{
+    drag=null;
+    if(go){
+      const gh=$("#viewGhost");
+      if(gh)gh.hidden=true;
+      if(pg){pg.classList.remove("animating");pg.style.removeProperty("--drag");}
+      setTab(SWIPE_TABS[SWIPE_TABS.indexOf(S.tab)+d.dir],null);
+      if(gh){gh.innerHTML="";gh.style.left="";}
+    }else{
+      dragReset();
+    }
+  },300);
+}
 document.addEventListener("touchstart",e=>{
   swipeStart=null;
+  if(drag){dragEnd();dragReset();}
   if(!canSwipeNow()||e.touches.length!==1||!swipeTargetAllowed(e.target))return;
   const t=e.touches[0];
-  swipeStart={x:t.clientX,y:t.clientY,at:Date.now()};
+  drag={x0:t.clientX,y0:t.clientY,x:t.clientX,dir:0,active:false,t0:performance.now()};
 },{passive:true});
-document.addEventListener("touchcancel",()=>{swipeStart=null;},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(!drag)return;
+  if(e.touches.length!==1){dragEnd();return;}
+  const t=e.touches[0],dx=t.clientX-drag.x0,dy=t.clientY-drag.y0;
+  if(!drag.active){
+    if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}
+    if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.1)return;
+    const i=SWIPE_TABS.indexOf(S.tab),dir=dx<0?1:-1,j=i+dir;
+    if(i<0||j<0||j>=SWIPE_TABS.length){drag=null;return;}
+    const pg=$("#pager"),gh=$("#viewGhost");
+    if(!pg||!gh){drag=null;return;}
+    drag.W=pg.clientWidth||window.innerWidth;
+    gh.innerHTML=viewHtmlFor(SWIPE_TABS[j]);
+    gh.style.left=dir>0?"100%":"-100%";
+    gh.hidden=false;
+    pg.classList.add("dragging");
+    void pg.offsetWidth;
+    drag.dir=dir;drag.active=true;
+  }
+  if(e.cancelable)e.preventDefault();
+  let x=dx;
+  if(drag.dir>0)x=Math.min(0,Math.max(-drag.W,dx));
+  else x=Math.max(0,Math.min(drag.W,dx));
+  drag.x=t.clientX;
+  dragSet(x);
+},{passive:false});
 document.addEventListener("touchend",e=>{
-  if(!swipeStart)return;
-  const s=swipeStart;swipeStart=null;
-  if(!canSwipeNow()||!e.changedTouches||!e.changedTouches.length)return;
-  const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.at;
-  if(dt>900||Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.6)return;
-  swipeTo(dx<0?1:-1);
+  if(!drag)return;
+  if(e.changedTouches&&e.changedTouches.length)drag.x=e.changedTouches[0].clientX;
+  dragEnd();
 },{passive:true});
+document.addEventListener("touchcancel",()=>{if(drag){if(drag.active)dragEnd();else drag=null;}},{passive:true});
 document.addEventListener("keydown",e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
@@ -8837,15 +8996,7 @@ function render(){
   const v=$("#view");if(!v||!S.ready||rendering)return;
   rendering=true;
   try{
-    let html;
-    if(S.tab==="oggi")html=inviteCards()+viewOggi();
-    else if(S.tab==="bilancia")html=viewBilancia();
-    else if(S.tab==="pasti")html=viewPasti();
-    else if(S.tab==="allena")html=viewAllena();
-    else if(S.tab==="progressi")html=viewProgressi();
-    else if(S.tab==="routine")html=viewRoutine();
-    else if(S.tab==="coach")html=viewCoach();
-    else html=viewProfilo();
+    const html=viewHtmlFor(S.tab);
     const key=S.tab+"|"+cur();
     if(v.dataset.vk!==key){v.innerHTML=html;v.dataset.vk=key;}
     else{
@@ -9589,7 +9740,11 @@ routineSwReady=registerRoutineServiceWorker();
 loadNet();
 loadState();
 applyTheme();
-function bootApp(){
+initCloud();/* avvia subito la verifica dell'account, mentre si vede lo scheletro */
+let bootDeferred=false,bootDone=false;
+function finishBoot(){
+  if(bootDone)return;
+  bootDone=true;
   S.ready=true;
   const bv=$("#view");if(bv)bv.removeAttribute("aria-busy");
   showStatus();
@@ -9599,7 +9754,6 @@ function bootApp(){
   if(window.diarioHealth)healthKitIncoming(window.diarioHealth);   // dati gia' presenti prima del caricamento
   refreshHealthKit();
   startNetwork();
-  initCloud();
   queuePush(3000);
   if(/[?&]open=advice\b/.test(location.search)){
     S.tab="oggi";S.sel=null;render();
@@ -9616,6 +9770,18 @@ function bootApp(){
   peerScript.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
   peerScript.onload=()=>{ensurePeer();};
   document.head.appendChild(peerScript);
+}
+function bootApp(){
+  /* Durante la verifica dell'account si vede solo lo scheletro: nessuna scritta "Verifica accesso in corso". */
+  if(CLOUD.configured&&!CLOUD.authChecked){
+    bootDeferred=true;
+    renderAuthGate();
+    return;
+  }
+  finishBoot();
+}
+function finishBootIfDeferred(){
+  if(bootDeferred&&(!CLOUD.configured||CLOUD.authChecked)){bootDeferred=false;finishBoot();}
 }
 /* Il caricamento a scheletro resta visibile almeno mezzo secondo, poi parte l'app. */
 const SKELETON_MIN_MS=600;
