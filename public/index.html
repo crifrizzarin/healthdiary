@@ -467,7 +467,7 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}
 .chat-chips::-webkit-scrollbar{display:none}
 .chat-chips button{white-space:nowrap;min-height:34px;font-size:13px;padding:6px 13px;border-radius:99px;flex:0 0 auto}
 .chat-input{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:7px 7px 7px 12px;display:flex;gap:8px;align-items:flex-end;box-shadow:var(--shadow-md);margin-top:12px}
-.chat-input textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;max-height:140px;min-height:40px;outline:none;padding:9px 0;line-height:1.4}
+.chat-input textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;max-height:140px;min-height:40px;outline:none;padding:9px 0;line-height:1.4;scroll-margin-bottom:14px}
 .chat-input button{min-height:40px;border-radius:14px;flex:0 0 auto}
 .chat-input .chat-mic{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--soft);border-color:transparent;color:var(--accent)}
 .chat-input .chat-mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -509,7 +509,7 @@ body{overflow-x:hidden}
 .skel-bars .skel{height:40px;border-radius:12px}
 @media (max-width:420px){.skel-ring{width:102px;height:102px}.skel-macro{grid-template-columns:82px minmax(0,1fr) 78px;gap:7px}}
 /* Paginazione a scorrimento (stile Instagram) */
-#pager{position:relative;overflow:hidden;touch-action:pan-y}
+#pager{position:relative;overflow:clip;touch-action:pan-y}
 #pager.dragging #view,#pager.dragging #viewGhost{transform:translate3d(var(--drag,0px),0,0);will-change:transform}
 #viewGhost{position:absolute;top:0;left:0;width:100%;pointer-events:none;background:var(--bg);z-index:2}
 /* Icone sport in SVG */
@@ -8378,19 +8378,22 @@ async function ensureMicAccess(){
   micReadyInSession=true;
   return true;
 }
+let voiceStarting=false;
 function startVoice(){
-  if(chat.busy)return;
   if(chat.listening){stopVoice(true);return;}
+  if(voiceStarting)return;
   const Ctor=speechRecognitionCtor();
   if(!Ctor){toast("Il microfono per parlare non è disponibile qui. Scrivi il messaggio.");return;}
   beginVoice(Ctor);
 }
 async function beginVoice(Ctor){
-  if(chat.busy||chat.listening)return;
+  if(chat.listening||voiceStarting)return;
   if(micReadyInSession||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){launchVoice(Ctor);return;}
+  voiceStarting=true;
   try{
     await ensureMicAccess();
   }catch(err){
+    voiceStarting=false;
     const name=String(err&&err.name||"");
     if(name==="NotFoundError"||name==="DevicesNotFoundError"||name==="OverconstrainedError"){toast("Microfono non trovato su questo dispositivo.");return;}
     if(name==="NotAllowedError"||name==="PermissionDeniedError"||name==="SecurityError"){
@@ -8399,17 +8402,19 @@ async function beginVoice(Ctor){
     }
     // Altri errori: prova comunque con il riconoscimento vocale.
   }
+  voiceStarting=false;
   launchVoice(Ctor);
 }
 function launchVoice(Ctor){
-  if(chat.busy||chat.listening)return;
+  if(chat.listening)return;
   chatLoad();
   voiceCancel=false;voiceFinal="";voiceInterim="";
   try{
     const rec=new Ctor();
     rec.lang="it-IT";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-    rec.onstart=()=>{chat.listening=true;updateVoiceUI();};
+    rec.onstart=()=>{if(voiceRec!==rec)return;chat.listening=true;updateVoiceUI();};
     rec.onresult=e=>{
+      if(voiceRec!==rec)return;
       let fin="",int="";
       for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else int+=r[0].transcript;}
       if(fin)voiceFinal=(voiceFinal+" "+fin).trim();
@@ -8418,6 +8423,7 @@ function launchVoice(Ctor){
       if(txt){const inp=$("#chatInput");if(inp){inp.value=txt;inp.style.height="auto";inp.style.height=Math.min(140,inp.scrollHeight)+"px";}chat.draft=txt;}
     };
     rec.onerror=e=>{
+      if(voiceRec!==rec)return;
       const code=e&&e.error||"";
       if(code==="aborted")return;
       if(code==="no-speech"&&!voiceFinal&&!voiceInterim){toast("Non ho sentito nulla. Riprova.");return;}
@@ -8426,12 +8432,18 @@ function launchVoice(Ctor){
       voiceCancel=true;
     };
     rec.onend=()=>{
-      if(voiceRec===rec)voiceRec=null;
+      if(voiceRec!==rec)return;
+      voiceRec=null;
       chat.listening=false;updateVoiceUI();
       const text=(voiceFinal+" "+voiceInterim).trim();
       const cancelled=voiceCancel;
       voiceFinal="";voiceInterim="";voiceCancel=false;
-      if(!cancelled&&text)coachSend(text);
+      // Nessun invio automatico: il testo resta nel campo, così puoi controllarlo e inviarlo tu.
+      if(!cancelled&&text){
+        chat.draft=text;
+        const inp=$("#chatInput");
+        if(inp){inp.value=text;inp.style.height="auto";inp.style.height=Math.min(140,inp.scrollHeight)+"px";}
+      }
     };
     voiceRec=rec;
     chat.listening=true;updateVoiceUI();
@@ -8631,6 +8643,38 @@ function viewCoach(){
   </div>`;
 }
 function chatScrollEnd(){requestAnimationFrame(()=>{try{window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});}catch(e){}});}
+
+/* Tiene il campo della chat visibile sopra la tastiera: su iPhone, aprendo la tastiera, la pagina può saltare in alto. */
+let chatFocusTimers=[];
+function chatFocusTimersClear(){chatFocusTimers.forEach(clearTimeout);chatFocusTimers=[];}
+function keepChatInputVisible(){
+  const inp=$("#chatInput");
+  if(!inp||document.activeElement!==inp)return;
+  const vv=window.visualViewport;
+  const vh=vv?vv.height:window.innerHeight;
+  const vTop=vv?vv.offsetTop:0;
+  const measure=()=>{const r=inp.getBoundingClientRect();return{top:r.top-vTop,bottom:r.bottom-vTop};};
+  let r=measure();
+  if(r.top>=6&&r.bottom<=vh-6)return;
+  try{inp.scrollIntoView({block:"end",inline:"nearest"});}catch(e){try{inp.scrollIntoView(false);}catch(_e){}}
+  if(vv&&vv.scale>1.01)return;
+  r=measure();
+  const over=r.bottom-(vh-20);
+  if(over>0&&over<vh*0.9){try{window.scrollBy(0,over);}catch(e){}}
+}
+function chatInputFocusKeeper(){
+  chatFocusTimersClear();
+  [60,180,360,600,900,1300,1800].forEach(ms=>chatFocusTimers.push(setTimeout(keepChatInputVisible,ms)));
+}
+if(window.visualViewport){
+  let chatVvT=0;
+  window.visualViewport.addEventListener("resize",()=>{
+    if(document.activeElement&&document.activeElement.id==="chatInput"){
+      clearTimeout(chatVvT);
+      chatVvT=setTimeout(keepChatInputVisible,90);
+    }
+  });
+}
 function chatUpdateLive(m){
   const el=document.querySelector(`.msg.model[data-ts="${m.ts}"]`);
   if(!el)return;
@@ -8723,6 +8767,8 @@ function bindCoach(){
       const coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
       if(e.key==="Enter"&&!e.shiftKey&&(e.ctrlKey||e.metaKey||!coarse)){e.preventDefault();coachSend(input.value);}
     };
+    input.onfocus=chatInputFocusKeeper;
+    input.onblur=chatFocusTimersClear;
   }
   const send=$("#chatSend");if(send)send.onclick=()=>coachSend(input?input.value:"");
   const stop=$("#chatStop");if(stop)stop.onclick=()=>{chat.stop=true;};
