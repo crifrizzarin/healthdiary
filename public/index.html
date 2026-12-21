@@ -5480,6 +5480,7 @@ function toggleRoutineDone(r,dateStr,checked){
     if(!d.routinesDone.includes(r.id))d.routinesDone.push(r.id);
   }
   touch();
+  queuePush(0);
   render();
 }
 function routineScheduleLabel(r){
@@ -8311,7 +8312,7 @@ async function aiGenerateJSON(prompt,system){
 
 /* ---------- Coach AI (chat) ---------- */
 const CHAT_KEY="diario_chat_v1";
-const chat={msgs:[],busy:false,error:"",draft:"",stop:false,loaded:false,scrolled:false,listening:false};
+const chat={msgs:[],busy:false,error:"",draft:"",stop:false,loaded:false,scrolled:false,listening:false,day:""};
 const MIC_SVG='<svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>';
 const STOP_SVG='<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>';
 let voiceRec=null,voiceCancel=false,voiceFinal="",voiceInterim="";
@@ -8324,18 +8325,29 @@ function cleanCoachApplied(a){
   const dayOffset=Number.isFinite(rawOff)?Math.max(-7,Math.min(0,Math.round(rawOff))):0;
   return{date:/^\d{4}-\d{2}-\d{2}$/.test(String(a.date||""))?String(a.date):addDays(today(),dayOffset),dayOffset,foods,waterMl,undone:!!a.undone};
 }
+function chatResetDay(td){
+  chat.day=td;chat.msgs=[];chat.error="";chat.draft="";
+  try{localStorage.setItem(CHAT_KEY,JSON.stringify({day:td,msgs:[]}));}catch(e){}
+}
+function chatCheckDay(){
+  if(!chat.loaded||chat.busy||chat.day===today())return false;
+  chatResetDay(today());return true;
+}
 function chatLoad(){
-  if(chat.loaded)return;
-  chat.loaded=true;
+  const td=today();
+  if(chat.loaded){chatCheckDay();return;}
+  chat.loaded=true;chat.day=td;
   try{
-    chat.msgs=arr(JSON.parse(localStorage.getItem(CHAT_KEY)||"[]")).filter(m=>m&&(m.role==="user"||m.role==="model")&&typeof m.text==="string").map(m=>{
+    const raw=JSON.parse(localStorage.getItem(CHAT_KEY)||"null");
+    const list=raw&&raw.day===td&&Array.isArray(raw.msgs)?raw.msgs:[];
+    chat.msgs=list.filter(m=>m&&(m.role==="user"||m.role==="model")&&typeof m.text==="string").map(m=>{
       const msg={role:m.role,text:m.text.slice(0,8000),ts:num(m.ts)||Date.now()};
       if(m.role==="model"&&m.applied){const a=cleanCoachApplied(m.applied);if(a)msg.applied=a;}
       return msg;
     }).slice(-60);
   }catch(e){chat.msgs=[];}
 }
-function chatSave(){try{localStorage.setItem(CHAT_KEY,JSON.stringify(chat.msgs.slice(-60)));}catch(e){}}
+function chatSave(){try{localStorage.setItem(CHAT_KEY,JSON.stringify({day:chat.day||today(),msgs:chat.msgs.slice(-60)}));}catch(e){}}
 
 /* ---------- Voce: dettatura nel browser (Web Speech API) ---------- */
 function speechRecognitionCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
@@ -8719,7 +8731,7 @@ function bindCoach(){
   document.querySelectorAll("[data-undo-applied]").forEach(b=>b.onclick=()=>undoCoachApplied(b.dataset.undoApplied));
   document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>coachSend(b.dataset.chip));
   const clr=$("#chatClear");
-  if(clr)clr.onclick=()=>{if(chat.busy||!confirm("Cancellare questa conversazione?"))return;if(chat.listening)stopVoice(true);chat.msgs=[];chat.error="";chatSave();render();};
+  if(clr)clr.onclick=()=>{if(chat.busy)return;if(chat.listening)stopVoice(true);chat.msgs=[];chat.error="";chat.draft="";chatSave();render();};
   if(!chat.scrolled){chat.scrolled=true;if(chat.msgs.length)chatScrollEnd();}
   if(chat.listening)updateVoiceUI();
 }
@@ -10022,6 +10034,7 @@ setInterval(()=>{
     const note=String(r.note||"").trim()||"È ora di farla.";
     notifyUser(String(r.title||"Routine"),last?`${note} · Ancora da spuntare`:note,"r-"+r.id);
   }
+  if(chatCheckDay()&&S.tab==="coach")render();
   if(changed&&S.tab==="routine")render();
 },15000);
 
@@ -10056,7 +10069,7 @@ function finishBoot(){
     },1200);
   }else setTimeout(()=>maybeAutoEveningAdvice(),4000);
   setInterval(()=>maybeAutoEveningAdvice(),60*1000);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshHealthKit();setTimeout(()=>maybeAutoEveningAdvice(),1500);}});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){refreshHealthKit();setTimeout(()=>maybeAutoEveningAdvice(),1500);if(chatCheckDay()&&S.tab==="coach")render();}});
   /* Apple Health si sincronizza da solo: all'apertura e ogni minuto mentre l'app è visibile. */
   setInterval(()=>{if(document.visibilityState==="visible")refreshHealthKit();},60000);
   if(hasUnlockedSession()&&NET.invites.length&&$("#sheet").hidden)openInvite(NET.invites[NET.invites.length-1].room);
